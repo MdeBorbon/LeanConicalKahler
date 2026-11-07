@@ -1,0 +1,229 @@
+module
+
+public import ConicalKahler.Sobolev.Translation
+public import ConicalKahler.Sobolev.Restrict
+public import CalabiYau.Analysis.Sobolev.Tools.DifferenceQuotient.WeakDerivativeBound
+public import CalabiYau.Analysis.Sobolev.Tools.DifferenceQuotient.LocalWeakLimit
+
+/-!
+# Tangential regularity of weak solutions (Proposition 2.5, the Euclidean directions)
+
+Let `A` be a coefficient field invariant under the translations `x ↦ x + t e_k` of one coordinate
+direction (for the cone Laplacian: any Euclidean direction `s_i`, `coneCoeffA_add_eucl`). If
+`u ∈ W^{1,2}(B(x₀, 1))` solves `-div(A ∇u) = f ∈ L²` weakly, then `∂_k u ∈ W^{1,2}(B(x₀, 1/2))`, with
+
+  `‖∇ ∂_k u‖_{L²(B(x₀,1/2))} ≤ C (‖f‖_{L²(B(x₀,1))} + ‖∇u‖_{L²(B(x₀,1))} + ‖u‖_{L²(B(x₀,1))})`,
+
+`C = C(d, λ, Λ)`. This is Nirenberg's method of difference quotients. The difference quotients
+`D_h u` are weak solutions with right-hand side `D_h f` (`dqPair_isWeakSolution`). That right-hand
+side is uniformly bounded in `H^{-1}` (`abs_inner_dqLp_le`). A Caccioppoli inequality for such
+right-hand sides (`caccioppoli_functional`) bounds `∇ D_h u` uniformly in `h`. A uniform bound on
+difference quotients gives a weak derivative (upstream `hasWeakPartialDeriv_of_diffQuot_uniform_bound_local`).
+
+This file contains the difference-quotient part.
+-/
+
+@[expose] public section
+
+noncomputable section
+
+set_option linter.unusedSectionVars false
+
+open MeasureTheory Filter Topology InnerProductSpace Set Metric
+open scoped ContDiff ENNReal
+
+namespace ConicalKahler.Sobolev
+
+variable {d : ℕ} [NeZero d]
+
+local notation "𝔼" => EuclideanSpace ℝ (Fin d)
+
+/-- The coordinate vector `e_k`. -/
+abbrev ek (k : Fin d) : EuclideanSpace ℝ (Fin d) := EuclideanSpace.single k 1
+
+theorem norm_ek (k : Fin d) : ‖ek k‖ = 1 := by simp [ek]
+
+/-! ### Difference quotients of `L²` functions and of pairs -/
+
+section DQ
+
+variable {Ω U : Set (EuclideanSpace ℝ (Fin d))} (k : Fin d) (h : ℝ)
+
+/-- **The difference quotient** `g ↦ h⁻¹ (g(· + h e_k) − g)`, from `L²(Ω)` to `L²(U)`. -/
+def dqLp (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] (hΩ : MeasurableSet Ω)
+    (hU : U ⊆ Ω) (hUv : U ⊆ (· + h • ek k) ⁻¹' Ω) :
+    Lp E 2 (volume.restrict Ω) →L[ℝ] Lp E 2 (volume.restrict U) :=
+  h⁻¹ • ((restrictLp hUv).comp (transLp (h • ek k) E hΩ rfl).toContinuousLinearMap -
+    restrictLp hU)
+
+theorem dqLp_ae {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (hΩ : MeasurableSet Ω)
+    (hU : U ⊆ Ω) (hUv : U ⊆ (· + h • ek k) ⁻¹' Ω) (g : Lp E 2 (volume.restrict Ω)) :
+    dqLp k h E hΩ hU hUv g =ᵐ[volume.restrict U] fun x => h⁻¹ • (g (x + h • ek k) - g x) := by
+  have h1 := Lp.coeFn_smul h⁻¹ ((restrictLp hUv) (transLp (h • ek k) E hΩ rfl g) - restrictLp hU g)
+  have h2 := Lp.coeFn_sub ((restrictLp hUv) (transLp (h • ek k) E hΩ rfl g)) (restrictLp hU g)
+  have h3 := restrictLp_ae hUv (transLp (h • ek k) E hΩ rfl g)
+  have h4 := ae_restrict_of_ae_restrict_of_subset hUv (transLp_ae (h • ek k) hΩ rfl g)
+  have h5 := restrictLp_ae hU g
+  have e : dqLp k h E hΩ hU hUv g =
+      h⁻¹ • ((restrictLp hUv) (transLp (h • ek k) E hΩ rfl g) - restrictLp hU g) := rfl
+  rw [e]
+  filter_upwards [h1, h2, h3, h4, h5] with x x1 x2 x3 x4 x5
+  rw [x1, Pi.smul_apply, x2, Pi.sub_apply, x3, x4, x5]
+
+theorem dqLp_ae_diffQuot (hh : h ≠ 0) (hΩ : MeasurableSet Ω) (hU : U ⊆ Ω)
+    (hUv : U ⊆ (· + h • ek k) ⁻¹' Ω) (g : Lp ℝ 2 (volume.restrict Ω)) :
+    dqLp k h ℝ hΩ hU hUv g =ᵐ[volume.restrict U] _root_.Sobolev.diffQuot k h (g : 𝔼 → ℝ) := by
+  filter_upwards [dqLp_ae k h hΩ hU hUv g] with x hx
+  rw [hx, _root_.Sobolev.diffQuot_apply_of_ne k hh, smul_eq_mul, div_eq_inv_mul]
+
+/-- The difference quotient of a pair, `(D_h u, D_h ∇u)` on `U`. -/
+def dqPair (hΩ : MeasurableSet Ω) (hU : U ⊆ Ω) (hUv : U ⊆ (· + h • ek k) ⁻¹' Ω)
+    (u : L2Pair volume Ω) : L2Pair volume U :=
+  h⁻¹ • (L2Pair.restrict hUv (transPair (h • ek k) hΩ rfl u) - L2Pair.restrict hU u)
+
+theorem dqPair_fst (hΩ : MeasurableSet Ω) (hU : U ⊆ Ω) (hUv : U ⊆ (· + h • ek k) ⁻¹' Ω)
+    (u : L2Pair volume Ω) : (dqPair k h hΩ hU hUv u).fst = dqLp k h ℝ hΩ hU hUv u.fst := by
+  simp [dqPair, dqLp]
+
+theorem dqPair_snd (hΩ : MeasurableSet Ω) (hU : U ⊆ Ω) (hUv : U ⊆ (· + h • ek k) ⁻¹' Ω)
+    (u : L2Pair volume Ω) : (dqPair k h hΩ hU hUv u).snd = dqLp k h 𝔼 hΩ hU hUv u.snd := by
+  simp [dqPair, dqLp]
+
+theorem dqPair_mem_W12 (hΩ : MeasurableSet Ω) (hU : U ⊆ Ω) (hUv : U ⊆ (· + h • ek k) ⁻¹' Ω)
+    {u : L2Pair volume Ω} (hu : u ∈ W12 volume Ω) : dqPair k h hΩ hU hUv u ∈ W12 volume U :=
+  (W12 volume U).smul_mem _ ((W12 volume U).sub_mem
+    (restrict_mem_W12 hUv (transPair_mem_W12 _ hΩ rfl hu)) (restrict_mem_W12 hU hu))
+
+/-- **Difference quotients of weak solutions are weak solutions**, with right-hand side `D_h f`,
+for fields invariant under the translations along `e_k`. -/
+theorem dqPair_isWeakSolution {c : CoeffField 𝔼 volume}
+    (hA : ∀ (t : ℝ) x, c.A (x + t • ek k) = c.A x) (hΩ : MeasurableSet Ω) (hU : U ⊆ Ω)
+    (hUv : U ⊆ (· + h • ek k) ⁻¹' Ω) {f : Lp ℝ 2 (volume.restrict Ω)} {u : L2Pair volume Ω}
+    (hu : c.IsWeakSolution f u) :
+    c.IsWeakSolution (dqLp k h ℝ hΩ hU hUv f) (dqPair k h hΩ hU hUv u) := by
+  have h1 := (hu.transPair (h • ek k) (fun x => hA h x) hΩ rfl).restrict hUv
+  have h2 := hu.restrict hU
+  have h3 := CoeffField.IsWeakSolution.smul c (h1.sub h2) h⁻¹
+  convert h3 using 1
+  · simp [dqLp]
+  · rfl
+
+end DQ
+
+/-! ### Difference quotients of test functions -/
+
+section Smooth
+
+theorem isTestFn_memLp_univ {U : Set 𝔼} {φ : 𝔼 → ℝ} (hφ : IsTestFn U φ) :
+    MemLp φ 2 (volume : Measure 𝔼) := by
+  have := hφ.memLp (μ := volume) 2 univ
+  rwa [Measure.restrict_univ] at this
+
+/-- `∫_{Ω''} (D_h φ)² ≤ ∫ (∂_k φ)²` for a test function `φ` and bounded measurable `Ω''`. -/
+theorem integral_sq_diffQuot_le_of_isTestFn {U : Set 𝔼} {φ : 𝔼 → ℝ} (hφ : IsTestFn U φ)
+    (k : Fin d) {h : ℝ} (hh : h ≠ 0) {S : Set 𝔼} (hS : MeasurableSet S)
+    (hSb : Bornology.IsBounded S) :
+    ∫ x in S, (_root_.Sobolev.diffQuot k h φ x) ^ 2 ≤
+      ∫ x, (fderiv ℝ φ x (ek k)) ^ 2 := by
+  have hwp : _root_.Sobolev.Euclidean.HasWeakPartialDeriv k
+      (fun x => fderiv ℝ φ x (EuclideanSpace.single k 1)) φ univ :=
+    _root_.Sobolev.Euclidean.HasWeakPartialDeriv.of_contDiff (hφ.contDiff.of_le (by simp))
+  have hg := hφ.memLp_fderiv_apply (μ := volume) (ek k) 2 univ
+  rw [Measure.restrict_univ] at hg
+  have := _root_.Sobolev.integral_sq_diffQuot_le_integral_sq_weakPartial_meas
+    (isTestFn_memLp_univ hφ) hg k hwp MeasurableSet.univ hS hSb.isCompact_closure
+    (abs_pos.mpr hh) (subset_univ _) hh le_rfl
+  rwa [Measure.restrict_univ] at this
+
+/-- `∫ (∂_k φ)² ≤ ∫_U |∇φ|²` for a test function on `U`. -/
+theorem integral_sq_partial_le {U : Set 𝔼} {φ : 𝔼 → ℝ}
+    (hφ : IsTestFn U φ) (k : Fin d) :
+    ∫ x, (fderiv ℝ φ x (ek k)) ^ 2 ≤ ∫ x in U, ‖gradient φ x‖ ^ 2 := by
+  have hzero : ∀ x ∉ U, (fderiv ℝ φ x (ek k)) ^ 2 = 0 := fun x hx => by
+    have : x ∉ tsupport (fderiv ℝ φ) := fun h => hx (hφ.tsupport_subset
+      (tsupport_fderiv_subset ℝ h))
+    rw [image_eq_zero_of_notMem_tsupport this]
+    simp
+  rw [← setIntegral_eq_integral_of_forall_compl_eq_zero hzero]
+  have hint : Integrable (fun x => ‖gradient φ x‖ ^ 2) (volume.restrict U) :=
+    MemLp.integrable_sq (MemLp.norm (hφ.memLp_gradient (μ := volume) 2 U))
+  refine integral_mono_of_nonneg (Eventually.of_forall fun x => sq_nonneg _) hint
+    (Eventually.of_forall fun x => ?_)
+  show (fderiv ℝ φ x (ek k)) ^ 2 ≤ ‖gradient φ x‖ ^ 2
+  rw [← inner_gradient]
+  have := abs_real_inner_le_norm (gradient φ x) (ek k)
+  rw [norm_ek, mul_one] at this
+  simpa [sq_abs] using pow_le_pow_left₀ (abs_nonneg _) this 2
+
+end Smooth
+
+/-! ### Bounds for difference quotients -/
+
+section Bounds
+
+variable {Ω U : Set (EuclideanSpace ℝ (Fin d))} (k : Fin d) {h : ℝ}
+
+theorem norm_sq_eq_integral_L2' {α E : Type*} [MeasurableSpace α] {μ : Measure α}
+    [NormedAddCommGroup E] [InnerProductSpace ℝ E] (G : Lp E 2 μ) :
+    ‖G‖ ^ 2 = ∫ x, ‖G x‖ ^ 2 ∂μ := by
+  rw [← real_inner_self_eq_norm_sq, L2.inner_def]
+  exact integral_congr_ae (Eventually.of_forall fun x => real_inner_self_eq_norm_sq (G x))
+
+theorem continuous_L2Pair_fst (Ω : Set 𝔼) : Continuous fun v : L2Pair volume Ω => v.fst :=
+  continuous_fst.comp (WithLp.prodContinuousLinearEquiv 2 ℝ _ _).continuous
+
+theorem continuous_L2Pair_snd (Ω : Set 𝔼) : Continuous fun v : L2Pair volume Ω => v.snd :=
+  continuous_snd.comp (WithLp.prodContinuousLinearEquiv 2 ℝ _ _).continuous
+
+theorem dqLp_toLp_ae (hΩ : MeasurableSet Ω) (hU : U ⊆ Ω) (hUv : U ⊆ (· + h • ek k) ⁻¹' Ω)
+    {φ : 𝔼 → ℝ} (hφ : MemLp φ 2 (volume.restrict Ω)) :
+    dqLp k h ℝ hΩ hU hUv (hφ.toLp φ) =ᵐ[volume.restrict U]
+      fun x => h⁻¹ * (φ (x + h • ek k) - φ x) := by
+  have hq := (measurePreserving_add_restrict (h • ek k) hΩ rfl).quasiMeasurePreserving
+  filter_upwards [dqLp_ae k h hΩ hU hUv (hφ.toLp φ),
+    ae_restrict_of_ae_restrict_of_subset hUv (hq.ae_eq_comp hφ.coeFn_toLp),
+    ae_restrict_of_ae_restrict_of_subset hU hφ.coeFn_toLp] with x h1 h2 h3
+  simp only [Function.comp_apply] at h2
+  rw [h1, smul_eq_mul, h2, h3]
+
+theorem diffQuot_eq (hh : h ≠ 0) (φ : 𝔼 → ℝ) (x : 𝔼) :
+    _root_.Sobolev.diffQuot k h φ x = h⁻¹ * (φ (x + h • ek k) - φ x) := by
+  rw [_root_.Sobolev.diffQuot_apply_of_ne k hh, div_eq_inv_mul]
+
+/-- **Difference quotients of `W^{1,2}_0` functions** are bounded by the gradient:
+`‖D_h ψ‖_{L²(U)} ≤ ‖∇ψ‖_{L²(Ω)}`. -/
+theorem norm_dqLp_le_of_mem_H01 (hΩo : IsOpen Ω) (hU : U ⊆ Ω) (hUv : U ⊆ (· + h • ek k) ⁻¹' Ω)
+    (hUm : MeasurableSet U) (hUb : Bornology.IsBounded U) (hh : h ≠ 0) {ψ : L2Pair volume Ω}
+    (hψ : ψ ∈ H01 volume Ω) :
+    ‖dqLp k h ℝ hΩo.measurableSet hU hUv ψ.fst‖ ≤ ‖ψ.snd‖ := by
+  set P : Set (L2Pair volume Ω) :=
+    {ψ | ‖dqLp k h ℝ hΩo.measurableSet hU hUv ψ.fst‖ ≤ ‖ψ.snd‖}
+  have hclosed : IsClosed P := isClosed_le
+    ((dqLp k h ℝ hΩo.measurableSet hU hUv).continuous.comp (continuous_L2Pair_fst Ω)).norm
+    (continuous_L2Pair_snd Ω).norm
+  have hsub : (testSubmodule volume Ω Ω : Set (L2Pair volume Ω)) ⊆ P := by
+    rintro _ ⟨φ, hφ, rfl⟩
+    show ‖dqLp k h ℝ hΩo.measurableSet hU hUv (graph volume Ω hφ).fst‖ ≤
+      ‖(graph volume Ω hφ).snd‖
+    refine (pow_le_pow_iff_left₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).mp ?_
+    rw [norm_sq_eq_integral_L2', norm_sq_eq_integral_L2']
+    calc ∫ x in U, ‖(dqLp k h ℝ hΩo.measurableSet hU hUv (graph volume Ω hφ).fst) x‖ ^ 2
+        = ∫ x in U, (_root_.Sobolev.diffQuot k h φ x) ^ 2 := by
+          refine integral_congr_ae ?_
+          filter_upwards [dqLp_toLp_ae k hΩo.measurableSet hU hUv
+            (hφ.memLp (μ := volume) 2 Ω)] with x hx
+          rw [graph_fst, hx, Real.norm_eq_abs, sq_abs, diffQuot_eq k hh]
+      _ ≤ ∫ x, (fderiv ℝ φ x (ek k)) ^ 2 :=
+          integral_sq_diffQuot_le_of_isTestFn hφ k hh hUm hUb
+      _ ≤ ∫ x in Ω, ‖gradient φ x‖ ^ 2 := integral_sq_partial_le hφ k
+      _ = ∫ x in Ω, ‖(graph volume Ω hφ).snd x‖ ^ 2 := by
+          refine integral_congr_ae ?_
+          filter_upwards [(hφ.memLp_gradient (μ := volume) 2 Ω).coeFn_toLp] with x hx
+          rw [graph_snd, hx]
+  have hcl : ψ ∈ closure (testSubmodule volume Ω Ω : Set (L2Pair volume Ω)) := by
+    rwa [H01, ← SetLike.mem_coe, Submodule.topologicalClosure_coe] at hψ
+  exact closure_minimal hsub hclosed hcl
+
+end Bounds
+
+end ConicalKahler.Sobolev
