@@ -224,6 +224,102 @@ theorem norm_dqLp_le_of_mem_H01 (hΩo : IsOpen Ω) (hU : U ⊆ Ω) (hUv : U ⊆ 
     rwa [H01, ← SetLike.mem_coe, Submodule.topologicalClosure_coe] at hψ
   exact closure_minimal hsub hclosed hcl
 
+/-- **The right-hand side `D_h f` is bounded in `H^{-1}`**, uniformly in `h`:
+`|⟨D_h f, ψ⟩_{L²(U)}| ≤ ‖f‖_{L²(Ω)} ‖∇ψ‖_{L²(U)}` for `ψ ∈ W^{1,2}_0(U)` (discrete integration by
+parts, `⟨D_h f, φ⟩ = −⟨f, D_{−h} φ⟩`). -/
+theorem abs_inner_dqLp_le (hΩo : IsOpen Ω) (hΩb : Bornology.IsBounded Ω) (hU : U ⊆ Ω)
+    (hUv : U ⊆ (· + h • ek k) ⁻¹' Ω) (hh : h ≠ 0) (f : Lp ℝ 2 (volume.restrict Ω))
+    {ψ : L2Pair volume U} (hψ : ψ ∈ H01 volume U) :
+    |⟪dqLp k h ℝ hΩo.measurableSet hU hUv f, ψ.fst⟫_ℝ| ≤ ‖f‖ * ‖ψ.snd‖ := by
+  have hΩ := hΩo.measurableSet
+  set P : Set (L2Pair volume U) :=
+    {ψ | |⟪dqLp k h ℝ hΩ hU hUv f, ψ.fst⟫_ℝ| ≤ ‖f‖ * ‖ψ.snd‖}
+  have hclosed : IsClosed P := isClosed_le
+    (continuous_const.inner (continuous_L2Pair_fst U)).abs
+    (continuous_const.mul (continuous_L2Pair_snd U).norm)
+  have hsub : (testSubmodule volume U U : Set (L2Pair volume U)) ⊆ P := by
+    rintro _ ⟨φ, hφ, rfl⟩
+    show |⟪dqLp k h ℝ hΩ hU hUv f, (graph volume U hφ).fst⟫_ℝ| ≤
+      ‖f‖ * ‖(graph volume U hφ).snd‖
+    set v : 𝔼 := h • ek k
+    have hφu : IsTestFn univ φ := hφ.mono (subset_univ U)
+    have hφv : IsTestFn univ fun y => φ (y - v) := hφu.comp_sub v (preimage_univ)
+    set D : 𝔼 → ℝ := fun y => (-h)⁻¹ * (φ (y - v) - φ y)
+    have hD : MemLp D 2 (volume.restrict Ω) :=
+      ((hφv.memLp (μ := volume) 2 Ω).sub (hφu.memLp (μ := volume) 2 Ω)).const_mul _
+    have hDq : ∀ y, _root_.Sobolev.diffQuot k (-h) φ y = D y := fun y => by
+      rw [diffQuot_eq k (neg_ne_zero.mpr hh), neg_smul, ← sub_eq_add_neg]
+    -- the discrete integration by parts
+    have hfv : MemLp (fun x => f (x + v)) 2 (volume.restrict U) :=
+      (Lp.memLp (restrictLp hUv (transLp v ℝ hΩ rfl f))).ae_eq (by
+        filter_upwards [restrictLp_ae hUv (transLp v ℝ hΩ rfl f),
+          ae_restrict_of_ae_restrict_of_subset hUv (transLp_ae v hΩ rfl f)] with x h1 h2
+        rw [h1, h2])
+    have hfU : MemLp (f : 𝔼 → ℝ) 2 (volume.restrict U) :=
+      (Lp.memLp f).mono_measure (Measure.restrict_mono hU le_rfl)
+    have hφU := hφ.memLp (μ := volume) 2 U
+    have hφnot : ∀ x, x ∉ U → φ x = 0 := fun x hx =>
+      image_eq_zero_of_notMem_tsupport fun h' => hx (hφ.tsupport_subset h')
+    have hΩ' : MeasurableSet ((· + v) ⁻¹' Ω) := measurable_add_const v hΩ
+    have e1 : ∫ x in U, f (x + v) * φ x = ∫ y in Ω, f y * φ (y - v) := by
+      rw [← setIntegral_eq_of_subset_of_forall_sdiff_eq_zero hΩ' hUv fun x hx => by
+        rw [hφnot x hx.2, mul_zero], ← setIntegral_comp_add v hΩ rfl]
+      refine integral_congr_ae (Eventually.of_forall fun x => ?_)
+      simp only [add_sub_cancel_right]
+    have e2 : ∫ x in U, f x * φ x = ∫ y in Ω, f y * φ y :=
+      (setIntegral_eq_of_subset_of_forall_sdiff_eq_zero hΩ hU fun x hx => by
+        rw [hφnot x hx.2, mul_zero]).symm
+    have hint1 : Integrable (fun y => f y * φ (y - v)) (volume.restrict Ω) :=
+      integrable_mul_of_memLp_two (Lp.memLp f) (hφv.memLp (μ := volume) 2 Ω)
+    have hint2 : Integrable (fun y => f y * φ y) (volume.restrict Ω) :=
+      integrable_mul_of_memLp_two (Lp.memLp f) (hφu.memLp (μ := volume) 2 Ω)
+    have hkey : ⟪dqLp k h ℝ hΩ hU hUv f, (graph volume U hφ).fst⟫_ℝ =
+        -∫ y in Ω, f y * D y := by
+      rw [L2.inner_def]
+      calc ∫ x in U, ⟪(dqLp k h ℝ hΩ hU hUv f) x, (graph volume U hφ).fst x⟫_ℝ
+          = ∫ x in U, h⁻¹ * (f (x + v) * φ x - f x * φ x) := by
+            refine integral_congr_ae ?_
+            filter_upwards [dqLp_ae k h hΩ hU hUv f, hφU.coeFn_toLp] with x h1 h2
+            rw [h1, graph_fst, h2, smul_eq_mul, RCLike.inner_apply, conj_trivial]
+            ring
+        _ = h⁻¹ * ((∫ x in U, f (x + v) * φ x) - ∫ x in U, f x * φ x) := by
+            rw [integral_const_mul, integral_sub (integrable_mul_of_memLp_two hfv hφU)
+              (integrable_mul_of_memLp_two hfU hφU)]
+        _ = h⁻¹ * ((∫ y in Ω, f y * φ (y - v)) - ∫ y in Ω, f y * φ y) := by rw [e1, e2]
+        _ = -∫ y in Ω, f y * D y := by
+            rw [← integral_sub hint1 hint2, ← integral_const_mul, ← integral_neg]
+            refine integral_congr_ae (Eventually.of_forall fun y => ?_)
+            simp only [D]
+            field_simp
+    -- Cauchy–Schwarz
+    have hCS : |∫ y in Ω, f y * D y| ≤ ‖f‖ * ‖hD.toLp D‖ := by
+      have hin : ⟪f, hD.toLp D⟫_ℝ = ∫ y in Ω, f y * D y := by
+        rw [L2.inner_def]
+        refine integral_congr_ae ?_
+        filter_upwards [hD.coeFn_toLp] with y hy
+        rw [hy, RCLike.inner_apply, conj_trivial, mul_comm]
+      rw [← hin]
+      exact abs_real_inner_le_norm _ _
+    have hDn : ‖hD.toLp D‖ ≤ ‖(graph volume U hφ).snd‖ := by
+      refine (pow_le_pow_iff_left₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).mp ?_
+      rw [norm_sq_eq_integral_L2', norm_sq_eq_integral_L2']
+      calc ∫ y in Ω, ‖(hD.toLp D) y‖ ^ 2 = ∫ y in Ω, (_root_.Sobolev.diffQuot k (-h) φ y) ^ 2 := by
+            refine integral_congr_ae ?_
+            filter_upwards [hD.coeFn_toLp] with y hy
+            rw [hy, Real.norm_eq_abs, sq_abs, hDq]
+        _ ≤ ∫ x, (fderiv ℝ φ x (ek k)) ^ 2 :=
+            integral_sq_diffQuot_le_of_isTestFn hφ k (neg_ne_zero.mpr hh) hΩ hΩb
+        _ ≤ ∫ x in U, ‖gradient φ x‖ ^ 2 := integral_sq_partial_le hφ k
+        _ = ∫ x in U, ‖(graph volume U hφ).snd x‖ ^ 2 := by
+            refine integral_congr_ae ?_
+            filter_upwards [(hφ.memLp_gradient (μ := volume) 2 U).coeFn_toLp] with x hx
+            rw [graph_snd, hx]
+    rw [hkey, abs_neg]
+    exact hCS.trans (mul_le_mul_of_nonneg_left hDn (norm_nonneg _))
+  have hcl : ψ ∈ closure (testSubmodule volume U U : Set (L2Pair volume U)) := by
+    rwa [H01, ← SetLike.mem_coe, Submodule.topologicalClosure_coe] at hψ
+  exact closure_minimal hsub hclosed hcl
+
 end Bounds
 
 end ConicalKahler.Sobolev
