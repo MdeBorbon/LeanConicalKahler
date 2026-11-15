@@ -320,6 +320,186 @@ theorem abs_inner_dqLp_le (hΩo : IsOpen Ω) (hΩb : Bornology.IsBounded Ω) (hU
     rwa [H01, ← SetLike.mem_coe, Submodule.topologicalClosure_coe] at hψ
   exact closure_minimal hsub hclosed hcl
 
+/-! ### A Caccioppoli inequality for right-hand sides in `H^{-1}` -/
+
+theorem two_mul_le_eps {ε : ℝ} (hε : 0 < ε) (p q : ℝ) : 2 * p * q ≤ ε * p ^ 2 + q ^ 2 / ε := by
+  rw [← sub_nonneg]
+  have : ε * p ^ 2 + q ^ 2 / ε - 2 * p * q = (ε * p - q) ^ 2 / ε := by
+    field_simp
+    ring
+  rw [this]
+  positivity
+
+/-- The pointwise bound for the cross term of the Caccioppoli inequality:
+`-2 e u s ≤ (λ/4) e² g² + (4Λ²/λ) n² u²` when `|s| ≤ Λ g n`. -/
+theorem neg_cross_le {lam Λ e u g n s : ℝ} (hlam : 0 < lam) (hs : |s| ≤ Λ * g * n) :
+    -(2 * e * u * s) ≤ lam / 4 * (e ^ 2 * g ^ 2) + 4 * Λ ^ 2 / lam * (n ^ 2 * u ^ 2) := by
+  have h1 : -(2 * e * u * s) ≤ 2 * (|e| * g) * (Λ * |u| * n) := by
+    refine (neg_le_abs _).trans ?_
+    rw [abs_mul, abs_mul, abs_mul, abs_two]
+    calc 2 * |e| * |u| * |s| ≤ 2 * |e| * |u| * (Λ * g * n) := by gcongr
+      _ = 2 * (|e| * g) * (Λ * |u| * n) := by ring
+  have h2 := two_mul_le_eps (by positivity : 0 < lam / 4) (|e| * g) (Λ * |u| * n)
+  have e1 : (|e| * g) ^ 2 = e ^ 2 * g ^ 2 := by rw [mul_pow, sq_abs]
+  have e2 : (Λ * |u| * n) ^ 2 / (lam / 4) = 4 * Λ ^ 2 / lam * (n ^ 2 * u ^ 2) := by
+    rw [mul_pow, mul_pow, sq_abs]
+    field_simp
+  rw [e1, e2] at h2
+  linarith
+
+/-- The pointwise bound for the gradient of the cut-off function `η² u`:
+`|e² G + 2 e u g|² ≤ 2 e² |G|² + 8 |g|² u²` for `0 ≤ e ≤ 1`. -/
+theorem norm_sq_cut_le {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {e u : ℝ} (G g : E)
+    (he : 0 ≤ e) (he1 : e ≤ 1) :
+    ‖e ^ 2 • G + (2 * e * u) • g‖ ^ 2 ≤ 2 * (e ^ 2 * ‖G‖ ^ 2) + 8 * (‖g‖ ^ 2 * u ^ 2) := by
+  have hn : ‖e ^ 2 • G + (2 * e * u) • g‖ ≤ e * ‖G‖ + 2 * (|u| * ‖g‖) := by
+    refine (norm_add_le _ _).trans ?_
+    rw [norm_smul, norm_smul, Real.norm_eq_abs, Real.norm_eq_abs, abs_pow, abs_mul, abs_mul,
+      abs_two, abs_of_nonneg he]
+    have h1 : e ^ 2 * ‖G‖ ≤ e * ‖G‖ :=
+      mul_le_mul_of_nonneg_right (by nlinarith) (norm_nonneg _)
+    have h2 : 2 * e * |u| * ‖g‖ ≤ 2 * (|u| * ‖g‖) := by
+      have := mul_nonneg (abs_nonneg u) (norm_nonneg g)
+      nlinarith
+    linarith
+  have hp : 0 ≤ e * ‖G‖ := mul_nonneg he (norm_nonneg _)
+  have hq : 0 ≤ |u| * ‖g‖ := mul_nonneg (abs_nonneg _) (norm_nonneg _)
+  calc ‖e ^ 2 • G + (2 * e * u) • g‖ ^ 2 ≤ (e * ‖G‖ + 2 * (|u| * ‖g‖)) ^ 2 :=
+        pow_le_pow_left₀ (norm_nonneg _) hn 2
+    _ ≤ 2 * (e * ‖G‖) ^ 2 + 8 * (|u| * ‖g‖) ^ 2 := by
+        nlinarith [sq_nonneg (e * ‖G‖ - 2 * (|u| * ‖g‖))]
+    _ = 2 * (e ^ 2 * ‖G‖ ^ 2) + 8 * (‖g‖ ^ 2 * u ^ 2) := by
+        rw [mul_pow, mul_pow, sq_abs]
+        ring
+
+/-- The final algebra of the Caccioppoli inequality with an `H^{-1}` right-hand side. -/
+theorem caccioppoli_combine {lam Λ K X Y S a b : ℝ} (hlam : 0 < lam) (h1 : lam * X ≤ a)
+    (h2 : -b ≤ lam / 4 * X + 4 * Λ ^ 2 / lam * Y) (h3 : S ^ 2 ≤ 2 * X + 8 * Y)
+    (hD : a + b ≤ K * S) :
+    X ≤ 4 / lam ^ 2 * K ^ 2 + (8 * Λ ^ 2 / lam ^ 2 + 2) * Y := by
+  -- clear the denominators `lam` first: `linarith` treats `c / lam` as an atom
+  have h1' : lam * (lam * X) ≤ lam * a := mul_le_mul_of_nonneg_left h1 hlam.le
+  have hD' : lam * (a + b) ≤ lam * (K * S) := mul_le_mul_of_nonneg_left hD hlam.le
+  have h2' : lam * -b ≤ lam ^ 2 / 4 * X + 4 * Λ ^ 2 * Y := by
+    have e : lam * (lam / 4 * X + 4 * Λ ^ 2 / lam * Y) = lam ^ 2 / 4 * X + 4 * Λ ^ 2 * Y := by
+      field_simp
+    exact e ▸ mul_le_mul_of_nonneg_left h2 hlam.le
+  have h3' : lam ^ 2 * S ^ 2 ≤ lam ^ 2 * (2 * X + 8 * Y) :=
+    mul_le_mul_of_nonneg_left h3 (sq_nonneg _)
+  have hKS : 8 * lam * (K * S) ≤ lam ^ 2 * S ^ 2 + 16 * K ^ 2 := by
+    nlinarith [sq_nonneg (lam * S - 4 * K)]
+  have key : X * lam ^ 2 ≤ 4 * K ^ 2 + (2 * lam ^ 2 + 8 * Λ ^ 2) * Y := by
+    linarith
+  calc X ≤ (4 * K ^ 2 + (2 * lam ^ 2 + 8 * Λ ^ 2) * Y) / lam ^ 2 :=
+        (le_div_iff₀ (by positivity)).mpr key
+    _ = 4 / lam ^ 2 * K ^ 2 + (8 * Λ ^ 2 / lam ^ 2 + 2) * Y := by
+        field_simp
+        ring
+
+/-- `|⟨A G, H⟩| ≤ Λ |G| |H|` wherever `|A G| ≤ Λ |G|`. -/
+theorem abs_inner_le_of_norm_le {T : 𝔼 →L[ℝ] 𝔼} {Λ : ℝ} (hT : ∀ w, ‖T w‖ ≤ Λ * ‖w‖)
+    (G H : 𝔼) : |⟪T G, H⟫_ℝ| ≤ Λ * ‖G‖ * ‖H‖ :=
+  (abs_real_inner_le_norm _ _).trans (mul_le_mul_of_nonneg_right (hT G) (norm_nonneg _))
+
+/-- **Caccioppoli inequality with an `H^{-1}` right-hand side.** If `v ∈ W^{1,2}(U)` satisfies
+`|∫_U ⟨A ∇v, ∇ψ⟩| ≤ K ‖∇ψ‖_{L²(U)}` for all `ψ ∈ W^{1,2}_0(U)`, and `η` is a test function on `U`
+with `0 ≤ η ≤ 1`, then
+`∫_U η² |∇v|² ≤ 4K²/λ² + (8Λ²/λ² + 2) ∫_U |∇η|² v²`. -/
+theorem caccioppoli_functional (c : CoeffField 𝔼 volume) {U : Set 𝔼} (hU : IsOpen U)
+    {v : L2Pair volume U} (hv : v ∈ W12 volume U) {K : ℝ}
+    (hK : ∀ ψ ∈ H01 volume U, |c.dirichletForm U v ψ| ≤ K * ‖ψ.snd‖) {η : 𝔼 → ℝ}
+    (hη : IsTestFn U η) (h01 : ∀ x, 0 ≤ η x ∧ η x ≤ 1) :
+    ∫ x in U, η x ^ 2 * ‖v.snd x‖ ^ 2 ≤
+      4 / c.lam ^ 2 * K ^ 2 + (8 * c.Λ ^ 2 / c.lam ^ 2 + 2) *
+        ∫ x in U, ‖gradient η x‖ ^ 2 * v.fst x ^ 2 := by
+  obtain ⟨M, hM0, hMη, hMg⟩ := exists_bound_testFn hη
+  have hlam := c.lam_pos
+  have hΛ := c.Λ_pos
+  have hu := Lp.memLp v.fst
+  have hG := Lp.memLp v.snd
+  have hGm := Lp.aestronglyMeasurable v.snd
+  have hAGm := c.aestronglyMeasurable_apply (ν := volume.restrict U) hGm
+  have hηc := hη.continuous
+  have hgc := hη.continuous_gradient
+  have hnorm := ae_restrict_of_ae (μ := volume) (s := U) c.ae_norm_apply_le
+  have hη2 : ∀ x, η x ^ 2 ≤ 1 := fun x => by nlinarith [h01 x]
+  -- the tested equation, split into the main term and the cross term
+  let a : 𝔼 → ℝ := fun x => η x ^ 2 * ⟪c.A x (v.snd x), v.snd x⟫_ℝ
+  let b : 𝔼 → ℝ := fun x => 2 * η x * v.fst x * ⟪c.A x (v.snd x), gradient η x⟫_ℝ
+  have hDab : c.dirichletForm U v (cutPair hη v) = ∫ x in U, (a x + b x) := by
+    rw [CoeffField.dirichletForm_apply, CoeffField.inner_mulOp, cutPair_snd]
+    refine integral_congr_ae ?_
+    filter_upwards [(memLp_cutSnd (v := v) hη).coeFn_toLp] with x hx
+    rw [hx]
+    simp only [a, b, cutSnd, inner_add_right, real_inner_smul_right]
+  -- integrability
+  have hG2 : Integrable (fun x => ‖v.snd x‖ ^ 2) (volume.restrict U) := hG.norm.integrable_sq
+  have Ia : Integrable a (volume.restrict U) := by
+    refine Integrable.mono' (hG2.const_mul c.Λ) ((hηc.pow 2).aestronglyMeasurable.mul
+      (hAGm.inner hGm)) ?_
+    filter_upwards [hnorm] with x hx
+    rw [Real.norm_eq_abs, abs_mul, abs_pow, sq_abs]
+    calc η x ^ 2 * |⟪c.A x (v.snd x), v.snd x⟫_ℝ| ≤ 1 * (c.Λ * ‖v.snd x‖ * ‖v.snd x‖) :=
+          mul_le_mul (hη2 x) (abs_inner_le_of_norm_le hx _ _) (abs_nonneg _) zero_le_one
+      _ = c.Λ * ‖v.snd x‖ ^ 2 := by ring
+  have Iuy : Integrable (fun x => |v.fst x| * ‖v.snd x‖) (volume.restrict U) :=
+    integrable_mul_of_memLp_two hu.abs hG.norm
+  have Ib : Integrable b (volume.restrict U) := by
+    refine Integrable.mono' (Iuy.const_mul (2 * M * c.Λ * M))
+      ((((continuous_const.mul hηc).aestronglyMeasurable.mul hu.aestronglyMeasurable)).mul
+        (hAGm.inner hgc.aestronglyMeasurable)) ?_
+    filter_upwards [hnorm] with x hx
+    rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_mul, abs_two]
+    have h1 : |⟪c.A x (v.snd x), gradient η x⟫_ℝ| ≤ c.Λ * ‖v.snd x‖ * M :=
+      (abs_inner_le_of_norm_le hx _ _).trans (mul_le_mul_of_nonneg_left (hMg x) (by positivity))
+    calc 2 * |η x| * |v.fst x| * |⟪c.A x (v.snd x), gradient η x⟫_ℝ|
+        ≤ 2 * M * |v.fst x| * (c.Λ * ‖v.snd x‖ * M) := by
+          gcongr
+          exact hMη x
+      _ = 2 * M * c.Λ * M * (|v.fst x| * ‖v.snd x‖) := by ring
+  have IX : Integrable (fun x => η x ^ 2 * ‖v.snd x‖ ^ 2) (volume.restrict U) := by
+    refine Integrable.mono' hG2 ((hηc.pow 2).aestronglyMeasurable.mul
+      (hGm.norm.pow 2)) (Eventually.of_forall fun x => ?_)
+    rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
+    exact mul_le_of_le_one_left (sq_nonneg _) (hη2 x)
+  have IY : Integrable (fun x => ‖gradient η x‖ ^ 2 * v.fst x ^ 2) (volume.restrict U) := by
+    refine Integrable.mono' (hu.integrable_sq.const_mul (M ^ 2))
+      ((hgc.norm.pow 2).aestronglyMeasurable.mul (hu.aestronglyMeasurable.pow 2))
+      (Eventually.of_forall fun x => ?_)
+    rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
+    exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (norm_nonneg _) (hMg x) 2) (sq_nonneg _)
+  -- (i) coercivity
+  have h1 : c.lam * ∫ x in U, η x ^ 2 * ‖v.snd x‖ ^ 2 ≤ ∫ x in U, a x := by
+    rw [← integral_const_mul]
+    refine integral_mono_ae (IX.const_mul _) Ia ?_
+    filter_upwards [ae_restrict_of_ae c.coercive] with x hx
+    calc c.lam * (η x ^ 2 * ‖v.snd x‖ ^ 2) = η x ^ 2 * (c.lam * ‖v.snd x‖ ^ 2) := by ring
+      _ ≤ η x ^ 2 * ⟪c.A x (v.snd x), v.snd x⟫_ℝ :=
+          mul_le_mul_of_nonneg_left (hx _) (sq_nonneg _)
+  -- (ii) the cross term
+  have h2 : ∫ x in U, -b x ≤ ∫ x in U, (c.lam / 4 * (η x ^ 2 * ‖v.snd x‖ ^ 2) +
+      4 * c.Λ ^ 2 / c.lam * (‖gradient η x‖ ^ 2 * v.fst x ^ 2)) := by
+    refine integral_mono_ae Ib.neg ((IX.const_mul _).add (IY.const_mul _)) ?_
+    filter_upwards [hnorm] with x hx
+    exact neg_cross_le hlam (abs_inner_le_of_norm_le hx _ _)
+  rw [integral_neg, integral_add (IX.const_mul _) (IY.const_mul _), integral_const_mul,
+    integral_const_mul] at h2
+  -- (iii) the norm of the test pair
+  have h3 : ∫ x in U, ‖(cutPair hη v).snd x‖ ^ 2 ≤ ∫ x in U, (2 * (η x ^ 2 * ‖v.snd x‖ ^ 2) +
+      8 * (‖gradient η x‖ ^ 2 * v.fst x ^ 2)) := by
+    refine integral_mono_ae (Lp.memLp _).norm.integrable_sq
+      ((IX.const_mul _).add (IY.const_mul _)) ?_
+    filter_upwards [(memLp_cutSnd (v := v) hη).coeFn_toLp] with x hx
+    rw [cutPair_snd, hx]
+    exact norm_sq_cut_le _ _ (h01 x).1 (h01 x).2
+  rw [← norm_sq_eq_integral_L2', integral_add (IX.const_mul _) (IY.const_mul _),
+    integral_const_mul, integral_const_mul] at h3
+  -- (iv) the tested equation
+  have hD : (∫ x in U, a x) + ∫ x in U, b x ≤ K * ‖(cutPair hη v).snd‖ := by
+    rw [← integral_add Ia Ib, ← hDab]
+    exact (le_abs_self _).trans (hK _ (cutPair_mem_H01 hU hv hη))
+  exact caccioppoli_combine hlam h1 h2 h3 hD
+
 end Bounds
 
 end ConicalKahler.Sobolev
