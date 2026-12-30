@@ -452,6 +452,7 @@ We use the upstream conventions without change.
 | `ConicalKahler/Schauder/{HarmonicBound,HarmonicHolder,ExplicitH2Bounds}.lean` | `harmonic_bound`, `harmonic_holder`, explicit degree-`≤2` bounds |
 | `ConicalKahler/Schauder/ProductBochner*.lean` | Bochner identities on products of cones |
 | `ConicalKahler/Schauder/{HessianBound,HessianVertex*,SmallRadiiAssembly}.lean` | vertex/far/near `hessian_bound`, small-radii assembly |
+| `ConicalKahler/Schauder/HolderEstimate.lean` | post-Theorem-1.1: pointwise `α`-Hölder continuity of `D.eval U` on `ball 0 1 ∩ reg` |
 | `scripts/AxiomAudit.lean` | fails unless every declaration uses only the standard axioms |
 
 ## Building

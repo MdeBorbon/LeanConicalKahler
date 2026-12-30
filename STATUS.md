@@ -737,10 +737,13 @@ Additional facts recorded in Milestone 15:
 - The estimate is stated for `0 < ρ ≤ 1/2` (`SchauderEstimate`). Estimate (1.2) cannot hold for all
   `0 < ρ < 1` with a uniform constant: on `C(S¹_{2πβ}) × ℝ` take `u = R^N P_N(s/R)`,
   `D = ∂_s²`, `x → (0,1)`, `ρ → 1` and `N → ∞` (`PAPER_REVIEW.md` §C′).
-- Not done here: the intrinsic-Hessian statement of Proposition 2.5; and the follow-up obligations
-  (a) `D U` is `α`-Hölder on `ball 0 1 ∩ reg` for the cone distance with the full Hölder norm of
-  `f` on the right-hand side, (b) `coneDist`/`ConeProduct` are the length distances of `g`,
-  (c) the remaining obligations listed below.
+- Follow-up (a) is now proved in `ConicalKahler/Schauder/HolderEstimate.lean`
+  (`M7Schauder.m7_holder_second_derivatives`): for the `IsRep` representative `U` returned by
+  `theorem_1_1`, every `D : D2Op β ι` is `α`-Hölder on `ball 0 1 ∩ regularModel` for the
+  `ConeProduct` distance, with `C * (|f 0| + H₀ + ‖u.fst‖)` on the right-hand side.
+- Still not done: the intrinsic-Hessian statement of Proposition 2.5; follow-up (b)
+  `coneDist`/`ConeProduct` are the length distances of `g`; and follow-up (c) the remaining
+  obligations listed below.
 
 ## Decisions affecting definitions
 

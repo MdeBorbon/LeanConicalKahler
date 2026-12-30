@@ -271,10 +271,16 @@ No incompatible dependency has been added.
    Prop. 2.5, the localised Bochner argument of `PAPER_REVIEW.md` §C, and the `β < 1/2` pure
    conical first-order control remain outside this proof.
 8. **Outstanding after Theorem 1.1**: (a) `D U` is `α`-Hölder on `ball 0 1 ∩ reg` for the cone
-   distance, with the full Hölder norm of `f` on the right-hand side; (b) `coneDist` and
-   `ConeProduct` are the length distances of `g`; (c) the remaining obligations in `STATUS.md`
-   (e.g. Fourier-mode Parseval, multiplicity one of the link eigenvalue `0`, geodesic-ball
-   Caccioppoli ratio `2`, and the items listed under “Decisions affecting definitions”).
+   distance, with the full Hölder norm of `f` on the right-hand side — **proved** in
+   `ConicalKahler/Schauder/HolderEstimate.lean` (`m7_holder_second_derivatives`); (b) `coneDist`
+   and `ConeProduct` are the length distances of `g`; (c) the remaining obligations in
+   `STATUS.md` (e.g. Fourier-mode Parseval; the remaining items under “Decisions affecting
+   definitions”). Also completed: multiplicity one of the link eigenvalue `0`
+   (`Sobolev/LinkEigenZero.lean`), the ratio-2 geodesic-ball Caccioppoli inequality
+   (`Sobolev/ConeBallCaccioppoli.lean`), the metric completion of the formal cone models
+   (`Real/ConeCompletion.lean`), the whole-chart `fderiv` (`Real/BridgeWhole.lean`), the product
+   Laplacian normalisation (`Laplacian/ProductNormalization.lean`) and global `γ`-Hölder
+   continuity of `r^γ cos θ` (`Real/RadialHolder.lean`).
 9. **The cone distance as a length distance**, wherever the proof needs geodesic properties of
    `d_g` beyond the formulas proved so far.
 
