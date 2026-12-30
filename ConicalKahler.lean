@@ -49,6 +49,7 @@ public import ConicalKahler.Sobolev.HarmonicApprox
 public import ConicalKahler.Sobolev.ConeApprox
 public import ConicalKahler.Sobolev.Divergence
 public import ConicalKahler.Sobolev.Scaling
+public import ConicalKahler.Sobolev.ConeBallCaccioppoli
 public import ConicalKahler.Sobolev.Spectral
 public import ConicalKahler.Sobolev.Classical
 public import ConicalKahler.Sobolev.ExplicitHarmonic

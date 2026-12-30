@@ -405,6 +405,7 @@ We use the upstream conventions without change.
 | `ConicalKahler/Sobolev/ConeApprox.lean` | cone balls in `ℝ^d`, Lemma 2.4 uniformly in the centre |
 | `ConicalKahler/Sobolev/Divergence.lean` | `div(g⁻¹∇u)` equals the paper's Laplacian at regular points |
 | `ConicalKahler/Sobolev/Scaling.lean` | dilations, scaled norms, scaled Caccioppoli |
+| `ConicalKahler/Sobolev/ConeBallCaccioppoli.lean` | ratio-2 Caccioppoli on geodesic balls via `d_g`-Lipschitz cut-offs |
 | `ConicalKahler/Sobolev/Spectral.lean` | Dirichlet solution operator, spectral theorem |
 | `ConicalKahler/Real/D2Linear.lean` | locality and linearity of `pd` and `𝒟₂`; quadratic monomials |
 | `ConicalKahler/Sobolev/Classical.lean` | integration by parts off `S`, removability of `S`, classical ⇔ weak solutions, energy uniqueness |

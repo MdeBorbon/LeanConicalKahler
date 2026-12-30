@@ -425,11 +425,12 @@ Mathlib already has the spectral theorem for compact symmetric operators).
   classical solution on the regular part that lies in `W^{1,2}` is a weak solution) is not
   formalised. It needs integration by parts against test functions supported in the regular set
   (`dense_testSubmodule_regular` reduces to those).
-- The scaled Caccioppoli inequality is stated on **Euclidean** balls of the real coordinates, with
-  arbitrary centre and radius. Geodesic balls are comparable (`coneBall_subset_closedBall`,
-  `ball_subset_coneBall`), which gives the estimate between `B(p, ρ)` and `B(p, Kρ)` for a fixed
-  `K = K(β)`, but the ratio `2` between geodesic balls is not proved. It would need cut-offs that
-  are Lipschitz for `d_g`.
+- The scaled Caccioppoli inequality was originally stated on **Euclidean** balls of the real
+  coordinates, with arbitrary centre and radius; geodesic balls are comparable
+  (`coneBall_subset_closedBall`, `ball_subset_coneBall`). The ratio-`2` geodesic-ball estimate is
+  now proved in `Sobolev/ConeBallCaccioppoli.lean`
+  (`exists_cone_caccioppoli_doubleConeBall` and its radius-uniform scaled version, with cut-offs
+  Lipschitz for the product-cone distance and a constant independent of centre and radius).
 - The scaled Hessian estimate of §2.5.1 is not proved (it depends on Proposition 2.5).
 - `𝒟₂` operators are not touched in this milestone. They remain coordinate operators, distinct
   from covariant Hessian components.
@@ -946,8 +947,6 @@ Proposition 3.4 (Milestone 13), and decay at the vertex with Lemmas 4.2, 4.3, 2.
    - orthogonality and `L²` convergence of the Fourier modes in `θ_a` (Parseval for `u`); not
      needed for Lemma 3.3 any more;
    - multiplicity one of the link eigenvalue `0` (connectedness of the link);
-   - Caccioppoli with cut-offs that are Lipschitz for `d_g`, which gives the ratio `2` between
-     geodesic balls;
    - eigenvalues of `G` as a sequence, with an orthonormal basis of eigenfunctions.
 7. **Smaller items from Milestone 8.**
    - Full `γ`-Hölder continuity of `r^γ cos θ` for the cone distance (only the estimate at the
