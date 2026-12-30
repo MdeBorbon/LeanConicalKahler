@@ -20,6 +20,13 @@ Branch `schauder` (created from `main`, merged with `omm/tangential-regularity` 
   10. `HessianBound.lean` — `hessian_bound`.
   11. `Main.lean` — `theorem_1_1`.
 
+## Swarm `smya5e4w4` (ended solved, 6 accepted)
+
+Accepted: m7 (`circle_inequality`, Fourier proof), m2 (`circle_inequality`, ODE proof),
+m8 (`vertex_expansion`), m1 (`telescope`), m9 (`telescope`), m10 (`integral_divergence_eq_zero`).
+All accepted proofs were compiled and scanned by the coordinator; m8/m1/m10 (and the
+elementary circle proof) are integrated.
+
 ## Notes
 
 - Empty-κ base cases in `Euclid.lean` use the `_empty` suffix; the induction in
