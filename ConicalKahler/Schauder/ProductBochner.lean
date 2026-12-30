@@ -2,6 +2,7 @@ module
 
 public import ConicalKahler.Schauder.Statement
 public import ConicalKahler.Schauder.DivergenceAux
+public import ConicalKahler.Schauder.EvalContinuous
 
 @[expose] public section
 
@@ -208,12 +209,516 @@ theorem circle_inequality {b : ℝ} (hb0 : 0 < b) (hb1 : b < 1) :
     _ = T ^ 2 * (1 + d⁻¹) ^ 2 * ∫ s in (0 : ℝ)..T, ‖w s‖ ^ 2 := by ring
 
 
+/-! ### `product_bochner` -/
+
+/-- The unit frame of `g`: `X_a = ∂_{r_a}`, `Y_a = (β_a r_a)⁻¹ ∂_{θ_a}`, `S_i = ∂_{s_i}`. -/
+def frameD (β : κ → ConeAngle) (k : ConeVar κ ι) (v : RealConeModel κ ι → ℝ)
+    (y : RealConeModel κ ι) : ℝ :=
+  match k with
+  | .r a => pd (.r a) (fun c => v c.toModel) (polarOf y)
+  | .θ a => ((β a).beta * ‖y.cone a‖)⁻¹ * pd (.θ a) (fun c => v c.toModel) (polarOf y)
+  | .s i => pd (.s i) (fun c => v c.toModel) (polarOf y)
+
+/-- The divergence of the vector field `∑_k g_k E_k`, `E_k` the frame above. -/
+def frameDiv (β : κ → ConeAngle) (g : ConeVar κ ι → RealConeModel κ ι → ℝ)
+    (y : RealConeModel κ ι) : ℝ :=
+  ∑ a, (frameD β (.r a) (g (.r a)) y + ‖y.cone a‖⁻¹ * g (.r a) y + frameD β (.θ a) (g (.θ a)) y) +
+    ∑ i, frameD β (.s i) (g (.s i)) y
+
+/-- The hypotheses of `product_bochner`. -/
+structure BochnerFn (β : κ → ConeAngle) (v : RealConeModel κ ι → ℝ) : Prop where
+  contDiffOn : ContDiffOn ℝ 3 v (regularModel κ ι)
+  hasCompactSupport : HasCompactSupport v
+  bounded : ∃ M : ℝ, ∀ y ∈ regularModel κ ι, |v y| ≤ M ∧ ‖fderiv ℝ v y‖ ≤ M ∧
+    ∀ D : D2Op β ι, |D.eval v y| ≤ M
+
+/-- **Open.** `frameD β k v y` is `Dv(y)` applied to a vector field that is smooth off the singular
+set (`pd_r_eq`, `radialVec`, `angularVec`). -/
+theorem contDiffOn_frameD (β : κ → ConeAngle) (k : ConeVar κ ι) {n : ℕ}
+    {v : RealConeModel κ ι → ℝ} (hv : ContDiffOn ℝ (n + 1) v (regularModel κ ι)) :
+    ContDiffOn ℝ n (frameD β k v) (regularModel κ ι) := by
+  sorry
+
+/-- **Open.** The operators of `𝒟₂` in the frame. For `c` near `polarOf y` the value of
+`frameD β k v` at `c.toModel` is given by the same formula at `c`: `pd k` of `c ↦ v c.toModel` is
+`2π`-periodic in the angles (`pd_add_of_periodic`). -/
+theorem eval_eq_frameD (β : κ → ConeAngle) {v : RealConeModel κ ι → ℝ}
+    (hv : ContDiffOn ℝ 2 v (regularModel κ ι)) {y : RealConeModel κ ι}
+    (hy : y ∈ regularModel κ ι) :
+    (∀ i j, (D2Op.ss i j : D2Op β ι).eval v y = frameD β (.s i) (frameD β (.s j) v) y) ∧
+    (∀ a i, (D2Op.rs a i : D2Op β ι).eval v y = frameD β (.r a) (frameD β (.s i) v) y) ∧
+    (∀ a i, (D2Op.θs a i : D2Op β ι).eval v y =
+      (β a).beta * frameD β (.θ a) (frameD β (.s i) v) y) ∧
+    (∀ a b h, (D2Op.rr a b h : D2Op β ι).eval v y = frameD β (.r a) (frameD β (.r b) v) y) ∧
+    (∀ a b h, (D2Op.θθ a b h : D2Op β ι).eval v y =
+      (β a).beta * (β b).beta * frameD β (.θ a) (frameD β (.θ b) v) y) ∧
+    (∀ a b h, (D2Op.rθ a b h : D2Op β ι).eval v y =
+      (β b).beta * frameD β (.r a) (frameD β (.θ b) v) y) ∧
+    (∀ a, (D2Op.lap a : D2Op β ι).eval v y = frameD β (.r a) (frameD β (.r a) v) y +
+      ‖y.cone a‖⁻¹ * frameD β (.r a) v y + frameD β (.θ a) (frameD β (.θ a) v) y) ∧
+    (∀ a h, (D2Op.rrPure a h : D2Op β ι).eval v y = frameD β (.r a) (frameD β (.r a) v) y) ∧
+    (∀ a h, (D2Op.θθPure a h : D2Op β ι).eval v y =
+      (β a).beta ^ 2 * frameD β (.θ a) (frameD β (.θ a) v) y) ∧
+    (∀ a h, (D2Op.rθPure a h : D2Op β ι).eval v y =
+      (β a).beta * (frameD β (.r a) (frameD β (.θ a) v) y + ‖y.cone a‖⁻¹ * frameD β (.θ a) v y)) := by
+  sorry
+
+/-- **Open.** On the regular part `frameDiv β g` is the divergence of the vector field
+`∑_k g_k E_k`, where `E_k` are the frame fields (the angular one is `β_a⁻¹` times the Euclidean unit
+vector). Then use `integral_divergence_eq_zero`. -/
+theorem integral_frameDiv_eq_zero (β : κ → ConeAngle) {g : ConeVar κ ι → RealConeModel κ ι → ℝ}
+    (hg : ∀ k, ContDiffOn ℝ 1 (g k) (regularModel κ ι))
+    (hb : ∃ M : ℝ, ∀ k, ∀ y ∈ regularModel κ ι, |g k y| ≤ M)
+    (hs : ∃ R : ℝ, ∀ k y, R < ‖y‖ → g k y = 0) (hi : Integrable (frameDiv β g)) :
+    ∫ y, frameDiv β g y = 0 := by
+  sorry
+
+/-- **Open.** Two cone factors `j = a`, `k = b`. Identity (i) of the plan: the difference of the
+integrands is `frameDiv β g` with `g_Z = (L_k v) (Z v)` for the fields `Z` of `j` and
+`g_{Z'} = -∑_Z (Z v) (Z' Z v)` for the fields `Z'` of `k`. Then `integral_frameDiv_eq_zero`. -/
+theorem integral_lap_mul_lap (β : κ → ConeAngle) (hβ : ∀ a, (β a).beta < 1)
+    {v : RealConeModel κ ι → ℝ} (hv : BochnerFn β v) {a b : κ} (hab : a ≠ b) :
+    ∫ y, (D2Op.lap a : D2Op β ι).eval v y * (D2Op.lap b : D2Op β ι).eval v y =
+      ∫ y, ((D2Op.rr a b hab : D2Op β ι).eval v y ^ 2 +
+        ((β a).beta⁻¹ * (D2Op.rθ b a hab.symm : D2Op β ι).eval v y) ^ 2 +
+        ((β b).beta⁻¹ * (D2Op.rθ a b hab : D2Op β ι).eval v y) ^ 2 +
+        (((β a).beta * (β b).beta)⁻¹ * (D2Op.θθ a b hab : D2Op β ι).eval v y) ^ 2) := by
+  sorry
+
+/-- **Open.** A cone factor and a Euclidean direction, as `integral_lap_mul_lap`. -/
+theorem integral_lap_mul_ss (β : κ → ConeAngle) (hβ : ∀ a, (β a).beta < 1)
+    {v : RealConeModel κ ι → ℝ} (hv : BochnerFn β v) (a : κ) (i : ι) :
+    ∫ y, (D2Op.lap a : D2Op β ι).eval v y * (D2Op.ss i i : D2Op β ι).eval v y =
+      ∫ y, ((D2Op.rs a i : D2Op β ι).eval v y ^ 2 +
+        ((β a).beta⁻¹ * (D2Op.θs a i : D2Op β ι).eval v y) ^ 2) := by
+  sorry
+
+/-- **Open.** Two Euclidean directions, as `integral_lap_mul_lap`. -/
+theorem integral_ss_mul_ss (β : κ → ConeAngle) (hβ : ∀ a, (β a).beta < 1)
+    {v : RealConeModel κ ι → ℝ} (hv : BochnerFn β v) {i j : ι} (hij : i ≠ j) :
+    ∫ y, (D2Op.ss i i : D2Op β ι).eval v y * (D2Op.ss j j : D2Op β ι).eval v y =
+      ∫ y, (D2Op.ss i j : D2Op β ι).eval v y ^ 2 := by
+  sorry
+
+/-- **Open.** One cone factor with `β_a < 1/2`. Identity (ii) of the plan: with `p = X_a v`,
+`q = Y_a v` the determinant `H_rr H_θθ - H_rθ²` is `frameDiv β g` with
+`g_{X_a} = p (Y_a q) + (p² + q²) / (2 r)` and `g_{Y_a} = -p (X_a q)`. The field is bounded by the first
+part of `exists_first_order_bound`. -/
+theorem integral_lap_sq (β : κ → ConeAngle) (hβ : ∀ a, (β a).beta < 1)
+    {v : RealConeModel κ ι → ℝ} (hv : BochnerFn β v) {a : κ} (ha : (β a).beta < 1 / 2) :
+    ∫ y, (D2Op.lap a : D2Op β ι).eval v y ^ 2 =
+      ∫ y, (frameD β (.r a) (frameD β (.r a) v) y ^ 2 +
+        2 * frameD β (.r a) (frameD β (.θ a) v) y ^ 2 +
+        (frameD β (.θ a) (frameD β (.θ a) v) y + ‖y.cone a‖⁻¹ * frameD β (.r a) v y) ^ 2) := by
+  sorry
+
+/-- **Open.** The first-order terms of a cone factor with `β_a < 1/2`.
+
+Boundedness: `∂_θ v` has mean zero on circles, so `|∂_θ v| ≤ 2π sup |∂_θ² v|`, and
+`r⁻¹ ∂_r v = Δ_{β_a} v - ∂_r² v - (β_a r)⁻² ∂_θ² v`. Integral: on the circle `t ↦ coneRot a t y`
+the function `z = X_a v + i Y_a v` satisfies `z' + i β_a z = β_a r (H_rθ + i H_θθ)`. Apply
+`circle_inequality` and integrate over `y`; `coneRot a t` preserves the volume and `r`. -/
+theorem exists_first_order_bound (β : κ → ConeAngle) (hβ : ∀ a, (β a).beta < 1) {a : κ}
+    (ha : (β a).beta < 1 / 2) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ v : RealConeModel κ ι → ℝ, BochnerFn β v →
+      (∃ M : ℝ, ∀ y ∈ regularModel κ ι, |‖y.cone a‖⁻¹ * frameD β (.r a) v y| ≤ M ∧
+        |‖y.cone a‖⁻¹ * frameD β (.θ a) v y| ≤ M) ∧
+      ∫ y, ((‖y.cone a‖⁻¹ * frameD β (.r a) v y) ^ 2 + (‖y.cone a‖⁻¹ * frameD β (.θ a) v y) ^ 2) ≤
+        C * ∫ y, (frameD β (.r a) (frameD β (.θ a) v) y ^ 2 +
+          (frameD β (.θ a) (frameD β (.θ a) v) y + ‖y.cone a‖⁻¹ * frameD β (.r a) v y) ^ 2) := by
+  sorry
+
+/-! The estimate follows from these identities. -/
+
+theorem ae_mem_regularModel : ∀ᵐ y : RealConeModel κ ι, y ∈ regularModel κ ι := by
+  rw [show (∀ᵐ y : RealConeModel κ ι, y ∈ regularModel κ ι) ↔
+    ∀ᵐ y : RealConeModel κ ι, ∀ a, y.cone a ≠ 0 from Iff.rfl, ae_all_iff]
+  exact fun a => ae_cone_ne_zero a
+
+/-- Bounded functions, continuous off the singular set and zero far away, are integrable. -/
+theorem integrable_of_regular {g : RealConeModel κ ι → ℝ} (hg : ContinuousOn g (regularModel κ ι))
+    (hM : ∃ M : ℝ, ∀ y ∈ regularModel κ ι, |g y| ≤ M)
+    (hR : ∃ R : ℝ, ∀ y ∈ regularModel κ ι, R < ‖y‖ → g y = 0) : Integrable g := by
+  obtain ⟨M, hM⟩ := hM
+  obtain ⟨R, hR⟩ := hR
+  have hm : AEStronglyMeasurable g volume := by
+    have h := hg.aestronglyMeasurable (μ := volume) isOpen_regularModel.measurableSet
+    rwa [Measure.restrict_eq_self_of_ae_mem ae_mem_regularModel] at h
+  have h1 : IntegrableOn g (closedBall (0 : RealConeModel κ ι) R) := by
+    refine Measure.integrableOn_of_bounded (M := M) measure_closedBall_lt_top.ne hm ?_
+    filter_upwards [ae_restrict_of_ae ae_mem_regularModel] with y hy
+    exact hM y hy
+  refine h1.integrable_of_ae_notMem_eq_zero ?_
+  filter_upwards [ae_mem_regularModel] with y hy hyR
+  exact hR y hy (by simpa using hyR)
+
+namespace BochnerFn
+
+variable {β : κ → ConeAngle} {v : RealConeModel κ ι → ℝ}
+
+theorem continuousOn_eval (hv : BochnerFn β v) (D : D2Op β ι) :
+    ContinuousOn (D.eval v) (regularModel κ ι) := by
+  have h := Sobolev.continuousOn_eval D isOpen_univ (U := v)
+    (by rw [univ_inter]; exact hv.contDiffOn.of_le (by norm_num))
+  rwa [univ_inter] at h
+
+theorem exists_eval_eq_zero (hv : BochnerFn β v) :
+    ∃ R : ℝ, ∀ y, R < ‖y‖ → v =ᶠ[𝓝 y] 0 := by
+  obtain ⟨R, hR⟩ := hv.hasCompactSupport.isBounded.subset_closedBall (0 : RealConeModel κ ι)
+  refine ⟨R, fun y hy => ?_⟩
+  have hy' : y ∉ tsupport v := fun h => by
+    have := hR h
+    rw [mem_closedBall_zero_iff] at this
+    linarith
+  exact notMem_tsupport_iff_eventuallyEq.mp hy'
+
+theorem eval_eq_zero_of_eventuallyEq {y : RealConeModel κ ι} (h : v =ᶠ[𝓝 y] 0) (D : D2Op β ι) :
+    D.eval v y = 0 := by
+  have h1 : (fun c : PolarPoint κ ι => v c.toModel) =ᶠ[𝓝 (polarOf y)] 0 := by
+    have h2 : Tendsto (fun c : PolarPoint κ ι => c.toModel) (𝓝 (polarOf y)) (𝓝 y) := by
+      have h3 := (PolarPoint.contDiff_toModel (κ := κ) (ι := ι) (n := 0)).continuous.tendsto (polarOf y)
+      rwa [polarOf_toModel] at h3
+    exact h2.eventually h
+  rw [D2Op.eval, D2Op.apply_congr h1 D]
+  exact D2Op.apply_zero D _
+
+/-- Products of second derivatives are integrable. -/
+theorem integrable_mul (hv : BochnerFn β v) (D D' : D2Op β ι) :
+    Integrable fun y => D.eval v y * D'.eval v y := by
+  obtain ⟨M, hM⟩ := hv.bounded
+  obtain ⟨R, hR⟩ := hv.exists_eval_eq_zero
+  refine integrable_of_regular ((hv.continuousOn_eval D).mul (hv.continuousOn_eval D'))
+    ⟨M * M, fun y hy => ?_⟩ ⟨R, fun y _ hy => ?_⟩
+  · rw [abs_mul]
+    exact mul_le_mul ((hM y hy).2.2 D) ((hM y hy).2.2 D') (abs_nonneg _)
+      ((abs_nonneg _).trans ((hM y hy).2.2 D))
+  · rw [eval_eq_zero_of_eventuallyEq (hR y hy), zero_mul]
+
+theorem integrable_sq (hv : BochnerFn β v) (D : D2Op β ι) :
+    Integrable fun y => D.eval v y ^ 2 := by
+  simpa [sq] using hv.integrable_mul D D
+
+theorem frameD_eq_zero_of_eventuallyEq {y : RealConeModel κ ι} (h : v =ᶠ[𝓝 y] 0)
+    (k : ConeVar κ ι) : frameD β k v y = 0 := by
+  have h1 : (fun c : PolarPoint κ ι => v c.toModel) =ᶠ[𝓝 (polarOf y)] 0 := by
+    have h2 : Tendsto (fun c : PolarPoint κ ι => c.toModel) (𝓝 (polarOf y)) (𝓝 y) := by
+      have h3 := (PolarPoint.contDiff_toModel (κ := κ) (ι := ι) (n := 0)).continuous.tendsto (polarOf y)
+      rwa [polarOf_toModel] at h3
+    exact h2.eventually h
+  cases k <;> simp [frameD, pd_congr h1]
+
+end BochnerFn
+
+/-- The three pure second derivatives of a cone factor with `β_a < 1/2`. -/
+theorem integral_pure_le (β : κ → ConeAngle) (hβ : ∀ a, (β a).beta < 1) {a : κ}
+    (ha : (β a).beta < 1 / 2) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ v : RealConeModel κ ι → ℝ, BochnerFn β v →
+      ∫ y, (D2Op.rrPure a ha : D2Op β ι).eval v y ^ 2 ≤
+        C * ∫ y, (D2Op.lap a : D2Op β ι).eval v y ^ 2 ∧
+      ∫ y, (D2Op.θθPure a ha : D2Op β ι).eval v y ^ 2 ≤
+        C * ∫ y, (D2Op.lap a : D2Op β ι).eval v y ^ 2 ∧
+      ∫ y, (D2Op.rθPure a ha : D2Op β ι).eval v y ^ 2 ≤
+        C * ∫ y, (D2Op.lap a : D2Op β ι).eval v y ^ 2 := by
+  obtain ⟨C, hC, hfirst⟩ := exists_first_order_bound (ι := ι) β hβ ha
+  refine ⟨2 * (1 + C), by positivity, fun v hv => ?_⟩
+  obtain ⟨⟨M, hM⟩, hle⟩ := hfirst v hv
+  obtain ⟨R, hR⟩ := hv.exists_eval_eq_zero
+  have hβ0 := (β a).pos
+  -- names
+  set L : RealConeModel κ ι → ℝ := (D2Op.lap a : D2Op β ι).eval v with hL
+  set A : RealConeModel κ ι → ℝ := (D2Op.rrPure a ha : D2Op β ι).eval v with hA
+  set T : RealConeModel κ ι → ℝ := (D2Op.θθPure a ha : D2Op β ι).eval v with hT
+  set W : RealConeModel κ ι → ℝ := (D2Op.rθPure a ha : D2Op β ι).eval v with hW
+  set P : RealConeModel κ ι → ℝ := fun y => ‖y.cone a‖⁻¹ * frameD β (.r a) v y with hP
+  set Q : RealConeModel κ ι → ℝ := fun y => ‖y.cone a‖⁻¹ * frameD β (.θ a) v y with hQ
+  set E : RealConeModel κ ι → ℝ := fun y => frameD β (.r a) (frameD β (.θ a) v) y with hE
+  set G : RealConeModel κ ι → ℝ := fun y =>
+    frameD β (.θ a) (frameD β (.θ a) v) y + ‖y.cone a‖⁻¹ * frameD β (.r a) v y with hG
+  -- the relations on the regular part
+  have hrel : ∀ y ∈ regularModel κ ι, A y = frameD β (.r a) (frameD β (.r a) v) y ∧
+      G y = L y - A y ∧ T y = (β a).beta ^ 2 * (G y - P y) ∧ W y = (β a).beta * (E y + Q y) := by
+    intro y hy
+    obtain ⟨-, -, -, -, -, -, h7, h8, h9, h10⟩ :=
+      eval_eq_frameD β (hv.contDiffOn.of_le (by norm_num)) hy
+    have h7' := h7 a
+    have h8' := h8 a ha
+    have h9' := h9 a ha
+    have h10' := h10 a ha
+    refine ⟨h8', ?_, ?_, h10'⟩
+    · simp only [hG, hL, hA]
+      rw [h7', h8']
+      ring
+    · simp only [hT, hG, hP]
+      rw [h9']
+      ring
+  -- continuity
+  have hcA : ContinuousOn A (regularModel κ ι) := hv.continuousOn_eval _
+  have hcL : ContinuousOn L (regularModel κ ι) := hv.continuousOn_eval _
+  have hcT : ContinuousOn T (regularModel κ ι) := hv.continuousOn_eval _
+  have hcW : ContinuousOn W (regularModel κ ι) := hv.continuousOn_eval _
+  have hcQ : ContinuousOn Q (regularModel κ ι) :=
+    ((continuous_cone a).norm.continuousOn.inv₀ fun y (hy : ∀ a, y.cone a ≠ 0) =>
+      (norm_pos_iff.mpr (hy a)).ne').mul
+      (contDiffOn_frameD β (.θ a) (n := 2) (by exact_mod_cast hv.contDiffOn)).continuousOn
+  have hcE : ContinuousOn E (regularModel κ ι) := by
+    refine (((continuousOn_const (c := (β a).beta⁻¹)).mul hcW).sub hcQ).congr fun y hy => ?_
+    simp only [Pi.sub_apply, Pi.mul_apply]
+    rw [(hrel y hy).2.2.2]
+    field_simp
+    ring
+  have hcG : ContinuousOn G (regularModel κ ι) :=
+    (hcL.sub hcA).congr fun y hy => (hrel y hy).2.1
+  have hcP : ContinuousOn P (regularModel κ ι) := by
+    refine (hcG.sub ((continuousOn_const (c := ((β a).beta ^ 2)⁻¹)).mul hcT)).congr fun y hy => ?_
+    simp only [Pi.sub_apply, Pi.mul_apply]
+    rw [(hrel y hy).2.2.1]
+    field_simp
+    ring
+  -- bounds
+  obtain ⟨M', hM'⟩ := hv.bounded
+  have hbL : ∀ y ∈ regularModel κ ι, |L y| ≤ M' := fun y hy => (hM' y hy).2.2 _
+  have hbA : ∀ y ∈ regularModel κ ι, |A y| ≤ M' := fun y hy => (hM' y hy).2.2 _
+  have hbW : ∀ y ∈ regularModel κ ι, |W y| ≤ M' := fun y hy => (hM' y hy).2.2 _
+  have hbG : ∀ y ∈ regularModel κ ι, |G y| ≤ 2 * M' := fun y hy => by
+    rw [(hrel y hy).2.1]
+    calc |L y - A y| ≤ |L y| + |A y| := abs_sub _ _
+      _ ≤ 2 * M' := by linarith [hbL y hy, hbA y hy]
+  have hbE : ∀ y ∈ regularModel κ ι, |E y| ≤ (β a).beta⁻¹ * M' + M := fun y hy => by
+    have h1 : E y = (β a).beta⁻¹ * W y - Q y := by
+      rw [(hrel y hy).2.2.2]
+      field_simp
+      ring
+    rw [h1]
+    calc |(β a).beta⁻¹ * W y - Q y| ≤ |(β a).beta⁻¹ * W y| + |Q y| := abs_sub _ _
+      _ ≤ (β a).beta⁻¹ * M' + M := by
+          rw [abs_mul, abs_of_pos (inv_pos.mpr hβ0)]
+          exact add_le_add (mul_le_mul_of_nonneg_left (hbW y hy) (inv_pos.mpr hβ0).le) (hM y hy).2
+  -- vanishing far away
+  have hzP : ∀ y, R < ‖y‖ → P y = 0 := fun y hy => by
+    simp only [hP]
+    rw [BochnerFn.frameD_eq_zero_of_eventuallyEq (hR y hy), mul_zero]
+  have hzQ : ∀ y, R < ‖y‖ → Q y = 0 := fun y hy => by
+    simp only [hQ]
+    rw [BochnerFn.frameD_eq_zero_of_eventuallyEq (hR y hy), mul_zero]
+  have hzD : ∀ D : D2Op β ι, ∀ y, R < ‖y‖ → D.eval v y = 0 := fun D y hy =>
+    BochnerFn.eval_eq_zero_of_eventuallyEq (hR y hy) D
+  have hzE : ∀ y ∈ regularModel κ ι, R < ‖y‖ → E y = 0 := fun y hy hyR => by
+    have h1 := (hrel y hy).2.2.2
+    rw [hzQ y hyR, add_zero, hW, hzD _ y hyR] at h1
+    exact (mul_eq_zero.mp h1.symm).resolve_left hβ0.ne'
+  have hzG : ∀ y ∈ regularModel κ ι, R < ‖y‖ → G y = 0 := fun y hy hyR => by
+    rw [(hrel y hy).2.1, hL, hA, hzD _ y hyR, hzD _ y hyR, sub_zero]
+  -- integrability
+  have hsq : ∀ {g : RealConeModel κ ι → ℝ} {K : ℝ}, ContinuousOn g (regularModel κ ι) →
+      (∀ y ∈ regularModel κ ι, |g y| ≤ K) → (∀ y ∈ regularModel κ ι, R < ‖y‖ → g y = 0) →
+      Integrable fun y => g y ^ 2 := by
+    intro g K hg hK hz
+    refine integrable_of_regular (hg.pow 2) ⟨K ^ 2, fun y hy => ?_⟩ ⟨R, fun y hy hyR => ?_⟩
+    · rw [abs_pow]
+      exact pow_le_pow_left₀ (abs_nonneg _) (hK y hy) 2
+    · rw [hz y hy hyR]
+      norm_num
+  have iA : Integrable fun y => A y ^ 2 := hv.integrable_sq _
+  have iE : Integrable fun y => E y ^ 2 := hsq hcE hbE hzE
+  have iG : Integrable fun y => G y ^ 2 := hsq hcG hbG hzG
+  have iP : Integrable fun y => P y ^ 2 := hsq hcP (fun y hy => (hM y hy).1) fun y _ => hzP y
+  have iQ : Integrable fun y => Q y ^ 2 := hsq hcQ (fun y hy => (hM y hy).2) fun y _ => hzQ y
+  -- the identity
+  have hid : ∫ y, L y ^ 2 = (∫ y, A y ^ 2) + 2 * (∫ y, E y ^ 2) + ∫ y, G y ^ 2 := by
+    calc ∫ y, L y ^ 2 = ∫ y, ((A y ^ 2 + 2 * E y ^ 2) + G y ^ 2) := by
+          rw [hL, integral_lap_sq β hβ hv ha]
+          refine integral_congr_ae ?_
+          filter_upwards [ae_mem_regularModel] with y hy
+          rw [(hrel y hy).1]
+      _ = (∫ y, (A y ^ 2 + 2 * E y ^ 2)) + ∫ y, G y ^ 2 :=
+          integral_add (iA.add (iE.const_mul 2)) iG
+      _ = _ := by rw [integral_add iA (iE.const_mul 2), integral_const_mul]
+  have nA : 0 ≤ ∫ y, A y ^ 2 := integral_nonneg fun y => sq_nonneg _
+  have nE : 0 ≤ ∫ y, E y ^ 2 := integral_nonneg fun y => sq_nonneg _
+  have nG : 0 ≤ ∫ y, G y ^ 2 := integral_nonneg fun y => sq_nonneg _
+  have nP : 0 ≤ ∫ y, P y ^ 2 := integral_nonneg fun y => sq_nonneg _
+  have nQ : 0 ≤ ∫ y, Q y ^ 2 := integral_nonneg fun y => sq_nonneg _
+  have nL : 0 ≤ ∫ y, L y ^ 2 := integral_nonneg fun y => sq_nonneg _
+  have hPQ : (∫ y, P y ^ 2) + ∫ y, Q y ^ 2 ≤ C * ∫ y, L y ^ 2 := by
+    rw [← integral_add iP iQ]
+    refine hle.trans (mul_le_mul_of_nonneg_left ?_ hC)
+    calc ∫ y, (E y ^ 2 + G y ^ 2) = (∫ y, E y ^ 2) + ∫ y, G y ^ 2 := integral_add iE iG
+      _ ≤ ∫ y, L y ^ 2 := by linarith
+  have hβ1 : (β a).beta ≤ 1 := (hβ a).le
+  refine ⟨?_, ?_, ?_⟩
+  · nlinarith [mul_nonneg hC nL]
+  · calc ∫ y, T y ^ 2 ≤ ∫ y, (2 * G y ^ 2 + 2 * P y ^ 2) := by
+          refine integral_mono_ae (hv.integrable_sq _) ((iG.const_mul 2).add (iP.const_mul 2)) ?_
+          filter_upwards [ae_mem_regularModel] with y hy
+          rw [(hrel y hy).2.2.1, mul_pow]
+          have h1 : ((β a).beta ^ 2) ^ 2 ≤ 1 :=
+            pow_le_one₀ (by positivity) (pow_le_one₀ hβ0.le hβ1)
+          nlinarith [sq_nonneg (G y - P y), sq_nonneg (G y + P y)]
+      _ = 2 * (∫ y, G y ^ 2) + 2 * ∫ y, P y ^ 2 := by
+          rw [integral_add (iG.const_mul 2) (iP.const_mul 2), integral_const_mul,
+            integral_const_mul]
+      _ ≤ 2 * (1 + C) * ∫ y, L y ^ 2 := by nlinarith
+  · calc ∫ y, W y ^ 2 ≤ ∫ y, (2 * E y ^ 2 + 2 * Q y ^ 2) := by
+          refine integral_mono_ae (hv.integrable_sq _) ((iE.const_mul 2).add (iQ.const_mul 2)) ?_
+          filter_upwards [ae_mem_regularModel] with y hy
+          rw [(hrel y hy).2.2.2, mul_pow]
+          have h1 : (β a).beta ^ 2 ≤ 1 := pow_le_one₀ hβ0.le hβ1
+          nlinarith [sq_nonneg (E y - Q y), sq_nonneg (E y + Q y)]
+      _ = 2 * (∫ y, E y ^ 2) + 2 * ∫ y, Q y ^ 2 := by
+          rw [integral_add (iE.const_mul 2) (iQ.const_mul 2), integral_const_mul,
+            integral_const_mul]
+      _ ≤ 2 * (1 + C) * ∫ y, L y ^ 2 := by nlinarith
+
+/-- The summands of the Laplacian: `Δ_{β_a}` and `∂_{s_i}²`. -/
+def diagOp {β : κ → ConeAngle} : κ ⊕ ι → D2Op β ι
+  | .inl a => .lap a
+  | .inr i => .ss i i
+
 theorem product_bochner (β : κ → ConeAngle) (hβ : ∀ a, (β a).beta < 1) :
     ∃ C : ℝ, ∀ v : RealConeModel κ ι → ℝ, ContDiffOn ℝ 3 v (regularModel κ ι) →
       HasCompactSupport v →
       (∃ M : ℝ, ∀ y ∈ regularModel κ ι, |v y| ≤ M ∧ ‖fderiv ℝ v y‖ ≤ M ∧
         ∀ D : D2Op β ι, |D.eval v y| ≤ M) →
       ∀ D : D2Op β ι, ∫ y, D.eval v y ^ 2 ≤
-        C * ∫ y, paperLaplacian β (fun c => v c.toModel) (polarOf y) ^ 2 := by sorry
+        C * ∫ y, paperLaplacian β (fun c => v c.toModel) (polarOf y) ^ 2 := by
+  have hpure : ∀ a : κ, ∃ C : ℝ, 0 ≤ C ∧ ∀ ha : (β a).beta < 1 / 2,
+      ∀ v : RealConeModel κ ι → ℝ, BochnerFn β v →
+      ∫ y, (D2Op.rrPure a ha : D2Op β ι).eval v y ^ 2 ≤
+        C * ∫ y, (D2Op.lap a : D2Op β ι).eval v y ^ 2 ∧
+      ∫ y, (D2Op.θθPure a ha : D2Op β ι).eval v y ^ 2 ≤
+        C * ∫ y, (D2Op.lap a : D2Op β ι).eval v y ^ 2 ∧
+      ∫ y, (D2Op.rθPure a ha : D2Op β ι).eval v y ^ 2 ≤
+        C * ∫ y, (D2Op.lap a : D2Op β ι).eval v y ^ 2 := fun a => by
+    by_cases ha : (β a).beta < 1 / 2
+    · obtain ⟨C, hC, h⟩ := integral_pure_le (ι := ι) β hβ ha
+      exact ⟨C, hC, fun _ => h⟩
+    · exact ⟨0, le_rfl, fun h => absurd h ha⟩
+  choose C hC hCv using hpure
+  refine ⟨1 + ∑ a, C a, fun v h3 hs hb D => ?_⟩
+  have hv : BochnerFn β v := ⟨h3, hs, hb⟩
+  set T : ℝ := ∫ y, paperLaplacian β (fun c => v c.toModel) (polarOf y) ^ 2 with hT
+  -- the square of the Laplacian
+  have hsum : T = ∑ j : κ ⊕ ι, ∑ k : κ ⊕ ι,
+      ∫ y, (diagOp j : D2Op β ι).eval v y * (diagOp k : D2Op β ι).eval v y := by
+    rw [hT]
+    calc ∫ y, paperLaplacian β (fun c => v c.toModel) (polarOf y) ^ 2
+        = ∫ y, ∑ j : κ ⊕ ι, ∑ k : κ ⊕ ι,
+          (diagOp j : D2Op β ι).eval v y * (diagOp k : D2Op β ι).eval v y := by
+          refine integral_congr_ae (Eventually.of_forall fun y => ?_)
+          have h1 : paperLaplacian β (fun c => v c.toModel) (polarOf y) =
+              ∑ j : κ ⊕ ι, (diagOp j : D2Op β ι).eval v y := by
+            rw [Fintype.sum_sum_type]
+            rfl
+          simp only [h1, sq, Finset.sum_mul_sum]
+      _ = _ := by
+          rw [integral_finsetSum _ fun j _ => integrable_finsetSum _ fun k _ =>
+            hv.integrable_mul _ _]
+          exact Finset.sum_congr rfl fun j _ => integral_finsetSum _ fun k _ =>
+            hv.integrable_mul _ _
+  have hcross : ∀ j k : κ ⊕ ι,
+      0 ≤ ∫ y, (diagOp j : D2Op β ι).eval v y * (diagOp k : D2Op β ι).eval v y := by
+    intro j k
+    by_cases hjk : j = k
+    · subst hjk
+      exact integral_nonneg fun y => mul_self_nonneg _
+    rcases j with a | i <;> rcases k with b | l
+    · rw [show (∫ y, (diagOp (.inl a) : D2Op β ι).eval v y * (diagOp (.inl b) : D2Op β ι).eval v y) =
+        _ from integral_lap_mul_lap β hβ hv fun h => hjk (by rw [h])]
+      exact integral_nonneg fun y => by positivity
+    · rw [show (∫ y, (diagOp (.inl a) : D2Op β ι).eval v y * (diagOp (.inr l) : D2Op β ι).eval v y) =
+        _ from integral_lap_mul_ss β hβ hv a l]
+      exact integral_nonneg fun y => by positivity
+    · simp_rw [mul_comm ((diagOp (.inr i) : D2Op β ι).eval v _)]
+      rw [show (∫ y, (diagOp (.inl b) : D2Op β ι).eval v y * (diagOp (.inr i) : D2Op β ι).eval v y) =
+        _ from integral_lap_mul_ss β hβ hv b i]
+      exact integral_nonneg fun y => by positivity
+    · rw [show (∫ y, (diagOp (.inr i) : D2Op β ι).eval v y * (diagOp (.inr l) : D2Op β ι).eval v y) =
+        _ from integral_ss_mul_ss β hβ hv fun h => hjk (by rw [h])]
+      exact integral_nonneg fun y => by positivity
+  have hle : ∀ j k : κ ⊕ ι,
+      ∫ y, (diagOp j : D2Op β ι).eval v y * (diagOp k : D2Op β ι).eval v y ≤ T := by
+    intro j k
+    rw [hsum]
+    exact (Finset.single_le_sum (f := fun k => ∫ y, (diagOp j : D2Op β ι).eval v y *
+      (diagOp k : D2Op β ι).eval v y) (fun k _ => hcross j k) (Finset.mem_univ k)).trans
+      (Finset.single_le_sum (f := fun j => ∑ k, ∫ y, (diagOp j : D2Op β ι).eval v y *
+        (diagOp k : D2Op β ι).eval v y) (fun j _ => Finset.sum_nonneg fun k _ => hcross j k)
+        (Finset.mem_univ j))
+  have hT0 : 0 ≤ T := integral_nonneg fun y => sq_nonneg _
+  have hS0 : 0 ≤ ∑ a, C a := Finset.sum_nonneg fun a _ => hC a
+  have hone : ∀ {I : ℝ}, I ≤ T → I ≤ (1 + ∑ a, C a) * T := fun {I} hI => by nlinarith
+  have hlap : ∀ a : κ, ∫ y, (D2Op.lap a : D2Op β ι).eval v y ^ 2 ≤ T := fun a => by
+    simpa only [sq, diagOp] using hle (.inl a) (.inl a)
+  have hpureT : ∀ (a : κ) {I : ℝ}, I ≤ C a * ∫ y, (D2Op.lap a : D2Op β ι).eval v y ^ 2 →
+      I ≤ (1 + ∑ a, C a) * T := fun a I hI => by
+    have h1 : C a ≤ ∑ a, C a := Finset.single_le_sum (fun a _ => hC a) (Finset.mem_univ a)
+    calc I ≤ C a * ∫ y, (D2Op.lap a : D2Op β ι).eval v y ^ 2 := hI
+      _ ≤ C a * T := mul_le_mul_of_nonneg_left (hlap a) (hC a)
+      _ ≤ (1 + ∑ a, C a) * T := mul_le_mul_of_nonneg_right (by linarith) hT0
+  -- squares with a factor `β ≤ 1`
+  have hβsq : ∀ (a : κ) (t : ℝ), t ^ 2 ≤ ((β a).beta⁻¹ * t) ^ 2 := fun a t => by
+    have h1 : 1 ≤ (β a).beta⁻¹ := (one_le_inv₀ (β a).pos).mpr (hβ a).le
+    rw [mul_pow]
+    exact le_mul_of_one_le_left (sq_nonneg _) (one_le_pow₀ h1)
+  have hββsq : ∀ (a b : κ) (t : ℝ), t ^ 2 ≤ (((β a).beta * (β b).beta)⁻¹ * t) ^ 2 := fun a b t => by
+    have h1 : 1 ≤ ((β a).beta * (β b).beta)⁻¹ :=
+      (one_le_inv₀ (mul_pos (β a).pos (β b).pos)).mpr
+        (by nlinarith [(β a).pos, (β b).pos, hβ a, hβ b])
+    rw [mul_pow]
+    exact le_mul_of_one_le_left (sq_nonneg _) (one_le_pow₀ h1)
+  have iβ : ∀ (r : ℝ) (D' : D2Op β ι), Integrable fun y => (r * D'.eval v y) ^ 2 := fun r D' => by
+    simp only [mul_pow]
+    exact (hv.integrable_sq D').const_mul _
+  cases D with
+  | ss i l =>
+    refine hone ?_
+    by_cases hil : i = l
+    · subst hil
+      simpa only [sq, diagOp] using hle (.inr i) (.inr i)
+    · rw [← integral_ss_mul_ss β hβ hv hil]
+      exact hle (.inr i) (.inr l)
+  | rs a i =>
+    refine hone (le_trans ?_ (hle (.inl a) (.inr i)))
+    refine le_trans ?_ (integral_lap_mul_ss β hβ hv a i).ge
+    exact integral_mono (hv.integrable_sq _) ((hv.integrable_sq _).add (iβ _ _)) fun y =>
+      le_add_of_nonneg_right (sq_nonneg _)
+  | θs a i =>
+    refine hone (le_trans ?_ (hle (.inl a) (.inr i)))
+    refine le_trans ?_ (integral_lap_mul_ss β hβ hv a i).ge
+    exact integral_mono (hv.integrable_sq _) ((hv.integrable_sq _).add (iβ _ _)) fun y =>
+      (hβsq a _).trans (le_add_of_nonneg_left (sq_nonneg _))
+  | rr a b hab =>
+    refine hone (le_trans ?_ (hle (.inl a) (.inl b)))
+    refine le_trans ?_ (integral_lap_mul_lap β hβ hv hab).ge
+    refine integral_mono (hv.integrable_sq _)
+      ((((hv.integrable_sq _).add (iβ _ _)).add (iβ _ _)).add (iβ _ _)) fun y => ?_
+    simp only
+    nlinarith [sq_nonneg ((β a).beta⁻¹ * (D2Op.rθ b a hab.symm : D2Op β ι).eval v y),
+      sq_nonneg ((β b).beta⁻¹ * (D2Op.rθ a b hab : D2Op β ι).eval v y),
+      sq_nonneg (((β a).beta * (β b).beta)⁻¹ * (D2Op.θθ a b hab : D2Op β ι).eval v y)]
+  | θθ a b hab =>
+    refine hone (le_trans ?_ (hle (.inl a) (.inl b)))
+    refine le_trans ?_ (integral_lap_mul_lap β hβ hv hab).ge
+    refine integral_mono (hv.integrable_sq _)
+      ((((hv.integrable_sq _).add (iβ _ _)).add (iβ _ _)).add (iβ _ _)) fun y => ?_
+    simp only
+    nlinarith [sq_nonneg ((β a).beta⁻¹ * (D2Op.rθ b a hab.symm : D2Op β ι).eval v y),
+      sq_nonneg ((β b).beta⁻¹ * (D2Op.rθ a b hab : D2Op β ι).eval v y),
+      sq_nonneg ((D2Op.rr a b hab : D2Op β ι).eval v y),
+      hββsq a b ((D2Op.θθ a b hab : D2Op β ι).eval v y)]
+  | rθ a b hab =>
+    refine hone (le_trans ?_ (hle (.inl a) (.inl b)))
+    refine le_trans ?_ (integral_lap_mul_lap β hβ hv hab).ge
+    refine integral_mono (hv.integrable_sq _)
+      ((((hv.integrable_sq _).add (iβ _ _)).add (iβ _ _)).add (iβ _ _)) fun y => ?_
+    simp only
+    nlinarith [sq_nonneg ((β a).beta⁻¹ * (D2Op.rθ b a hab.symm : D2Op β ι).eval v y),
+      sq_nonneg (((β a).beta * (β b).beta)⁻¹ * (D2Op.θθ a b hab : D2Op β ι).eval v y),
+      sq_nonneg ((D2Op.rr a b hab : D2Op β ι).eval v y),
+      hβsq b ((D2Op.rθ a b hab : D2Op β ι).eval v y)]
+  | lap a => exact hone (hlap a)
+  | rrPure a h => exact hpureT a (hCv a h v hv).1
+  | θθPure a h => exact hpureT a (hCv a h v hv).2.1
+  | rθPure a h => exact hpureT a (hCv a h v hv).2.2
 
 end ConicalKahler.Sobolev

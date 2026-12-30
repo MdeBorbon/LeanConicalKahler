@@ -1,6 +1,8 @@
 module
 
 public import ConicalKahler.Schauder.VertexAt
+public import ConicalKahler.Schauder.Glue
+public import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
 public import ConicalKahler.Schauder.ExpansionC2
 public import ConicalKahler.Schauder.Telescope
 public import ConicalKahler.Sobolev.Rellich
@@ -1958,14 +1960,77 @@ theorem swarm_harmonic_holder_empty [NeZero d] (hd : 2 ≤ d) (β : κ → ConeA
   exact ⟨h4, h5⟩
 
 
-theorem exists_isRep_empty [NeZero d] (hd : 2 ≤ d) (β : κ → ConeAngle) (hβ : ∀ a, (β a).beta < 1)
+/-! ### `exists_isRep_empty` -/
+
+/-- **Open.** A solution on `ℝ^d` has an expansion of order `2 + α` at the centre of the ball.
+
+Apply `telescope` on `ball y r`, then `vertex_expansion` with `μ = 1` to `h₀` and to every `G k`. By
+`m5_explicitH2_scaled_bounds_empty` the coefficients of the quadratic polynomial `P_k` of `G k` are
+at most `C H r_k ^ α` (second order), `r_k = r / 2 ^ k`, so `∑ P_k` converges. For
+`r / 2 ^ (m + 1) < s ≤ r / 2 ^ m` split the sum at `m`. -/
+theorem expansion_at_centre_empty [NeZero d] (hd : 2 ≤ d) (β : κ → ConeAngle)
+    (hβ : ∀ a, (β a).beta < 1) (e : RealConeIndex κ ι ≃ Fin d) [IsEmpty κ] {α : ℝ} (hα0 : 0 < α)
+    (hα1 : α < 1) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ (y : 𝔼) (r H : ℝ) (g : Lp ℝ 2 (volume.restrict (ball y r)))
+      (u : L2Pair volume (ball y r)), 0 < r → 0 ≤ H → (coneCoeff β e).IsWeakSolution g u →
+      (∀ s : ℝ, 0 < s → s ≤ r → √(scaledNormSq g (ball y s) s) ≤ H * s ^ α) →
+      ∃ (a : ℝ) (l : 𝔼 →L[ℝ] ℝ) (B : 𝔼 →L[ℝ] 𝔼 →L[ℝ] ℝ), (∀ v w, B v w = B w v) ∧
+        ∀ s : ℝ, 0 < s → s ≤ r →
+          √(scaledNormSq (fun x => u.fst x - (a + l (x - y) + B (x - y) (x - y) / 2)) (ball y s) s) ≤
+            C * (H + r ^ (-(2 + α)) * √(scaledNormSq u.fst (ball y r) r)) * s ^ (2 + α) := by
+  sorry
+
+/-- **Open.** A `C²` representative near `y₀`.
+
+Take `r` with `ball y₀ (2 * r) ⊆ Ω ∩ ball y₀ r₀`. For `y ∈ ball y₀ r` apply
+`expansion_at_centre_empty` on `ball y r` to `v + f(y) q` with `Δ q = 1`
+(`m5_quad_isWeakSolution_ball`, `m5_scaledNormSq_le_of_rpow_bound`) and subtract `f(y) q`. The
+constant is uniform in `y`, so `contDiffOn_of_expansion` applies on `ball y₀ r`. -/
+theorem exists_local_rep_empty [NeZero d] (hd : 2 ≤ d) (β : κ → ConeAngle)
+    (hβ : ∀ a, (β a).beta < 1) (e : RealConeIndex κ ι ≃ Fin d) [IsEmpty κ] {Ω : Set 𝔼}
+    (hΩ : IsOpen Ω) {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1) {f : 𝔼 → ℝ} {y₀ : 𝔼} (hy₀ : y₀ ∈ Ω)
+    {r₀ H : ℝ} (hr₀ : 0 < r₀)
+    (hf : ∀ z ∈ ball y₀ r₀, ∀ z' ∈ ball y₀ r₀, |f z - f z'| ≤ H * ‖z - z'‖ ^ α)
+    {F : Lp ℝ 2 (volume.restrict Ω)} (hF : (F : 𝔼 → ℝ) =ᵐ[volume.restrict Ω] f)
+    {v : L2Pair volume Ω} (hv : (coneCoeff β e).IsWeakSolution F v) :
+    ∃ r : ℝ, 0 < r ∧ ball y₀ r ⊆ Ω ∧ ∃ U : 𝔼 → ℝ, ContDiffOn ℝ 2 U (ball y₀ r) ∧
+      U =ᵐ[volume.restrict (ball y₀ r)] v.fst := by
+  sorry
+
+theorem exists_isRep_empty [NeZero d] (hd : 2 ≤ d) (β : κ → ConeAngle)
+    (hβ : ∀ a, (β a).beta < 1)
     (e : RealConeIndex κ ι ≃ Fin d) [IsEmpty κ] {Ω : Set 𝔼} (hΩ : IsOpen Ω) {α : ℝ} (hα0 : 0 < α)
     (hα1 : α < 1) {f : RealConeModel κ ι → ℝ}
     (hf : ∀ y ∈ coordIso e ⁻¹' Ω ∩ regularModel κ ι, ∃ r > 0, ∃ H : ℝ,
       ∀ z ∈ ball y r, ∀ z' ∈ ball y r, |f z - f z'| ≤ H * ‖z - z'‖ ^ α)
     {F : Lp ℝ 2 (volume.restrict Ω)}
     (hF : (F : 𝔼 → ℝ) =ᵐ[volume.restrict Ω] fun x => f ((coordIso e).symm x))
-    {v : L2Pair volume Ω} (hv : (coneCoeff β e).IsWeakSolution F v) : ∃ U, IsRep e v U := by sorry
+    {v : L2Pair volume Ω} (hv : (coneCoeff β e).IsWeakSolution F v) : ∃ U, IsRep e v U := by
+  obtain ⟨U, hU, -⟩ : ∃ U : RealConeModel κ ι → ℝ, IsRep e v U ∧
+      ContDiffOn ℝ 2 U (coordIso e ⁻¹' Ω ∩ regularModel κ ι) := by
+    refine swarm_glue_local hΩ le_rfl ?_
+    rintro ⟨y, hy⟩
+    obtain ⟨r₀, hr₀, H, hH⟩ := hf y hy
+    obtain ⟨r, hr, hrΩ, U, hU, hUv⟩ := exists_local_rep_empty hd β hβ e hΩ hα0 hα1
+      (y₀ := coordIso e y) hy.1 hr₀ (fun z hz z' hz' => by
+        have h := hH ((coordIso e).symm z) (by
+            rwa [← swarm_preimage_ball_coordIso e, mem_preimage,
+              LinearIsometryEquiv.apply_symm_apply])
+          ((coordIso e).symm z') (by
+            rwa [← swarm_preimage_ball_coordIso e, mem_preimage,
+              LinearIsometryEquiv.apply_symm_apply])
+        rwa [← map_sub, LinearIsometryEquiv.norm_map] at h) hF hv
+    refine ⟨r, hr, fun z => U (coordIso e z), ?_, ?_, ?_⟩
+    · rw [← swarm_preimage_ball_coordIso e y r]
+      exact preimage_mono hrΩ
+    · refine hU.comp (coordIso e).contDiff.contDiffOn fun z hz => ?_
+      have : z ∈ coordIso e ⁻¹' ball (coordIso e y) r := by
+        rw [swarm_preimage_ball_coordIso]
+        exact hz.1
+      exact this
+    · filter_upwards [hUv] with x hx
+      simpa using hx
+  exact ⟨U, hU⟩
 
 theorem harmonic_bound_empty [NeZero d] (hd : 2 ≤ d) (β : κ → ConeAngle) (hβ : ∀ a, (β a).beta < 1)
     (e : RealConeIndex κ ι ≃ Fin d) [IsEmpty κ] :

@@ -1,6 +1,7 @@
 module
 
 public import ConicalKahler.Schauder.Statement
+public import Mathlib.Analysis.Real.Pi.Bounds
 
 @[expose] public section
 
@@ -28,20 +29,6 @@ def flatten (β : κ → ConeAngle) (b : κ) (y : RealConeModel κ ι) :
     RealConeModel {a : κ // a ≠ b} (ι ⊕ Fin 2) :=
   ofCones (fun a => y.cone a.1) (Sum.elim y.eucl
     ![(develop (β b).beta (y.cone b)).re, (develop (β b).beta (y.cone b)).im])
-
-theorem flatten_transport [NeZero d] (β : κ → ConeAngle) (b : κ) (hb : (β b).beta ≤ 1)
-    (e : RealConeIndex κ ι ≃ Fin d) (e' : RealConeIndex {a : κ // a ≠ b} (ι ⊕ Fin 2) ≃ Fin d)
-    {Ω : Set 𝔼} (hΩ : IsOpen Ω)
-    (hs : ∀ x ∈ Ω, ((coordIso e).symm x).cone b ∈ Complex.slitPlane)
-    {F : Lp ℝ 2 (volume.restrict Ω)} {v : L2Pair volume Ω}
-    (hv : (coneCoeff β e).IsWeakSolution F v) (Φ : 𝔼 → 𝔼)
-    (hΦ : ∀ x, Φ x = coordIso e' (flatten β b ((coordIso e).symm x))) :
-    IsOpen (Φ '' Ω) ∧ InjOn Φ Ω ∧
-      ∃ (F' : Lp ℝ 2 (volume.restrict (Φ '' Ω))) (v' : L2Pair volume (Φ '' Ω)),
-        (coneCoeff (fun a : {a : κ // a ≠ b} => β a.1) e').IsWeakSolution F' v' ∧
-        (∀ᵐ x ∂volume.restrict Ω, F' (Φ x) = F x) ∧
-        (∀ᵐ x ∂volume.restrict Ω, v'.fst (Φ x) = v.fst x) ∧
-        ‖F'‖ ^ 2 = (β b).beta * ‖F‖ ^ 2 ∧ ‖v'.fst‖ ^ 2 = (β b).beta * ‖v.fst‖ ^ 2 := by sorry
 
 lemma develop_re (t : ℝ) (w : ℂ) :
     (develop t w).re = ‖w‖ * Real.cos (t * Complex.arg w) := by
