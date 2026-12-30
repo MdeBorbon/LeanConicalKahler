@@ -300,9 +300,10 @@ The target theorem is unchanged.
 - The Hölder statements concern explicit functions on one cone factor near the vertex, with respect
   to the cone distance. For `C r^γ cos θ` only the estimate at the vertex is proved, not full
   `γ`-Hölder continuity.
-- The Laplacian normalisation in real coordinates is stated for one cone (`ℂ¹`). For products it
-  follows from `laplaceBeltrami_modelConeFormOn_split`, but it is not restated in real
-  coordinates. `fderiv` of `ConeWeights.realChart` is proved componentwise (`fderiv_realChart_cone`) and as a whole map (`fderiv_realChart_apply_whole`, `BridgeWhole.lean`).
+- The Laplacian normalisation in real coordinates is proved for the full product in
+  `Laplacian/ProductNormalization.lean` (`laplaceBeltrami_modelConeFormOn_eq_half_paperLaplacian`).
+  `fderiv` of `ConeWeights.realChart` is proved componentwise (`fderiv_realChart_cone`) and as a
+  whole map (`fderiv_realChart_apply_whole`, `BridgeWhole.lean`).
 - At this milestone there were no Sobolev spaces, weak solutions or Schauder estimates yet,
   and the classification of homogeneous harmonic functions was not attempted (all supplied later;
   see Milestones 9–15).
@@ -951,7 +952,6 @@ Proposition 3.4 (Milestone 13), and decay at the vertex with Lemmas 4.2, 4.3, 2.
 7. **Smaller items from Milestone 8.**
    - Full `γ`-Hölder continuity of `r^γ cos θ` for the cone distance (only the estimate at the
      vertex is proved).
-   - The Laplacian normalisation for products, restated in real coordinates.
 
 ## Blockers
 
