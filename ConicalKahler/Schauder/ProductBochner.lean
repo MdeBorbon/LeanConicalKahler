@@ -1,6 +1,7 @@
 module
 
 public import ConicalKahler.Schauder.Statement
+public import ConicalKahler.Schauder.DivergenceAux
 
 @[expose] public section
 
@@ -23,7 +24,8 @@ local notation "𝔼" => EuclideanSpace ℝ (Fin d)
 theorem integral_divergence_eq_zero [NeZero d] (e : RealConeIndex κ ι ≃ Fin d)
     {W : RealConeModel κ ι → RealConeModel κ ι} (hW : ContDiffOn ℝ 1 W (regularModel κ ι))
     (hb : ∃ M : ℝ, ∀ y ∈ regularModel κ ι, ‖W y‖ ≤ M) (hs : ∃ R : ℝ, ∀ y, R < ‖y‖ → W y = 0)
-    (hi : Integrable (fun y => divergence W y)) : ∫ y, divergence W y = 0 := by sorry
+    (hi : Integrable (fun y => divergence W y)) : ∫ y, divergence W y = 0 :=
+  SwarmM10.swarm_integral_divergence_eq_zero e hW hb hs hi
 
 private lemma circle_exp_ne_one (b : ℝ) (hb0 : 0 < b) (hb1 : b < 1) :
     Complex.exp ((b : ℂ) * (2 * Real.pi : ℂ) * Complex.I) ≠ 1 := by
