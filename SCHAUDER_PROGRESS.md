@@ -27,6 +27,7 @@ Free of `sorry`, also in everything they use (`#print axioms`): `vertex_expansio
 - `HarmonicHolder.harmonicHolder_far`
 - `HarmonicHolder.harmonicHolder_near`
 - `HessianBound.hessianBound_vertex_smooth`
+- `HessianBound.hessianBound_vertex`
 - `ProductBochner.contDiffOn_frameD`
 - `ProductBochner.eval_eq_frameD`
 - `ProductBochner.integral_frameDiv_eq_zero`
@@ -41,7 +42,6 @@ Free of `sorry`, also in everything they use (`#print axioms`): `vertex_expansio
 
 | File | Statement | Used for |
 |---|---|---|
-| `HessianBound.lean` | `hessianBound_vertex` | `hessian_bound` |
 | `Main.lean` | `schauder_small_radii` | `theorem_1_1` |
 
 `flatten_transport` and `exists_isRep_empty` come first: `exists_isRep` and `IsRep.contDiffOn_three`

@@ -5,6 +5,7 @@ public import ConicalKahler.Schauder.HarmonicBound
 public import ConicalKahler.Schauder.ProductBochner
 public import ConicalKahler.Sobolev.Classical
 public import ConicalKahler.Schauder.HessianVertexSmooth
+public import ConicalKahler.Schauder.HessianVertexGeneralAux
 
 /-!
 # The `L²` bound for the second derivatives
@@ -20,7 +21,7 @@ noncomputable section
 set_option linter.unusedSectionVars false
 
 open MeasureTheory Filter Topology InnerProductSpace Set Metric
-open scoped ContDiff ENNReal
+open scoped ContDiff ENNReal Real
 
 namespace ConicalKahler.Sobolev
 
@@ -60,7 +61,275 @@ theorem hessianBound_vertex_smooth [NeZero d] (hd : 2 ≤ d) (β : κ → ConeAn
       ∫ y in ball p (R / 4), D.eval U y ^ 2 ≤ C * (‖F‖ ^ 2 + R⁻¹ ^ 4 * ‖v.fst‖ ^ 2) := by
   exact M7VertexSmooth.m7v_hessianBound_vertex_smooth hd β hβ e
 
-/-- **Open.** Vertex points, any `F ∈ L²`. Take test functions `f_j` on the regular part of the ball
+set_option maxHeartbeats 4000000
+
+namespace M2VertexLimit
+
+lemma m2_aestronglyMeasurable_of_continuousOn_inter_reg
+    {S : Set (RealConeModel κ ι)} (hS : MeasurableSet S)
+    {f : RealConeModel κ ι → ℝ}
+    (hf : ContinuousOn f (S ∩ regularModel κ ι)) :
+    AEStronglyMeasurable f (volume.restrict S) := by
+  have h1 := hf.aestronglyMeasurable (μ := volume) (hS.inter isOpen_regularModel.measurableSet)
+  have hae : ∀ᵐ y ∂(volume.restrict S), y ∈ regularModel κ ι :=
+    ae_restrict_of_ae (ae_mem_regularModel (κ := κ) (ι := ι))
+  have hEq : (volume.restrict S).restrict (regularModel κ ι) = volume.restrict S :=
+    Measure.restrict_eq_self_of_ae_mem hae
+  have hEq2 : volume.restrict (S ∩ regularModel κ ι) =
+      (volume.restrict S).restrict (regularModel κ ι) := by
+    rw [Measure.restrict_restrict (μ := volume) (s := regularModel κ ι) (t := S)
+      isOpen_regularModel.measurableSet]
+    rw [Set.inter_comm]
+  rwa [hEq2, hEq] at h1
+
+lemma m2_integral_mul_tendsto {α : Type*} {m : MeasurableSpace α} {μ : Measure α}
+    {F : ℕ → Lp ℝ 2 μ} {Flim : Lp ℝ 2 μ}
+    (hF : Tendsto F atTop (𝓝 Flim))
+    {η : α → ℝ} (hη : MemLp η 2 μ) :
+    Tendsto (fun j => ∫ x, (F j : α → ℝ) x * η x ∂μ) atTop
+      (𝓝 (∫ x, (Flim : α → ℝ) x * η x ∂μ)) := by
+  let Eta : Lp ℝ 2 μ := hη.toLp η
+  have hInnerEq : ∀ G : Lp ℝ 2 μ,
+      ⟪G, Eta⟫_ℝ = ∫ x, (G : α → ℝ) x * η x ∂μ := by
+    intro G
+    rw [L2.inner_def]
+    refine integral_congr_ae ?_
+    filter_upwards [hη.coeFn_toLp] with x hx
+    rw [hx]
+    simp
+    ring
+  have hcont : Continuous (fun z : Lp ℝ 2 μ => ⟪z, Eta⟫_ℝ) := by
+    have h := (continuous_inner (𝕜 := ℝ) (E := Lp ℝ 2 μ))
+    exact h.comp (continuous_id.prodMk continuous_const)
+  have htend : Tendsto (fun j => ⟪F j, Eta⟫_ℝ) atTop (𝓝 ⟪Flim, Eta⟫_ℝ) :=
+    (hcont.tendsto Flim).comp hF
+  simpa only [hInnerEq] using htend
+
+theorem m2_hessianBound_vertex [NeZero d] (hd : 2 ≤ d) (β : κ → ConeAngle)
+    (hβ : ∀ a, (β a).beta < 1) (e : RealConeIndex κ ι ≃ Fin d) :
+    ∃ C : ℝ, ∀ (p : RealConeModel κ ι) (R : ℝ), (∀ a, p.cone a = 0) → 0 < R →
+      HessianBoundAt β e C (1 / 4) p R := by
+  classical
+  obtain ⟨Cs, hCs⟩ := hessianBound_vertex_smooth hd β hβ e
+  let C : ℝ := max Cs 0
+  have hCnonneg : 0 ≤ C := le_max_right _ _
+  have hCbound : ∀ (p : RealConeModel κ ι) (R ε : ℝ) (f : RealConeModel κ ι → ℝ)
+      (F : Lp ℝ 2 (volume.restrict (ball (coordIso e p) R)))
+      (v : L2Pair volume (ball (coordIso e p) R)) (U : RealConeModel κ ι → ℝ),
+      (∀ a, p.cone a = 0) → 0 < R → 0 < ε → ContDiff ℝ ∞ f →
+      (∀ y, (∃ a, ‖y.cone a‖ < ε) → f y = 0) →
+      (F : 𝔼 → ℝ) =ᵐ[volume.restrict (ball (coordIso e p) R)] (fun x => f ((coordIso e).symm x)) →
+      (coneCoeff β e).IsWeakSolution F v → IsRep e v U → ∀ D : D2Op β ι,
+      IntegrableOn (fun y => D.eval U y ^ 2) (ball p (R / 4)) ∧
+      ∫ y in ball p (R / 4), D.eval U y ^ 2 ≤ C * (‖F‖ ^ 2 + R⁻¹ ^ 4 * ‖v.fst‖ ^ 2) := by
+    intro p R ε f F v U hp hR hε hf hfz hF hv hU D
+    obtain ⟨hi, hle⟩ := hCs p R ε f F v U hp hR hε hf hfz hF hv hU D
+    refine ⟨hi, hle.trans ?_⟩
+    have hnn : 0 ≤ ‖F‖ ^ 2 + R⁻¹ ^ 4 * ‖v.fst‖ ^ 2 := by positivity
+    exact mul_le_mul_of_nonneg_right (le_max_left _ _) hnn
+  refine ⟨C, ?_⟩
+  intro p R hp hR
+  intro F v U hv hU D
+  let Ω : Set 𝔼 := ball (coordIso e p) R
+  have hΩpre : coordIso e ⁻¹' Ω = ball p R := by
+    ext y
+    simp [Ω, Metric.mem_ball, (coordIso e).dist_map]
+  have hΩopen : IsOpen Ω := Metric.isOpen_ball
+  obtain ⟨fseq, Fseq, hfsm, hfzero, hFae, hFtend⟩ :=
+    ConicalKahler.Sobolev.M10VertexApprox.m10_exists_modelSmooth_approx_seq e Ω F
+  let z : ℕ → H01 volume Ω := fun j =>
+    ConicalKahler.Sobolev.M10VertexApprox.m10ConeSolutionL β e
+      (p := coordIso e p) (R := R) hR.le (F - Fseq j)
+  let vj : ℕ → L2Pair volume Ω := fun j => v - (z j : L2Pair volume Ω)
+  have hvj : ∀ j, (coneCoeff β e).IsWeakSolution (Fseq j) (vj j) := by
+    intro j
+    exact ConicalKahler.Sobolev.M10VertexApprox.m10_isWeakSolution_sub_coneSolutionL_residual
+      β e hR.le hv Fseq j
+  have hRepEx : ∀ j, ∃ Uj : RealConeModel κ ι → ℝ, IsRep e (vj j) Uj := by
+    intro j
+    obtain ⟨α, hα0, hα1, hholder⟩ :=
+      swarmLocalHolder_of_contDiff (d := d) e Metric.isOpen_ball (Ω := Ω)
+        (f := fseq j) ((hfsm j).contDiffOn)
+    exact exists_isRep hd β hβ e Metric.isOpen_ball hα0 hα1 hholder (hFae j) (hvj j)
+  choose Uj hUj using hRepEx
+  -- the sequence of derivatives and its bound
+  let W : ℕ → RealConeModel κ ι → ℝ := fun j y => D.eval (Uj j) y
+  let B : ℕ → ℝ := fun j => C * (‖Fseq j‖ ^ 2 + R⁻¹ ^ 4 * ‖(vj j).fst‖ ^ 2)
+  have hWpair : ∀ j, IntegrableOn (fun y => W j y ^ 2) (ball p (R / 4)) ∧
+      ∫ y in ball p (R / 4), W j y ^ 2 ≤ B j := by
+    intro j
+    obtain ⟨εj, hεj, hfzj⟩ := hfzero j
+    have h := hCbound p R εj (fseq j) (Fseq j) (vj j) (Uj j) hp hR hεj
+      (hfsm j) hfzj (hFae j) (hvj j) (hUj j) D
+    simpa [W, B] using h
+  have hWmeas : ∀ j, AEStronglyMeasurable (W j)
+      (volume.restrict (ball p (R / 4))) := by
+    intro j
+    have hcd : ContDiffOn ℝ 2 (Uj j) (ball p R ∩ regularModel κ ι) := by
+      have h := (hUj j).contDiffOn
+      simpa [hΩpre] using h
+    have heval : ContinuousOn (W j) (ball p R ∩ regularModel κ ι) :=
+      continuousOn_eval (β := β) D (O := ball p R) Metric.isOpen_ball hcd
+    have hsmall : ContinuousOn (W j) (ball p (R / 4) ∩ regularModel κ ι) := by
+      refine heval.mono ?_
+      rintro y ⟨hy, hyr⟩
+      exact ⟨Metric.ball_subset_ball (by linarith : R / 4 ≤ R) hy, hyr⟩
+    exact m2_aestronglyMeasurable_of_continuousOn_inter_reg Metric.isOpen_ball.measurableSet hsmall
+  -- convergence of the right-hand bounds
+  have hfst_cont : Continuous (fun x : L2Pair volume Ω => x.fst) :=
+    continuous_fst.comp (WithLp.prodContinuousLinearEquiv 2 ℝ _ _).continuous
+  have hBlim : Tendsto B atTop
+      (𝓝 (C * (‖F‖ ^ 2 + R⁻¹ ^ 4 * ‖v.fst‖ ^ 2))) := by
+    have hFnorm : Tendsto (fun j => ‖Fseq j‖ ^ 2) atTop (𝓝 (‖F‖ ^ 2)) := by
+      have h := hFtend.norm
+      have hm := h.mul h
+      simpa [sq] using hm
+    have hz_tend : Tendsto (fun j => (z j : L2Pair volume Ω)) atTop (𝓝 0) := by
+      have h := ConicalKahler.Sobolev.M10VertexApprox.m10_tendsto_coneSolutionL_residual
+        β e hR.le hFtend
+      have h2 := (continuous_subtype_val (p := fun x => x ∈ H01 volume Ω)).tendsto
+        (0 : H01 volume Ω) |>.comp h
+      simpa [Function.comp_def, z] using h2
+    have hvn : Tendsto (fun j => vj j) atTop (𝓝 v) := by
+      have h := (tendsto_const_nhds (x := v) (f := atTop)).sub hz_tend
+      simpa [vj] using h
+    have hfst_tend : Tendsto (fun j => (vj j).fst) atTop (𝓝 v.fst) := by
+      have h := (hfst_cont.tendsto v).comp hvn
+      simpa [Function.comp_def] using h
+    have hfnorm : Tendsto (fun j => ‖(vj j).fst‖ ^ 2) atTop (𝓝 (‖v.fst‖ ^ 2)) := by
+      have h := hfst_tend.norm
+      have hm := h.mul h
+      simpa [sq] using hm
+    have hsum : Tendsto (fun j => ‖Fseq j‖ ^ 2 + R⁻¹ ^ 4 * ‖(vj j).fst‖ ^ 2)
+        atTop (𝓝 (‖F‖ ^ 2 + R⁻¹ ^ 4 * ‖v.fst‖ ^ 2)) := by
+      have hmul := (hfnorm.const_mul (R⁻¹ ^ 4))
+      exact hFnorm.add hmul
+    exact hsum.const_mul C
+  -- distributional convergence
+  have hWconv : ∀ φ : RealConeModel κ ι → ℝ, ContDiff ℝ ∞ φ → HasCompactSupport φ →
+      tsupport φ ⊆ regularModel κ ι → tsupport φ ⊆ ball p (R / 4) →
+      Tendsto (fun j => ∫ y, W j y * φ y) atTop (𝓝 (∫ y, D.eval U y * φ y)) := by
+    intro φ hφ hφs hφreg hφball
+    let ψ : RealConeModel κ ι → ℝ := adjD β D φ
+    have hψsupp : tsupport ψ ⊆ coordIso e ⁻¹' Ω := by
+      intro y hy
+      have hyφ : y ∈ tsupport φ := tsupport_adjD_subset β D φ hy
+      have hyball : y ∈ ball p (R / 4) := hφball hyφ
+      have hd : dist y p < R := by
+        have hd4 : dist y p < R / 4 := Metric.mem_ball.mp hyball
+        linarith
+      have hyΩ : coordIso e y ∈ Ω := by
+        simp only [Ω, Metric.mem_ball]
+        rw [(coordIso e).dist_map]
+        exact hd
+      exact hyΩ
+    have hIBPj : ∀ j, ∫ y, D.eval (Uj j) y * φ y = ∫ y, Uj j y * ψ y := by
+      intro j
+      have hcd : ContDiffOn ℝ 2 (Uj j) (ball p R ∩ regularModel κ ι) := by
+        have h := (hUj j).contDiffOn
+        simpa [hΩpre] using h
+      exact integral_D2Op_eval_mul_eq_local (d := d) (β := β) D hp hR hcd hφ hφs hφreg hφball
+    have hIBPu : ∫ y, D.eval U y * φ y = ∫ y, U y * ψ y := by
+      have hcd : ContDiffOn ℝ 2 U (ball p R ∩ regularModel κ ι) := by
+        have h := hU.contDiffOn
+        simpa [hΩpre] using h
+      exact integral_D2Op_eval_mul_eq_local (d := d) (β := β) D hp hR hcd hφ hφs hφreg hφball
+    let η : 𝔼 → ℝ := fun x => ψ ((coordIso e).symm x)
+    have hψcont : Continuous ψ := continuous_adjD β D hφ hφs hφreg
+    have hη_cont : Continuous η := hψcont.comp (coordIso e).symm.continuous
+    obtain ⟨Mη, hMη0, hMη⟩ := adjD_bounded β D hφ hφs hφreg
+    haveI hfin : IsFiniteMeasure (volume.restrict Ω) := by
+      rw [isFiniteMeasure_restrict]
+      exact measure_ball_lt_top.ne
+    have hη_mem : MemLp η 2 (volume.restrict Ω) := by
+      refine MemLp.of_bound hη_cont.aestronglyMeasurable Mη (Eventually.of_forall fun x => ?_)
+      rw [Real.norm_eq_abs]
+      exact hMη ((coordIso e).symm x)
+    have hEqj : ∀ j, ∫ y, Uj j y * ψ y = ∫ x in Ω, (vj j).fst x * η x := fun j =>
+      m2_integral_isRep_mul_eq (e := e) (Ω := Ω) Metric.isOpen_ball (hUj j) hψsupp
+    have hEqu : ∫ y, U y * ψ y = ∫ x in Ω, v.fst x * η x :=
+      m2_integral_isRep_mul_eq (e := e) (Ω := Ω) Metric.isOpen_ball hU hψsupp
+    have hfst_tend : Tendsto (fun j => (vj j).fst) atTop (𝓝 v.fst) := by
+      have hz_tend : Tendsto (fun j => (z j : L2Pair volume Ω)) atTop (𝓝 0) := by
+        have h := ConicalKahler.Sobolev.M10VertexApprox.m10_tendsto_coneSolutionL_residual
+          β e hR.le hFtend
+        have h2 := (continuous_subtype_val (p := fun x => x ∈ H01 volume Ω)).tendsto
+          (0 : H01 volume Ω) |>.comp h
+        simpa [Function.comp_def, z] using h2
+      have hvn : Tendsto (fun j => vj j) atTop (𝓝 v) := by
+        have h := (tendsto_const_nhds (x := v) (f := atTop)).sub hz_tend
+        simpa [vj] using h
+      have h := (hfst_cont.tendsto v).comp hvn
+      simpa [Function.comp_def] using h
+    have hconvE : Tendsto (fun j => ∫ x in Ω, (vj j).fst x * η x) atTop
+        (𝓝 (∫ x in Ω, v.fst x * η x)) := by
+      have h := m2_integral_mul_tendsto (μ := volume.restrict Ω) hfst_tend hη_mem
+      simpa using h
+    have hconvJ : (fun j => ∫ y, D.eval (Uj j) y * φ y) =
+        (fun j => ∫ x in Ω, (vj j).fst x * η x) := by
+      funext j
+      rw [hIBPj j, hEqj j]
+    have hlimE : (∫ y, D.eval U y * φ y) = ∫ x in Ω, v.fst x * η x := by
+      rw [hIBPu, hEqu]
+    rw [hconvJ, hlimE]
+    exact hconvE
+  -- distributional bound
+  let targetRHS : ℝ := C * (‖F‖ ^ 2 + R⁻¹ ^ 4 * ‖v.fst‖ ^ 2)
+  have htarget_nn : 0 ≤ targetRHS := by
+    dsimp only [targetRHS]
+    positivity
+  let M : ℝ := Real.sqrt targetRHS
+  have hMnn : 0 ≤ M := Real.sqrt_nonneg _
+  have hMsq : M ^ 2 = targetRHS := Real.sq_sqrt htarget_nn
+  have hDist := m2_distribution_bound_of_sequence (p := p) (R := R) (M := M)
+    hR hMnn hWmeas (fun j => (hWpair j).1) (fun j => (hWpair j).2)
+    (by simpa [hMsq, targetRHS] using hBlim) hWconv
+  -- continuity of D U on the ball
+  have hfD_cont : ContinuousOn (fun y => D.eval U y)
+      (ball p (R / 4) ∩ regularModel κ ι) := by
+    have hcd : ContDiffOn ℝ 2 U (ball p R ∩ regularModel κ ι) := by
+      have h := hU.contDiffOn
+      simpa [hΩpre] using h
+    have heval := continuousOn_eval (β := β) D (O := ball p R) Metric.isOpen_ball hcd
+    refine heval.mono ?_
+    rintro y ⟨hy, hyr⟩
+    exact ⟨Metric.ball_subset_ball (by linarith : R / 4 ≤ R) hy, hyr⟩
+  -- bound on each `V n`
+  have hVbound : ∀ n : ℕ, ∫ y in m2V p R n, (D.eval U y) ^ 2 ≤ targetRHS := by
+    intro n
+    let χ : ℕ → RealConeModel κ ι → ℝ :=
+      fun k => Classical.choose (m2_exists_chi p hR n k)
+    have hχ : ∀ k, ContDiff ℝ ∞ (χ k) ∧ HasCompactSupport (χ k) ∧
+        (∀ y, 0 ≤ χ k y ∧ χ k y ≤ 1) ∧
+        tsupport (χ k) ⊆ m2V p R n ∧
+        (∀ y ∈ m2K p R n k, χ k y = 1) := fun k =>
+      Classical.choose_spec (m2_exists_chi p hR n k)
+    have h := m2_open_set_integral_bound (d := d) (p := p) (R := R) (M := M)
+      hR hMnn (m2V_open p R n) (m2V_closure_compact p R n)
+      (m2V_closure_subset_ball p hR n)
+      (hfD_cont.mono (m2V_closure_subset_ball p hR n))
+      hDist
+      (fun k => m2K_measurable p R n k)
+      (fun k => m2K_subset_V p hR n k)
+      (m2K_mono p hR n) (m2K_cover_V p hR n)
+      χ (fun k => (hχ k).1) (fun k => (hχ k).2.1)
+      (fun k => (hχ k).2.2.2.1) (fun k => (hχ k).2.2.1)
+      (fun k y hy => (hχ k).2.2.2.2 y hy)
+    simpa [hMsq] using h
+  have hres := m2_integral_sq_le_of_open_cover (d := d) (p := p) (R := R)
+    (B := targetRHS) hR htarget_nn hfD_cont
+    (fun n => m2V_open p R n) (m2V_mono p hR)
+    (fun n => m2V_subset p hR n) (m2V_cover_ball p hR)
+    (fun n => ⟨m2V_closure_subset_ball p hR n, m2V_closure_compact p R n⟩)
+    hVbound
+  have hball_eq : (R / 4 : ℝ) = 1 / 4 * R := by ring
+  simpa only [targetRHS, hball_eq] using hres
+
+end M2VertexLimit
+
+set_option maxHeartbeats 200000
+
+/-- Vertex points, any `F ∈ L²`. Take test functions `f_j` on the regular part of the ball
 with `f_j → F` in `L²`, solve `-Δ z_j = F - f_j` with `z_j ∈ H01`, and apply
 `hessianBound_vertex_smooth` to `v - z_j`. Pass to the limit in `∫ (D U) φ = ∫ U (D* φ)` for test
 functions `φ` on the regular part; `D U` is continuous there (`continuousOn_eval`). -/
@@ -68,7 +337,7 @@ theorem hessianBound_vertex [NeZero d] (hd : 2 ≤ d) (β : κ → ConeAngle)
     (hβ : ∀ a, (β a).beta < 1) (e : RealConeIndex κ ι ≃ Fin d) :
     ∃ C : ℝ, ∀ (p : RealConeModel κ ι) (R : ℝ), (∀ a, p.cone a = 0) → 0 < R →
       HessianBoundAt β e C (1 / 4) p R := by
-  sorry
+  exact M2VertexLimit.m2_hessianBound_vertex hd β hβ e
 
 set_option maxHeartbeats 2000000
 
