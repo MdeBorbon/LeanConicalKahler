@@ -1,6 +1,7 @@
 module
 
 public import ConicalKahler.Schauder.FlattenMap
+public import ConicalKahler.Schauder.FlattenDeriv
 
 /-!
 # Weak solutions under flattening
@@ -51,7 +52,7 @@ theorem transport_isWeakSolution [NeZero d] {c c' : CoeffField 𝔼 volume} {Ω 
       ‖F'‖ ^ 2 = J * ‖F‖ ^ 2 ∧ ‖v'.fst‖ ^ 2 = J * ‖v.fst‖ ^ 2 := by
   sorry
 
-/-- **Open.** The derivative of the flattening map. At `w ≠ 0` with `u = w / ‖w‖` the derivative of
+/-- The derivative of the flattening map. At `w ≠ 0` with `u = w / ‖w‖` the derivative of
 `develop t` sends `u` to `develop t u` and `I * u` to `t • (I * develop t u)`; the other directions
 are kept. So the Jacobian is `β_b`, the norms are `≤ 1` and `≤ β_b⁻¹`, and `g⁻¹` goes to the
 inverse metric of the flattened model. -/
@@ -63,8 +64,8 @@ theorem fderiv_swarmPhi_facts [NeZero d] {e : RealConeIndex κ ι ≃ Fin d} {β
     ‖fderiv ℝ (swarmPsi e β b e') (swarmPhi e β b e' x)‖ ≤ (β b).beta⁻¹ ∧
     ∀ ξ η : 𝔼, ⟪(coneCoeff (fun a : {a : κ // a ≠ b} => β a.1) e').A (swarmPhi e β b e' x) ξ, η⟫_ℝ =
       ⟪(coneCoeff β e).A x (ContinuousLinearMap.adjoint (fderiv ℝ (swarmPhi e β b e') x) ξ),
-        ContinuousLinearMap.adjoint (fderiv ℝ (swarmPhi e β b e') x) η⟫_ℝ := by
-  sorry
+        ContinuousLinearMap.adjoint (fderiv ℝ (swarmPhi e β b e') x) η⟫_ℝ :=
+  fderiv_swarmPhi_facts_m7 hb hx
 
 theorem flatten_transport [NeZero d] (β : κ → ConeAngle) (b : κ) (hb : (β b).beta ≤ 1)
     (e : RealConeIndex κ ι ≃ Fin d) (e' : RealConeIndex {a : κ // a ≠ b} (ι ⊕ Fin 2) ≃ Fin d)
