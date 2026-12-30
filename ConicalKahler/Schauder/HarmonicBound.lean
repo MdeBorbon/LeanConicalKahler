@@ -4,6 +4,7 @@ public import ConicalKahler.Schauder.VertexAt
 public import ConicalKahler.Schauder.FlattenTransport
 public import ConicalKahler.Schauder.Regularity
 public import ConicalKahler.Schauder.ExplicitH2Bounds
+public import Mathlib.Analysis.Calculus.MeanValue
 
 /-!
 # Pointwise bounds for harmonic functions
@@ -82,7 +83,951 @@ theorem explicitH2_bounds [NeZero d] (β : κ → ConeAngle) (hβ : ∀ a, (β a
             √(scaledNormSq (fun x => P ((coordIso e).symm x)) (ball (0 : 𝔼) R) R)) :=
   M10.explicitH2_bounds_m10 β hβ e
 
-/-- **Open.** Far from the singular set of the factor `b`. Rotate so that `p.cone b > 0`
+namespace M7
+
+variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [NormedAddCommGroup F] [NormedSpace ℝ F]
+
+lemma hasFDerivAt_comp_affine (V : F → ℝ) (A : E →L[ℝ] F) (q : F) {x : E}
+    (hV : DifferentiableAt ℝ V (A x + q)) :
+    HasFDerivAt (fun z => V (A z + q)) ((fderiv ℝ V (A x + q)).comp A) x :=
+  hV.hasFDerivAt.comp x (A.hasFDerivAt.add_const q)
+
+lemma fderiv_comp_affine_apply (V : F → ℝ) (A : E →L[ℝ] F) (q : F) {x : E}
+    (hV : DifferentiableAt ℝ V (A x + q)) :
+    fderiv ℝ (fun z => V (A z + q)) x = (fderiv ℝ V (A x + q)).comp A :=
+  (hasFDerivAt_comp_affine V A q hV).fderiv
+
+lemma second_fderiv_comp_affine_apply (V : F → ℝ) (A : E →L[ℝ] F) (q : F) {x : E}
+    (hev : ∀ᶠ z in 𝓝 x, DifferentiableAt ℝ V (A z + q))
+    (hd : DifferentiableAt ℝ (fderiv ℝ V) (A x + q)) (v w : E) :
+    fderiv ℝ (fderiv ℝ (fun z => V (A z + q))) x v w =
+      fderiv ℝ (fderiv ℝ V) (A x + q) (A v) (A w) := by
+  have hH : HasFDerivAt (fun z => fderiv ℝ V (A z + q))
+      ((fderiv ℝ (fderiv ℝ V) (A x + q)).comp A) x :=
+    hd.hasFDerivAt.comp x (A.hasFDerivAt.add_const q)
+  let mk := m5_compRightCLM A
+  have hmk : HasFDerivAt (fun T : F →L[ℝ] ℝ => T.comp A) mk (fderiv ℝ V (A x + q)) :=
+    mk.hasFDerivAt
+  have hcomp : HasFDerivAt (fun z => (fderiv ℝ V (A z + q)).comp A)
+      (mk.comp ((fderiv ℝ (fderiv ℝ V) (A x + q)).comp A)) x := by
+    have h := hmk.comp x hH
+    simpa [Function.comp_def, m5_compRightCLM_apply] using h
+  have hev' : (fderiv ℝ (fun z => V (A z + q))) =ᶠ[𝓝 x]
+      fun z => (fderiv ℝ V (A z + q)).comp A := by
+    filter_upwards [hev] with z hz
+    exact fderiv_comp_affine_apply V A q hz
+  rw [hev'.fderiv_eq, hcomp.fderiv]
+  simp [mk, m5_compRightCLM_apply]
+
+/-- Addition of a constant to one polar angle. -/
+def rotatePolar (b : κ) (t : ℝ) (c : PolarPoint κ ι) : PolarPoint κ ι :=
+  c + Pi.single (.θ b) t
+
+@[simp] lemma rotatePolar_r (b : κ) (t : ℝ) (c : PolarPoint κ ι) (a : κ) :
+    rotatePolar b t c (.r a) = c (.r a) := by
+  simp [rotatePolar, Pi.single_apply]
+
+@[simp] lemma rotatePolar_s (b : κ) (t : ℝ) (c : PolarPoint κ ι) (i : ι) :
+    rotatePolar b t c (.s i) = c (.s i) := by
+  simp [rotatePolar, Pi.single_apply]
+
+@[simp] lemma rotatePolar_θ_self (b : κ) (t : ℝ) (c : PolarPoint κ ι) :
+    rotatePolar b t c (.θ b) = c (.θ b) + t := by
+  simp [rotatePolar, Pi.single_apply]
+
+@[simp] lemma rotatePolar_θ_ne {a b : κ} (h : a ≠ b) (t : ℝ) (c : PolarPoint κ ι) :
+    rotatePolar b t c (.θ a) = c (.θ a) := by
+  simp [rotatePolar, Pi.single_apply, ConeVar.θ.injEq, h]
+
+lemma hasFDerivAt_rotatePolar (b : κ) (t : ℝ) (c : PolarPoint κ ι) :
+    HasFDerivAt (rotatePolar b t) (ContinuousLinearMap.id ℝ (PolarPoint κ ι)) c := by
+  simpa [rotatePolar] using
+    (hasFDerivAt_id (𝕜 := ℝ) c).add_const (Pi.single (.θ b) t : PolarPoint κ ι)
+
+lemma contDiff_rotatePolar (b : κ) (t : ℝ) {n : WithTop ℕ∞} :
+    ContDiff ℝ n (rotatePolar (ι := ι) b t) := by
+  unfold rotatePolar
+  fun_prop
+
+lemma toModel_rotatePolar (b : κ) (t : ℝ) (c : PolarPoint κ ι) :
+    (rotatePolar b t c).toModel = coneRot b t c.toModel := by
+  apply RealConeModel.ext_cone_eucl
+  · intro a
+    by_cases h : a = b
+    · subst a
+      simp only [PolarPoint.cone_toModel, rotatePolar_r, rotatePolar_θ_self,
+        polarMap, coneRot_apply, cone_coneRotₗ, if_pos]
+      push_cast
+      rw [show (c (.θ b) + t) * Complex.I =
+        c (.θ b) * Complex.I + t * Complex.I by ring, Complex.exp_add]
+      ring
+    · simp only [PolarPoint.cone_toModel, rotatePolar_r, rotatePolar_θ_ne h,
+        coneRot_apply, cone_coneRotₗ, if_neg h]
+  · intro i
+    simp only [PolarPoint.eucl_toModel, rotatePolar_s, coneRot_apply, eucl_coneRotₗ]
+
+lemma pd_comp_rotatePolar {V : PolarPoint κ ι → ℝ} {c : PolarPoint κ ι}
+    (b : κ) (t : ℝ) (hV : DifferentiableAt ℝ V (rotatePolar b t c)) (k : ConeVar κ ι) :
+    pd k (fun c' => V (rotatePolar b t c')) c = pd k V (rotatePolar b t c) := by
+  have hAff := hasFDerivAt_comp_affine V (ContinuousLinearMap.id ℝ (PolarPoint κ ι))
+    (Pi.single (.θ b) t) hV
+  have hcompDiff : DifferentiableAt ℝ (fun c' => V (rotatePolar b t c')) c :=
+    hV.comp c (hasFDerivAt_rotatePolar b t c).differentiableAt
+  rw [pd_eq_fderiv hcompDiff k, pd_eq_fderiv hV k]
+  have h := congrArg (fun L : PolarPoint κ ι →L[ℝ] ℝ => L (Pi.single k 1)) hAff.fderiv
+  simpa [rotatePolar] using h
+
+lemma pd_pd_comp_rotatePolar {V : PolarPoint κ ι → ℝ} {c : PolarPoint κ ι}
+    (b : κ) (t : ℝ) (hV : ContDiffAt ℝ 2 V (rotatePolar b t c)) (k l : ConeVar κ ι) :
+    pd k (pd l (fun c' => V (rotatePolar b t c'))) c =
+      pd k (pd l V) (rotatePolar b t c) := by
+  have hCont : ContDiffAt ℝ 2 (fun c' => V (rotatePolar b t c')) c :=
+    hV.comp c (contDiff_rotatePolar (n := 2) b t).contDiffAt
+  rw [pd_pd_eq_fderiv hCont k l, pd_pd_eq_fderiv hV k l]
+  have ht : Tendsto (rotatePolar b t) (𝓝 c) (𝓝 (rotatePolar b t c)) :=
+    (contDiff_rotatePolar (n := 0) b t).continuous.continuousAt.tendsto
+  have hev : ∀ᶠ z in 𝓝 c, DifferentiableAt ℝ V (rotatePolar b t z) := by
+    filter_upwards [ht.eventually (hV.eventually (by simp))] with z hz
+    exact hz.differentiableAt (by norm_num)
+  have hd : DifferentiableAt ℝ (fderiv ℝ V) (rotatePolar b t c) :=
+    (hV.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num)
+  simpa [rotatePolar] using
+    (second_fderiv_comp_affine_apply V (ContinuousLinearMap.id ℝ (PolarPoint κ ι))
+      (Pi.single (.θ b) t) hev hd (Pi.single k 1) (Pi.single l 1))
+
+lemma D2Op_apply_comp_rotatePolar {β : κ → ConeAngle} {V : PolarPoint κ ι → ℝ}
+    {c : PolarPoint κ ι} (b₀ : κ) (t : ℝ)
+    (hV : ContDiffAt ℝ 2 V (rotatePolar b₀ t c)) (D : D2Op β ι) :
+    D.apply (fun c' => V (rotatePolar b₀ t c')) c = D.apply V (rotatePolar b₀ t c) := by
+  have hVd : DifferentiableAt ℝ V (rotatePolar b₀ t c) := hV.differentiableAt (by norm_num)
+  cases D with
+  | ss i j =>
+      simp only [D2Op.apply]
+      rw [pd_pd_comp_rotatePolar b₀ t hV (.s i) (.s j)]
+  | rs a i =>
+      simp only [D2Op.apply]
+      rw [pd_pd_comp_rotatePolar b₀ t hV (.r a) (.s i)]
+  | θs a i =>
+      simp only [D2Op.apply, rotatePolar_r]
+      rw [pd_pd_comp_rotatePolar b₀ t hV (.θ a) (.s i)]
+  | rr a a' hab =>
+      simp only [D2Op.apply]
+      rw [pd_pd_comp_rotatePolar b₀ t hV (.r a) (.r a')]
+  | θθ a a' hab =>
+      simp only [D2Op.apply, rotatePolar_r]
+      rw [pd_pd_comp_rotatePolar b₀ t hV (.θ a) (.θ a')]
+  | rθ a a' hab =>
+      simp only [D2Op.apply, rotatePolar_r]
+      rw [pd_pd_comp_rotatePolar b₀ t hV (.r a) (.θ a')]
+  | lap a =>
+      simp only [D2Op.apply, coneLaplacian, rotatePolar_r]
+      rw [pd_pd_comp_rotatePolar b₀ t hV (.r a) (.r a),
+        pd_pd_comp_rotatePolar b₀ t hV (.θ a) (.θ a),
+        pd_comp_rotatePolar b₀ t hVd (.r a)]
+  | rrPure a h =>
+      simp only [D2Op.apply]
+      rw [pd_pd_comp_rotatePolar b₀ t hV (.r a) (.r a)]
+  | θθPure a h =>
+      simp only [D2Op.apply, rotatePolar_r]
+      rw [pd_pd_comp_rotatePolar b₀ t hV (.θ a) (.θ a)]
+  | rθPure a h =>
+      simp only [D2Op.apply, rotatePolar_r]
+      rw [pd_pd_comp_rotatePolar b₀ t hV (.r a) (.θ a)]
+
+
+lemma toModel_rotatePolar_period (b : κ) (k : ℤ) (c : PolarPoint κ ι) :
+    (rotatePolar b (k * (2 * Real.pi)) c).toModel = c.toModel := by
+  rw [toModel_rotatePolar]
+  apply RealConeModel.ext_cone_eucl
+  · intro a
+    by_cases h : a = b
+    · subst a
+      simp only [coneRot_apply, cone_coneRotₗ, if_pos]
+      have hexp : Complex.exp (((k * (2 * Real.pi) : ℝ) * Complex.I)) = 1 := by
+        rw [show ((k * (2 * Real.pi) : ℝ) * Complex.I) =
+          (k : ℂ) * (2 * Real.pi * Complex.I) by push_cast; ring]
+        rw [Complex.exp_int_mul, Complex.exp_two_pi_mul_I]
+        simp
+      rw [hexp, one_mul]
+    · simp [coneRot_apply, cone_coneRotₗ, h]
+  · intro i
+    simp [coneRot_apply]
+
+lemma D2Op_apply_rotatePolar_period {β : κ → ConeAngle} (b : κ) (k : ℤ)
+    (U : RealConeModel κ ι → ℝ) (c : PolarPoint κ ι)
+    (hU : ContDiffAt ℝ 2 (fun c' => U c'.toModel)
+      (rotatePolar b (k * (2 * Real.pi)) c)) (D : D2Op β ι) :
+    D.apply (fun c' => U c'.toModel) (rotatePolar b (k * (2 * Real.pi)) c) =
+      D.apply (fun c' => U c'.toModel) c := by
+  have h := D2Op_apply_comp_rotatePolar (β := β) b (k * (2 * Real.pi)) hU D
+  simp only [Function.comp_apply, toModel_rotatePolar_period] at h
+  exact h.symm
+
+lemma polarOf_coneRot_eq_rotatePolar (b : κ) (t : ℝ) (y : RealConeModel κ ι)
+    (hy : y.cone b ≠ 0) :
+    ∃ k : ℤ, polarOf (coneRot b t y) =
+      rotatePolar b (t + k * (2 * Real.pi)) (polarOf y) := by
+  have hRotNe : (coneRot b t y).cone b ≠ 0 := by
+    simp only [coneRot_apply, cone_coneRotₗ, ↓reduceIte]
+    exact mul_ne_zero (Complex.exp_ne_zero _) hy
+  have hdir (z : ℂ) (hz : z ≠ 0) :
+      Complex.exp (Complex.arg z * Complex.I) = z / (‖z‖ : ℂ) := by
+    apply (eq_div_iff (Complex.ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr hz))).2
+    rw [mul_comm]
+    exact Complex.norm_mul_exp_arg_mul_I z
+  have hexp : Complex.exp (Complex.arg ((coneRot b t y).cone b) * Complex.I) =
+      Complex.exp ((t + Complex.arg (y.cone b) : ℝ) * Complex.I) := by
+    rw [show (t + Complex.arg (y.cone b) : ℝ) * Complex.I =
+      t * Complex.I + Complex.arg (y.cone b) * Complex.I by push_cast; ring, Complex.exp_add,
+      hdir _ hRotNe, hdir _ hy]
+    simp only [coneRot_apply, cone_coneRotₗ, if_pos, norm_mul,
+      Complex.norm_exp_ofReal_mul_I, one_mul]
+    push_cast
+    field_simp [norm_ne_zero_iff.mpr hy]
+    <;> ring_nf
+  obtain ⟨k, hk⟩ := Complex.exp_eq_exp_iff_exists_int.mp hexp
+  have hθmul : Complex.arg ((coneRot b t y).cone b) * Complex.I =
+      (t + Complex.arg (y.cone b) + k * (2 * Real.pi) : ℝ) * Complex.I := by
+    calc
+      Complex.arg ((coneRot b t y).cone b) * Complex.I =
+          (t + Complex.arg (y.cone b) : ℝ) * Complex.I +
+            (k : ℂ) * (2 * Real.pi * Complex.I) := hk
+      _ = (t + Complex.arg (y.cone b) + k * (2 * Real.pi) : ℝ) * Complex.I := by
+        push_cast
+        ring
+  have hθC : (Complex.arg ((coneRot b t y).cone b) : ℂ) =
+      ((t + Complex.arg (y.cone b) + k * (2 * Real.pi) : ℝ) : ℂ) :=
+    mul_right_cancel₀ (M₀ := ℂ) Complex.I_ne_zero hθmul
+  have hθ : Complex.arg ((coneRot b t y).cone b) =
+      t + Complex.arg (y.cone b) + k * (2 * Real.pi) :=
+    Complex.ofReal_injective hθC
+  refine ⟨k, ?_⟩
+  ext x
+  cases x with
+  | r a =>
+      simp only [polarOf, rotatePolar_r]
+      by_cases h : a = b
+      · subst a
+        simp [coneRot_apply, cone_coneRotₗ, norm_mul, Complex.norm_exp_ofReal_mul_I]
+      · simp [coneRot_apply, cone_coneRotₗ, h]
+  | θ a =>
+      by_cases h : a = b
+      · subst a
+        simpa only [polarOf, rotatePolar_θ_self, add_comm, add_left_comm, add_assoc] using hθ
+      · simp [polarOf, rotatePolar_θ_ne h, coneRot_apply, cone_coneRotₗ, h]
+  | s i =>
+      simp [polarOf, rotatePolar_s, coneRot_apply]
+
+lemma D2Op_eval_coneRot {β : κ → ConeAngle} (b : κ) (t : ℝ)
+    (U : RealConeModel κ ι → ℝ) (y : RealConeModel κ ι)
+    (hy : y ∈ regularModel κ ι) (hU : ContDiffAt ℝ 2 U (coneRot b t y)) (D : D2Op β ι) :
+    D.eval (fun z => U (coneRot b t z)) y = D.eval U (coneRot b t y) := by
+  obtain ⟨k, hk⟩ := polarOf_coneRot_eq_rotatePolar b t y (hy b)
+  let c : PolarPoint κ ι := polarOf y
+  let c₁ : PolarPoint κ ι := rotatePolar b t c
+  have hc₁model : c₁.toModel = coneRot b t y := by
+    dsimp [c₁, c]
+    rw [toModel_rotatePolar, polarOf_toModel]
+  have hUcomp (c' : PolarPoint κ ι) (hc' : c'.toModel = coneRot b t y) :
+      ContDiffAt ℝ 2 (fun z => U z.toModel) c' := by
+    have hU' : ContDiffAt ℝ 2 U c'.toModel := by rwa [hc']
+    exact hU'.comp c' (PolarPoint.contDiff_toModel (κ := κ) (ι := ι) (n := 2)).contDiffAt
+  have hUc₁ : ContDiffAt ℝ 2 (fun z => U z.toModel) c₁ := hUcomp c₁ hc₁model
+  have hcomp := D2Op_apply_comp_rotatePolar (β := β) b t hUc₁ D
+  have hsplit : polarOf (coneRot b t y) = rotatePolar b (k * (2 * Real.pi)) c₁ := by
+    rw [hk]
+    dsimp [c₁, c]
+    ext x
+    cases x with
+    | r a => simp
+    | θ a =>
+        by_cases h : a = b
+        · subst a
+          simp [rotatePolar, add_assoc]
+        · simp [rotatePolar_θ_ne h]
+    | s i => simp
+  have hperiod : D.apply (fun z => U z.toModel) (polarOf (coneRot b t y)) =
+      D.apply (fun z => U z.toModel) c₁ := by
+    rw [hsplit]
+    apply D2Op_apply_rotatePolar_period (β := β) b k U c₁ ?_ D
+    apply hUcomp
+    rw [toModel_rotatePolar_period]
+    exact hc₁model
+  change D.apply (fun z => U (coneRot b t z.toModel)) c =
+    D.apply (fun z => U z.toModel) (polarOf (coneRot b t y))
+  rw [hperiod]
+  simpa only [Function.comp_apply, toModel_rotatePolar] using hcomp
+
+lemma scaledNormSq_isoPair [NeZero d] (L : 𝔼 ≃ₗᵢ[ℝ] 𝔼) {Ω Ω' : Set 𝔼}
+    (hΩ : MeasurableSet Ω) (hΩ' : L ⁻¹' Ω = Ω') (v : L2Pair volume Ω) (R : ℝ) :
+    scaledNormSq (isoPair L hΩ hΩ' v).fst Ω' R = scaledNormSq v.fst Ω R := by
+  unfold scaledNormSq
+  congr 1
+  calc
+    (∫ x in Ω', (isoPair L hΩ hΩ' v).fst x ^ 2) =
+        ∫ x in Ω', v.fst (L x) ^ 2 := by
+      refine integral_congr_ae ?_
+      filter_upwards [isoLp_ae L hΩ hΩ' v.fst] with x hx
+      change (isoLp L ℝ hΩ hΩ' v.fst : 𝔼 → ℝ) x ^ 2 = _
+      rw [hx]
+    _ = ∫ y in Ω, v.fst y ^ 2 := setIntegral_comp_iso L hΩ hΩ' (fun y => v.fst y ^ 2)
+
+lemma rotE_preimage_ball_center (e : RealConeIndex κ ι ≃ Fin d) (b : κ) (t : ℝ)
+    (p : RealConeModel κ ι) (R : ℝ) :
+    rotE e b t ⁻¹' ball (coordIso e p) R =
+      ball (coordIso e (coneRot b (-t) p)) R := by
+  have hforward : rotE e b t (coordIso e (coneRot b (-t) p)) = coordIso e p := by
+    rw [rotE_apply]
+    simp only [LinearIsometryEquiv.symm_apply_apply]
+    rw [coneRot_add]
+    simp [coneRot_apply, coneRotₗ_zero]
+  have hcenter : (rotE e b t).symm (coordIso e p) = coordIso e (coneRot b (-t) p) := by
+    have h := congrArg (rotE e b t).symm hforward
+    simp only [LinearIsometryEquiv.symm_apply_apply] at h
+    exact h.symm
+  rw [← hcenter]
+  exact (rotE e b t).preimage_ball (coordIso e p) R
+
+
+
+
+/-- A rotation of a cone factor preserves `IsRep`. -/
+theorem isRep_isoPair_rotE [NeZero d] {e : RealConeIndex κ ι ≃ Fin d} {b : κ} {t : ℝ}
+    {p : RealConeModel κ ι} {R : ℝ}
+    {h : L2Pair volume (ball (coordIso e p) R)} {U : RealConeModel κ ι → ℝ}
+    (hU : IsRep e h U) :
+    IsRep e (isoPair (rotE e b t) Metric.isOpen_ball.measurableSet
+        (rotE_preimage_ball_center e b t p R) h)
+      (fun z => U (coneRot b t z)) := by
+  let L := rotE e b t
+  set p' : RealConeModel κ ι := coneRot b (-t) p with hp'
+  set Ω : Set 𝔼 := ball (coordIso e p) R with hΩdef
+  set Ω' : Set 𝔼 := ball (coordIso e p') R with hΩ'def
+  have hΩ : IsOpen Ω := Metric.isOpen_ball
+  have hΩ'eq : rotE e b t ⁻¹' Ω = Ω' := by
+    simpa [L, Ω, Ω', p'] using rotE_preimage_ball_center e b t p R
+  refine ⟨?_, ?_⟩
+  · have hae := swarm_isoLp_ae_rotE e hΩ hΩ'eq hU.ae_eq
+    simpa [isoPair_fst, Ω', p'] using hae
+  · refine ContDiffOn.comp (n := 2)
+      (s := coordIso e ⁻¹' Ω' ∩ regularModel κ ι)
+      (t := coordIso e ⁻¹' Ω ∩ regularModel κ ι)
+      (g := U) (f := fun z => coneRot b t z) hU.contDiffOn ?_ ?_
+    · exact (LinearIsometryEquiv.contDiff (n := 2) (coneRot (ι := ι) b t)).contDiffOn
+    · intro y hy
+      have hyΩ' : coordIso e y ∈ Ω' := hy.1
+      have hLy : L (coordIso e y) = coordIso e (coneRot b t y) := by
+        simp [L, rotE_apply]
+      have hmem : L (coordIso e y) ∈ Ω := by
+        have : coordIso e y ∈ L ⁻¹' Ω := by
+          rw [show L ⁻¹' Ω = Ω' from hΩ'eq]
+          exact hyΩ'
+        exact this
+      refine ⟨?_, (swarm_regularModel_coneRot_iff b t y).mpr hy.2⟩
+      change coordIso e (coneRot b t y) ∈ Ω
+      rwa [← hLy]
+
+lemma coneRot_neg_arg_cone_m7 (b : κ) (p : RealConeModel κ ι) :
+    (coneRot (ι := ι) b (-Complex.arg (p.cone b)) p).cone b = (‖p.cone b‖ : ℂ) := by
+  rw [coneRot_apply, cone_coneRotₗ]
+  simp only
+  rw [swarm_exp_neg_arg_mul]
+  simp
+
+lemma coneRot_norm_cone_m7 (b : κ) (t : ℝ) (p : RealConeModel κ ι) :
+    ‖(coneRot (ι := ι) b t p).cone b‖ = ‖p.cone b‖ := by
+  rw [coneRot_apply, cone_coneRotₗ]
+  simp [norm_mul, Complex.norm_exp_ofReal_mul_I]
+
+/-- A harmonic bound at a rotated centre pulls back to the original centre. -/
+theorem harmonicBoundAt_pullback_coneRot_m7 [NeZero d] {β : κ → ConeAngle}
+    {e : RealConeIndex κ ι ≃ Fin d} {C : ℝ} {b : κ} {t : ℝ}
+    {p : RealConeModel κ ι} {R : ℝ} (hp : p ∈ regularModel κ ι) (hR : 0 < R)
+    (hrot : HarmonicBoundAt β e C (coneRot (ι := ι) b (-t) p) R) :
+    HarmonicBoundAt β e C p R := by
+  intro h U hh hU
+  let p' : RealConeModel κ ι := coneRot (ι := ι) b (-t) p
+  let L := rotE e b t
+  let h' : L2Pair volume (ball (coordIso e p') R) :=
+    isoPair L Metric.isOpen_ball.measurableSet (rotE_preimage_ball_center e b t p R) h
+  let U' : RealConeModel κ ι → ℝ := fun z => U (coneRot (ι := ι) b t z)
+  have hh' : (coneCoeff β e).IsWeakSolution 0 h' := by
+    have h0 := cone_isWeakSolution_rot β e b t (Ω := ball (coordIso e p) R)
+      (Ω' := ball (coordIso e p') R) Metric.isOpen_ball.measurableSet
+      (rotE_preimage_ball_center e b t p R) hh
+    simpa [h', L] using h0
+  have hU' : IsRep e h' U' := by
+    simpa [h', U', L, p'] using isRep_isoPair_rotE (b := b) (t := t) hU
+  obtain ⟨hval, hder, hD⟩ := hrot h' U' hh' hU'
+  set NR : ℝ := √(scaledNormSq h.fst (ball (coordIso e p) R) R) with hNR
+  set Nr : ℝ := √(scaledNormSq h'.fst (ball (coordIso e p') R) R) with hNr
+  have hNr_eq : Nr = NR := by
+    rw [hNr, hNR]
+    congr 1
+    have h := scaledNormSq_isoPair L Metric.isOpen_ball.measurableSet
+      (rotE_preimage_ball_center e b t p R) h R
+    simpa [h', L, p', NR, Nr] using h
+  let Rrot := coneRot (ι := ι) b t
+  have hmodel : Rrot p' = p := by
+    dsimp [Rrot, p']
+    rw [coneRot_add]
+    simp [coneRot_apply, coneRotₗ_zero]
+  have hvalU : U' p' = U p := by
+    simp only [U']
+    change U (Rrot p') = U p
+    rw [hmodel]
+  have hfd : fderiv ℝ U' p' =
+      (fderiv ℝ U p).comp (Rrot.toContinuousLinearEquiv : RealConeModel κ ι →L[ℝ] RealConeModel κ ι) := by
+    have hfd' := Rrot.toContinuousLinearEquiv.comp_right_fderiv (𝕜 := ℝ) (f := U) (x := p')
+    change fderiv ℝ (fun z => U (Rrot z)) p' =
+      (fderiv ℝ U (Rrot p')).comp
+        (Rrot.toContinuousLinearEquiv : RealConeModel κ ι →L[ℝ] RealConeModel κ ι) at hfd'
+    rw [hmodel] at hfd'
+    simpa only [U', Function.comp_apply] using hfd'
+  have hnormderiv : ‖fderiv ℝ U' p'‖ = ‖fderiv ℝ U p‖ := by
+    rw [hfd]
+    simp
+  have hp'reg : p' ∈ regularModel κ ι :=
+    (swarm_regularModel_coneRot_iff b (-t) p).mpr hp
+  have hopen : IsOpen (coordIso e ⁻¹' ball (coordIso e p) R ∩ regularModel κ ι) :=
+    (Metric.isOpen_ball.preimage (coordIso e).continuous).inter isOpen_regularModel
+  have hpmem : p ∈ coordIso e ⁻¹' ball (coordIso e p) R ∩ regularModel κ ι := by
+    refine ⟨?_, hp⟩
+    exact Metric.mem_ball_self hR
+  have hUp : ContDiffAt ℝ 2 U p := hU.contDiffOn.contDiffAt (hopen.mem_nhds hpmem)
+  have hUpRot : ContDiffAt ℝ 2 U (coneRot (ι := ι) b t p') := by
+    rw [show coneRot (ι := ι) b t p' = p from hmodel]
+    exact hUp
+  refine ⟨?_, ?_, ?_⟩
+  · rw [← hvalU, ← hNr_eq]
+    exact hval
+  · rw [← hnormderiv, ← hNr_eq]
+    exact hder
+  · intro D
+    have heval := D2Op_eval_coneRot (β := β) b t U p' hp'reg hUpRot D
+    rw [hmodel] at heval
+    change D.eval U' p' = D.eval U p at heval
+    rw [← heval, ← hNr_eq]
+    exact hD D
+/-- The `IsRep` statement for a pair obtained by flattening transport, restricted to a ball
+contained in the image of the flattening map. -/
+theorem isRep_flatten_restrict [NeZero d] {β : κ → ConeAngle}
+    {e : RealConeIndex κ ι ≃ Fin d} {b : κ}
+    {e' : RealConeIndex {a : κ // a ≠ b} (ι ⊕ Fin 2) ≃ Fin d}
+    (hb : (β b).beta ≤ 1)
+    {Ω : Set 𝔼} (hΩ : IsOpen Ω)
+    (hs : ∀ x ∈ Ω, ((coordIso e).symm x).cone b ∈ Complex.slitPlane)
+    {h : L2Pair volume Ω}
+    {h' : L2Pair volume (flatMapE β b e e' '' Ω)}
+    {U : RealConeModel κ ι → ℝ} (hU : IsRep e h U)
+    (hae : ∀ᵐ x ∂volume.restrict Ω, h'.fst (flatMapE β b e e' x) = h.fst x)
+    {p' : RealConeModel {a : κ // a ≠ b} (ι ⊕ Fin 2)} {R0 : ℝ}
+    (hTmeas : MeasurableSet (flatMapE β b e e' '' Ω))
+    (hsub : ball (coordIso e' p') R0 ⊆ flatMapE β b e e' '' Ω) :
+    IsRep e' (L2Pair.restrict hsub h') (fun z => U (unflatten β b z)) := by
+  let Φ := flatMapE β b e e'
+  let Ψ := flatMapEInv β b e e'
+  let U' : RealConeModel {a : κ // a ≠ b} (ι ⊕ Fin 2) → ℝ :=
+    fun z => U (unflatten β b z)
+  have hJ0 : ENNReal.ofReal (β b).beta ≠ 0 :=
+    ENNReal.ofReal_ne_zero_iff.mpr (β b).pos
+  have hΨmp := m9measurePreserving_flatMapEInv β b hb e e' hΩ hs
+  have hT : Φ '' Ω = flatMapE β b e e' '' Ω := rfl
+  refine ⟨?_, ?_⟩
+  · -- almost everywhere equality on the ball
+    have hPsrc : ∀ᵐ x ∂volume.restrict Ω,
+        h'.fst (Φ x) = U ((coordIso e).symm x) := by
+      filter_upwards [hae, hU.ae_eq] with x h1 h2
+      rw [h1, h2]
+    have hPsrc_scaled : ∀ᵐ x ∂(ENNReal.ofReal (β b).beta • volume.restrict Ω),
+        h'.fst (Φ x) = U ((coordIso e).symm x) :=
+      (Measure.ae_ennreal_smul_measure_iff hJ0).mpr hPsrc
+    have hQT : ∀ᵐ y ∂volume.restrict (Φ '' Ω),
+        h'.fst y = U ((coordIso e).symm (Ψ y)) := by
+      have htmp := hΨmp.quasiMeasurePreserving.ae hPsrc_scaled
+      filter_upwards [htmp, ae_restrict_mem hTmeas] with y hy hmem
+      have hΦΨ : Φ (flatMapEInv β b e e' y) = y :=
+        flatMapE_apply_flatMapEInv_of_mem_image β b hb e e' hs hmem
+      rw [hΦΨ] at hy
+      simpa [Ψ] using hy
+    have hQball : ∀ᵐ y ∂volume.restrict (ball (coordIso e' p') R0),
+        h'.fst y = U ((coordIso e).symm (Ψ y)) :=
+      ae_restrict_of_ae_restrict_of_subset hsub hQT
+    have hUball : (L2Pair.restrict hsub h').fst =ᵐ[volume.restrict (ball (coordIso e' p') R0)]
+        fun z => U' ((coordIso e').symm z) := by
+      filter_upwards [hQball, restrictLp_ae hsub h'.fst] with z hz hzres
+      rw [L2Pair.restrict_fst, hzres, hz]
+      simp [U', Ψ, flatMapEInv, unflatten]
+    simpa [L2Pair.restrict_fst, U'] using hUball
+  · -- smoothness on the ball
+    have hSopen : IsOpen (coordIso e' ⁻¹' ball (coordIso e' p') R0 ∩
+        regularModel {a : κ // a ≠ b} (ι ⊕ Fin 2)) :=
+      (isOpen_ball.preimage (coordIso e').continuous).inter isOpen_regularModel
+    intro zE hzE
+    rw [contDiffWithinAt_iff_contDiffAt (hSopen.mem_nhds hzE)]
+    have hzE_ball : coordIso e' zE ∈ ball (coordIso e' p') R0 := hzE.1
+    have hzE_reg : zE ∈ regularModel {a : κ // a ≠ b} (ι ⊕ Fin 2) := hzE.2
+    have hzE_T : coordIso e' zE ∈ Φ '' Ω := hsub hzE_ball
+    obtain ⟨x, hxΩ, hxeq⟩ := hzE_T
+    let y : RealConeModel κ ι := (coordIso e).symm x
+    let z : RealConeModel {a : κ // a ≠ b} (ι ⊕ Fin 2) := (coordIso e').symm (Φ x)
+    have hzE_eq : zE = z := by
+      have h := congrArg (coordIso e').symm hxeq
+      simp only [LinearIsometryEquiv.symm_apply_apply] at h
+      exact h.symm
+    have hz_eq : z = flatten β b y := by
+      simp [z, y, Φ, flatMapE]
+    have hz_reg : z ∈ regularModel {a : κ // a ≠ b} (ι ⊕ Fin 2) := by
+      rwa [hzE_eq] at hzE_reg
+    have hy_slit : y.cone b ∈ Complex.slitPlane := hs x hxΩ
+    have hy_reg : y ∈ regularModel κ ι := by
+      intro a
+      by_cases hab : a = b
+      · subst hab
+        exact Complex.slitPlane_ne_zero hy_slit
+      · have hzcone : z.cone ⟨a, hab⟩ ≠ 0 := fun h0 => hz_reg ⟨a, hab⟩ h0
+        simpa [hz_eq, flatten_cone] using hzcone
+    have hy_x : y ∈ coordIso e ⁻¹' Ω ∩ regularModel κ ι := by
+      refine ⟨?_, hy_reg⟩
+      simpa [y] using hxΩ
+    have hcontU : ContDiffAt ℝ 2 U y :=
+      hU.contDiffOn.contDiffAt
+        (((hΩ.preimage (coordIso e).continuous).inter isOpen_regularModel).mem_nhds hy_x)
+    have htarget_slit : targetPlane (κ := κ) (ι := ι) b z ∈ Complex.slitPlane := by
+      rw [hz_eq]
+      exact targetPlane_flatten_mem_slitPlane β b hb hy_slit
+    have hcont_unflat : ContDiffAt ℝ 2 (fun w => unflatten β b w) z :=
+      (contDiffAt_unflatten β b htarget_slit).of_le (by norm_num)
+    have hunf_z : unflatten β b z = y := by
+      rw [hz_eq]
+      exact unflatten_flatten β b hb hy_slit
+    have hcontU' : ContDiffAt ℝ 2 U (unflatten β b z) := by
+      rwa [hunf_z]
+    have hcomp : ContDiffAt ℝ 2 U' z := hcontU'.comp z hcont_unflat
+    rw [hzE_eq]
+    exact hcomp
+
+
+/-- `scaledNormSq` is the `L²` norm squared divided by `ρ ^ d`. -/
+theorem scaledNormSq_eq_norm_sq [NeZero d] {B : Set 𝔼} {ρ : ℝ}
+    (f : Lp ℝ 2 (volume.restrict B)) :
+    scaledNormSq (f : 𝔼 → ℝ) B ρ = (ρ ^ d)⁻¹ * ‖f‖ ^ 2 := by
+  rw [scaledNormSq, norm_sq_eq_integral_L2 f]
+  congr 1
+  refine integral_congr_ae (Eventually.of_forall fun x => ?_)
+  simp [Real.norm_eq_abs, sq_abs]
+
+
+/-- Uniform version of `eval_flatten_aux` over all second-order operators. -/
+theorem eval_flatten_uniform (β : κ → ConeAngle) (b : κ) :
+    ∃ (m : D2Op β ι → Fin 3 → ℝ → ℝ)
+      (Dsm : D2Op β ι → Fin 3 → D2Op (fun a : {a : κ // a ≠ b} => β a.1) (ι ⊕ Fin 2))
+      (m1 : D2Op β ι → Fin 2 → ℝ → ℝ) (M0 : ℝ), 0 ≤ M0 ∧
+      (∀ D j, Differentiable ℝ (m D j) ∧
+        ∀ t, |m D j t| ≤ M0 ∧ |deriv (m D j) t| ≤ M0) ∧
+      (∀ D j, Differentiable ℝ (m1 D j) ∧
+        ∀ t, |m1 D j t| ≤ M0 ∧ |deriv (m1 D j) t| ≤ M0) ∧
+      ∀ (U : RealConeModel κ ι → ℝ)
+        (U' : RealConeModel {a : κ // a ≠ b} (ι ⊕ Fin 2) → ℝ)
+        (y : RealConeModel κ ι), y ∈ regularModel κ ι → y.cone b ∈ Complex.slitPlane →
+        ContDiffAt ℝ 2 U' (flatten β b y) → U =ᶠ[𝓝 y] (fun z => U' (flatten β b z)) →
+        ∀ D : D2Op β ι, D.eval U y =
+          ∑ j, m D j (y.cone b).arg * (Dsm D j).eval U' (flatten β b y) +
+            ‖y.cone b‖⁻¹ * ∑ i, m1 D i (y.cone b).arg *
+              fderiv ℝ U' (flatten β b y)
+                (EuclideanSpace.single (Sum.inr (Sum.inr i)) 1) := by
+  classical
+  letI : Fintype (D2Op β ι) := Fintype.ofFinite (D2Op β ι)
+  choose m Dsm m1 M hprops using
+    fun D : D2Op β ι => eval_flatten_aux (β := β) b D
+  let M0 : ℝ := ∑ D : D2Op β ι, max (M D) 0
+  have hM0 : 0 ≤ M0 := Finset.sum_nonneg fun D _ => le_max_right _ _
+  have hMle : ∀ D, M D ≤ M0 := by
+    intro D
+    have h1 : M D ≤ max (M D) 0 := le_max_left _ _
+    have h2 : max (M D) 0 ≤ M0 := by
+      refine Finset.single_le_sum (f := fun D => max (M D) 0)
+        (fun D _ => le_max_right _ _) (Finset.mem_univ D)
+    exact h1.trans h2
+  refine ⟨m, Dsm, m1, M0, hM0, ?_, ?_, ?_⟩
+  · intro D j
+    obtain ⟨hP1, hP2, hP3⟩ := hprops D
+    obtain ⟨hdiff, hbd⟩ := hP1 j
+    exact ⟨hdiff, fun t => ⟨(hbd t).1.trans (hMle D), (hbd t).2.trans (hMle D)⟩⟩
+  · intro D j
+    obtain ⟨hP1, hP2, hP3⟩ := hprops D
+    obtain ⟨hdiff, hbd⟩ := hP2 j
+    exact ⟨hdiff, fun t => ⟨(hbd t).1.trans (hMle D), (hbd t).2.trans (hMle D)⟩⟩
+  · intro U U' y hy hslit hU' hUeq D
+    exact (hprops D).2.2 U U' y hy hslit hU' hUeq
+
+
+theorem div_mul_inv_eq (a b c : ℝ) (hb : b ≠ 0) (hc : c ≠ 0) :
+    a / (c * b) = (a / b) * c⁻¹ := by
+  field_simp [hb, hc]
+
+theorem inv_mul_sq (a b : ℝ) : (b * a)⁻¹ ^ 2 = b⁻¹ ^ 2 * a⁻¹ ^ 2 := by
+  rw [mul_inv, mul_pow]
+
+set_option maxHeartbeats 1000000 in
+/-- Far-field harmonic bound at a centre whose selected cone coordinate is positive real. -/
+theorem harmonicBound_far_pos_m7 [NeZero d] (hd : 2 ≤ d) (β : κ → ConeAngle)
+    (hβ : ∀ a, (β a).beta < 1) (e : RealConeIndex κ ι ≃ Fin d) (b : κ)
+    (e' : RealConeIndex {a : κ // a ≠ b} (ι ⊕ Fin 2) ≃ Fin d) {C0 : ℝ}
+    (hIH : ∀ p' ∈ regularModel {a : κ // a ≠ b} (ι ⊕ Fin 2), ∀ R' : ℝ, 0 < R' →
+      HarmonicBoundAt (fun a : {a : κ // a ≠ b} => β a.1) e' C0 p' R') :
+    ∃ C : ℝ, ∀ p ∈ regularModel κ ι, ∀ R : ℝ, 0 < R → R ≤ ‖p.cone b‖ / 2 →
+      (∃ t0 : ℝ, 0 < t0 ∧ p.cone b = (t0 : ℂ)) → HarmonicBoundAt β e C p R := by
+  classical
+  obtain ⟨cfl, hcfl, hflat⟩ := flatten_ball (ι := ι) β b (hβ b).le
+  obtain ⟨m, Dsm, m1, M0, hM0, hm_bd, hm1_bd, hformula⟩ :=
+    eval_flatten_uniform (ι := ι) β b
+  set Q : ℝ := cfl⁻¹ with hQ
+  set KN : ℝ := √((β b).beta * Q ^ d) with hKN
+  have hQ0 : 0 ≤ Q := by positivity
+  have hQpos : 0 < Q := by rw [hQ]; positivity
+  have hKN0 : 0 ≤ KN := Real.sqrt_nonneg _
+  have hIH0 : ∀ p' ∈ regularModel {a : κ // a ≠ b} (ι ⊕ Fin 2), ∀ R' : ℝ, 0 < R' →
+      HarmonicBoundAt (fun a : {a : κ // a ≠ b} => β a.1) e' |C0| p' R' := by
+    intro p' hp' R' hR' h U hh hU
+    obtain ⟨h1, h2, h3⟩ := hIH p' hp' R' hR' h U hh hU
+    have hN : 0 ≤ √(scaledNormSq h.fst (ball (coordIso e' p') R') R') :=
+      Real.sqrt_nonneg _
+    have hRi : 0 ≤ R'⁻¹ := (inv_pos.mpr hR').le
+    refine ⟨h1.trans (mul_le_mul_of_nonneg_right (le_abs_self C0) hN), ?_, ?_⟩
+    · apply h2.trans
+      simpa only [mul_assoc] using
+        (mul_le_mul_of_nonneg_right (le_abs_self C0) (mul_nonneg hRi hN))
+    · intro D
+      apply (h3 D).trans
+      simpa only [mul_assoc] using
+        (mul_le_mul_of_nonneg_right (le_abs_self C0)
+          (mul_nonneg (sq_nonneg R'⁻¹) hN))
+  set Cval : ℝ := |C0| * KN with hCvaldef
+  set Cder : ℝ := |C0| * KN * Q with hCderdef
+  set Csecond : ℝ := M0 * |C0| * KN * (3 * Q ^ 2 + Q) with hCseconddef
+  set C : ℝ := Cval + Cder + Csecond with hCdef
+  have hCder0 : 0 ≤ Cder := by rw [hCderdef]; positivity
+  have hCsecond0 : 0 ≤ Csecond := by rw [hCseconddef]; positivity
+  have hCval0 : 0 ≤ Cval := by rw [hCvaldef]; positivity
+  have hCval_le : Cval ≤ C := by rw [hCdef]; linarith
+  have hCder_le : Cder ≤ C := by rw [hCdef]; linarith
+  have hCsecond_le : Csecond ≤ C := by rw [hCdef]; linarith
+  refine ⟨C, ?_⟩
+  intro p hp R hR hRt0 hp_pos
+  obtain ⟨t0, ht0, hpcone⟩ := hp_pos
+  have hRt : R ≤ t0 / 2 := by
+    have : ‖p.cone b‖ = t0 := by rw [hpcone]; simp [abs_of_pos ht0]
+    linarith
+  set p' : RealConeModel {a : κ // a ≠ b} (ι ⊕ Fin 2) := flatten β b p with hp'
+  set R0 : ℝ := cfl * R with hR0def
+  have hR0 : 0 < R0 := mul_pos hcfl hR
+  have hflatp := hflat p t0 R ht0 hpcone hR hRt
+  obtain ⟨hflat_slit, hflat_lip⟩ := hflatp
+  have hflat_sub : ball (coordIso e' p') R0 ⊆
+      flatMapE β b e e' '' ball (coordIso e p) R := by
+    intro z hz
+    have hz' : ‖(coordIso e').symm z - p'‖ < R0 := by
+      have hdist : ‖(coordIso e').symm z - p'‖ = ‖z - coordIso e' p'‖ := by
+        rw [show (coordIso e').symm z - p' = (coordIso e').symm (z - coordIso e' p') by
+          simp [map_sub]]
+        exact (coordIso e').symm.norm_map (z - coordIso e' p')
+      rw [hdist]
+      simpa [Metric.mem_ball, dist_eq_norm] using hz
+    have hzball : (coordIso e').symm z ∈ Metric.ball (flatten β b p) (cfl * R) := by
+      simpa [p', R0, Metric.mem_ball, dist_eq_norm] using hz'
+    obtain ⟨y, hy, hyz⟩ := hflat_lip hzball
+    refine ⟨coordIso e y, ?_, ?_⟩
+    · have hynorm : ‖y - p‖ < R := by simpa [Metric.mem_ball, dist_eq_norm] using hy
+      rw [Metric.mem_ball, dist_eq_norm]
+      have h := (coordIso e).norm_map (y - p)
+      rw [map_sub] at h
+      rw [h]
+      exact hynorm
+    · simp only [flatMapE]
+      rw [LinearIsometryEquiv.symm_apply_apply, hyz]
+      exact (coordIso e').apply_symm_apply z
+  intro h U hh hU
+  have hΩ : IsOpen (ball (coordIso e p) R) := isOpen_ball
+  have hs : ∀ x ∈ ball (coordIso e p) R,
+      ((coordIso e).symm x).cone b ∈ Complex.slitPlane := by
+    intro x hx
+    have hxball : (coordIso e).symm x ∈ Metric.ball p R := by
+      rw [← swarm_preimage_ball_coordIso e p R, mem_preimage,
+        LinearIsometryEquiv.apply_symm_apply]
+      exact hx
+    exact (hflat_slit _ hxball).1
+  obtain ⟨hTopen, hTinj, F', h', hweakF', haeF, haev, hnormF, hnormv⟩ :=
+    flatten_transport β b (hβ b).le e e' hΩ hs hh (flatMapE β b e e') (fun x => rfl)
+  have hTmeas : MeasurableSet (flatMapE β b e e' '' ball (coordIso e p) R) :=
+    hTopen.measurableSet
+  have hF'0 : F' = 0 := by
+    have h0 : ‖F'‖ = 0 := by
+      have hsq : ‖F'‖ ^ 2 = 0 := by simpa using hnormF
+      nlinarith [norm_nonneg F']
+    exact norm_eq_zero.mp h0
+  have hweak0 : (coneCoeff (fun a : {a : κ // a ≠ b} => β a.1) e').IsWeakSolution 0 h' := by
+    simpa [hF'0] using hweakF'
+  let hball : L2Pair volume (ball (coordIso e' p') R0) :=
+    L2Pair.restrict hflat_sub h'
+  have hballWeak : (coneCoeff (fun a : {a : κ // a ≠ b} => β a.1) e').IsWeakSolution 0 hball := by
+    have hres := hweak0.restrict hflat_sub
+    rw [map_zero] at hres
+    simpa [hball] using hres
+  let U' : RealConeModel {a : κ // a ≠ b} (ι ⊕ Fin 2) → ℝ :=
+    fun z => U (unflatten β b z)
+  have hballRep : IsRep e' hball U' :=
+    isRep_flatten_restrict (β := β) (e := e) (b := b) (e' := e') (hβ b).le hΩ hs hU
+      haev hTmeas hflat_sub
+  have hp'reg : p' ∈ regularModel {a : κ // a ≠ b} (ι ⊕ Fin 2) := by
+    dsimp [p']
+    exact swarm_flatten_mem_regularModel hp
+  obtain ⟨hval0, hder0, hD0⟩ :=
+    hIH0 p' hp'reg R0 hR0 hball U' hballWeak hballRep
+  set NR : ℝ := √(scaledNormSq h.fst (ball (coordIso e p) R) R) with hNRdef
+  set N0 : ℝ := √(scaledNormSq hball.fst (ball (coordIso e' p') R0) R0) with hN0def
+  have hNR0 : 0 ≤ NR := Real.sqrt_nonneg _
+  have hN00 : 0 ≤ N0 := Real.sqrt_nonneg _
+  have hscR0 : 0 ≤ scaledNormSq h.fst (ball (coordIso e p) R) R := by
+    rw [scaledNormSq]
+    exact mul_nonneg (inv_nonneg.mpr (pow_nonneg hR.le _))
+      (integral_nonneg fun x => sq_nonneg _)
+  have hN0_le : N0 ≤ KN * NR := by
+    have hsc0 : 0 ≤ scaledNormSq hball.fst (ball (coordIso e' p') R0) R0 := by
+      rw [scaledNormSq]
+      exact mul_nonneg (inv_nonneg.mpr (pow_nonneg hR0.le _))
+        (integral_nonneg fun x => sq_nonneg _)
+    have hNRsq : NR ^ 2 = scaledNormSq h.fst (ball (coordIso e p) R) R := by
+      rw [hNRdef, Real.sq_sqrt hscR0]
+    have hN0sq : N0 ^ 2 = scaledNormSq hball.fst (ball (coordIso e' p') R0) R0 := by
+      rw [hN0def, Real.sq_sqrt hsc0]
+    have hKNsq : KN ^ 2 = (β b).beta * Q ^ d := by
+      rw [hKN, Real.sq_sqrt]
+      exact mul_nonneg (β b).pos.le (pow_nonneg hQ0 d)
+    have hmain : scaledNormSq hball.fst (ball (coordIso e' p') R0) R0 ≤
+        (β b).beta * Q ^ d * scaledNormSq h.fst (ball (coordIso e p) R) R := by
+      have h1 : scaledNormSq hball.fst (ball (coordIso e' p') R0) R0 =
+          (R0 ^ d)⁻¹ * ‖hball.fst‖ ^ 2 := by
+        rw [scaledNormSq_eq_norm_sq]
+      have h2 : ‖hball.fst‖ ^ 2 ≤ ‖h'.fst‖ ^ 2 := by
+        rw [show hball.fst = restrictLp hflat_sub h'.fst from L2Pair.restrict_fst hflat_sub h']
+        exact pow_le_pow_left₀ (norm_nonneg _) (norm_restrictLp_le hflat_sub h'.fst) 2
+      have h3 : ‖h.fst‖ ^ 2 = R ^ d * scaledNormSq h.fst (ball (coordIso e p) R) R := by
+        have hsh := scaledNormSq_eq_norm_sq (d := d) (B := ball (coordIso e p) R) (ρ := R) h.fst
+        rw [hsh]
+        field_simp [pow_ne_zero d hR.ne']
+      calc scaledNormSq hball.fst (ball (coordIso e' p') R0) R0
+          = (R0 ^ d)⁻¹ * ‖hball.fst‖ ^ 2 := h1
+        _ ≤ (R0 ^ d)⁻¹ * ‖h'.fst‖ ^ 2 := by gcongr
+        _ = (R0 ^ d)⁻¹ * ((β b).beta * ‖h.fst‖ ^ 2) := by rw [hnormv]
+        _ = (β b).beta * ((R0 ^ d)⁻¹ * (R ^ d * scaledNormSq h.fst (ball (coordIso e p) R) R)) := by
+            rw [h3]; ring
+        _ = (β b).beta * Q ^ d * scaledNormSq h.fst (ball (coordIso e p) R) R := by
+            have hratio : R / R0 = Q := by
+              rw [hQ, hR0def]
+              field_simp [hcfl.ne', hR.ne']
+            have hpowratio : (R0 ^ d)⁻¹ * R ^ d = Q ^ d := by
+              rw [← hratio, div_pow, div_eq_mul_inv]
+              ring
+            rw [← hpowratio]; ring
+    have hsqle : N0 ^ 2 ≤ (KN * NR) ^ 2 := by
+      rw [hN0sq, mul_pow, hKNsq, hNRsq]
+      exact hmain
+    exact (pow_le_pow_iff_left₀ hN00 (mul_nonneg hKN0 hNR0) two_ne_zero).mp (by
+      simpa [mul_pow] using hsqle)
+  have hR0_inv : R0⁻¹ = Q * R⁻¹ := by
+    rw [hQ, hR0def]
+    field_simp [hcfl.ne', hR.ne']
+  have hR0_inv_sq : R0⁻¹ ^ 2 = Q ^ 2 * R⁻¹ ^ 2 := by
+    rw [hR0_inv]
+    ring
+  have hpslit : p.cone b ∈ Complex.slitPlane :=
+    (hflat_slit p (Metric.mem_ball_self hR)).1
+  have hopen' : IsOpen (coordIso e' ⁻¹' ball (coordIso e' p') R0 ∩
+      regularModel {a : κ // a ≠ b} (ι ⊕ Fin 2)) :=
+    (Metric.isOpen_ball.preimage (coordIso e').continuous).inter isOpen_regularModel
+  have hp'mem : p' ∈ coordIso e' ⁻¹' ball (coordIso e' p') R0 ∩
+      regularModel {a : κ // a ≠ b} (ι ⊕ Fin 2) := by
+    refine ⟨?_, hp'reg⟩
+    exact Metric.mem_ball_self hR0
+  have hU'at : ContDiffAt ℝ 2 U' p' :=
+    hballRep.contDiffOn.contDiffAt (hopen'.mem_nhds hp'mem)
+  have hUeq : U =ᶠ[𝓝 p] fun z => U' (flatten β b z) := by
+    have hopenSlit : IsOpen {z : RealConeModel κ ι | z.cone b ∈ Complex.slitPlane} :=
+      Complex.isOpen_slitPlane.preimage (RealConeModel.continuous_cone b)
+    filter_upwards [hopenSlit.mem_nhds hpslit] with z hz
+    simp only [U']
+    rw [unflatten_flatten β b (hβ b).le hz]
+  have hunf : unflatten β b p' = p := by
+    dsimp [p']
+    exact unflatten_flatten β b (hβ b).le hpslit
+  have hUp' : U' p' = U p := by
+    dsimp [U']
+    rw [hunf]
+  have hvalue : |U p| ≤ Cval * NR := by
+    rw [← hUp']
+    calc
+      |U' p'| ≤ |C0| * N0 := hval0
+      _ ≤ |C0| * (KN * NR) := mul_le_mul_of_nonneg_left hN0_le (abs_nonneg _)
+      _ = Cval * NR := by rw [hCvaldef]; ring
+  have hflatdiff : DifferentiableAt ℝ (flatten β b) p :=
+    (hasFDerivAt_flatten hpslit).differentiableAt
+  have hU'diff : DifferentiableAt ℝ U' p' := hU'at.differentiableAt (by norm_num)
+  have hfd : fderiv ℝ U p =
+      (fderiv ℝ U' p').comp (fderiv ℝ (flatten β b) p) := by
+    rw [hUeq.fderiv_eq]
+    simpa [p', Function.comp_def] using
+      (fderiv_comp (𝕜 := ℝ) p hU'diff hflatdiff)
+  have hfdflat : fderiv ℝ (flatten β b) p = flattenDeriv β b p :=
+    (hasFDerivAt_flatten hpslit).fderiv
+  have hnormflat : ‖fderiv ℝ (flatten β b) p‖ ≤ 1 := by
+    rw [hfdflat]
+    apply ContinuousLinearMap.opNorm_le_bound _ zero_le_one
+    intro z
+    simpa using norm_flattenDeriv_le_sharp_m7 (hβ b).le hpslit z
+  have hderiv_le : ‖fderiv ℝ U p‖ ≤ ‖fderiv ℝ U' p'‖ := by
+    rw [hfd]
+    calc
+      ‖(fderiv ℝ U' p').comp (fderiv ℝ (flatten β b) p)‖ ≤
+          ‖fderiv ℝ U' p'‖ * ‖fderiv ℝ (flatten β b) p‖ :=
+        ContinuousLinearMap.opNorm_comp_le _ _
+      _ ≤ ‖fderiv ℝ U' p'‖ * 1 :=
+        mul_le_mul_of_nonneg_left hnormflat (norm_nonneg _)
+      _ = ‖fderiv ℝ U' p'‖ := mul_one _
+  have hder_bound : ‖fderiv ℝ U p‖ ≤ Cder * R⁻¹ * NR := by
+    calc
+      ‖fderiv ℝ U p‖ ≤ ‖fderiv ℝ U' p'‖ := hderiv_le
+      _ ≤ |C0| * R0⁻¹ * N0 := hder0
+      _ = |C0| * (Q * R⁻¹) * N0 := by rw [hR0_inv]
+      _ ≤ |C0| * (Q * R⁻¹) * (KN * NR) :=
+        mul_le_mul_of_nonneg_left hN0_le (by positivity)
+      _ = Cder * R⁻¹ * NR := by rw [hCderdef]; ring
+  have harg0 : (p.cone b).arg = 0 := by
+    rw [hpcone, Complex.arg_ofReal_of_nonneg ht0.le]
+  have hnormp : ‖p.cone b‖ = t0 := by
+    rw [hpcone]
+    simp [abs_of_pos ht0]
+  have ht0inv0 : 0 ≤ t0⁻¹ := inv_nonneg.mpr ht0.le
+  have ht0inv : t0⁻¹ ≤ (2 * R)⁻¹ := inv_anti₀ (by linarith) (by linarith)
+  refine ⟨hvalue.trans (mul_le_mul_of_nonneg_right hCval_le hNR0), ?_, ?_⟩
+  · apply hder_bound.trans
+    simpa only [mul_assoc] using
+      (mul_le_mul_of_nonneg_right hCder_le
+        (mul_nonneg (inv_nonneg.mpr hR.le) hNR0))
+  · intro D
+    have hDval := hformula U U' p hp hpslit hU'at hUeq D
+    rw [harg0, hnormp] at hDval
+    change D.eval U p =
+      (∑ j : Fin 3, m D j 0 * (Dsm D j).eval U' p') +
+        t0⁻¹ * (∑ i : Fin 2, m1 D i 0 *
+          fderiv ℝ U' p' (EuclideanSpace.single (Sum.inr (Sum.inr i)) 1)) at hDval
+    have hDj : ∀ j : Fin 3, |(Dsm D j).eval U' p'| ≤ |C0| * R0⁻¹ ^ 2 * N0 :=
+      fun j => hD0 (Dsm D j)
+    have hmi : ∀ i : Fin 2,
+        |fderiv ℝ U' p' (EuclideanSpace.single (Sum.inr (Sum.inr i)) 1)| ≤
+          |C0| * R0⁻¹ * N0 := by
+      intro i
+      calc
+        |fderiv ℝ U' p' (EuclideanSpace.single (Sum.inr (Sum.inr i)) 1)| =
+            ‖fderiv ℝ U' p' (EuclideanSpace.single (Sum.inr (Sum.inr i)) 1)‖ :=
+          (Real.norm_eq_abs _).symm
+        _ ≤ ‖fderiv ℝ U' p'‖ *
+            ‖EuclideanSpace.single (Sum.inr (Sum.inr i)) (1 : ℝ)‖ :=
+          ContinuousLinearMap.le_opNorm _ _
+        _ = ‖fderiv ℝ U' p'‖ := by simp
+        _ ≤ |C0| * R0⁻¹ * N0 := hder0
+    have hsumj : |∑ j : Fin 3, m D j 0 * (Dsm D j).eval U' p'| ≤
+        3 * (M0 * (|C0| * R0⁻¹ ^ 2 * N0)) := by
+      refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+      have hterm : ∀ j ∈ (Finset.univ : Finset (Fin 3)),
+          |m D j 0 * (Dsm D j).eval U' p'| ≤ M0 * (|C0| * R0⁻¹ ^ 2 * N0) := by
+        intro j _
+        rw [abs_mul]
+        exact mul_le_mul ((hm_bd D j).2 0).1 (hDj j) (abs_nonneg _) hM0
+      refine (Finset.sum_le_sum hterm).trans ?_
+      rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin]
+      simp [nsmul_eq_mul]
+    have hsumi : |∑ i : Fin 2, m1 D i 0 *
+        fderiv ℝ U' p' (EuclideanSpace.single (Sum.inr (Sum.inr i)) 1)| ≤
+        2 * (M0 * (|C0| * R0⁻¹ * N0)) := by
+      refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+      have hterm : ∀ i ∈ (Finset.univ : Finset (Fin 2)),
+          |m1 D i 0 * fderiv ℝ U' p'
+            (EuclideanSpace.single (Sum.inr (Sum.inr i)) 1)| ≤
+            M0 * (|C0| * R0⁻¹ * N0) := by
+        intro i _
+        rw [abs_mul]
+        exact mul_le_mul ((hm1_bd D i).2 0).1 (hmi i) (abs_nonneg _) hM0
+      refine (Finset.sum_le_sum hterm).trans ?_
+      rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin]
+      simp [nsmul_eq_mul]
+    have hsecond_abs : |t0⁻¹ * (∑ i : Fin 2, m1 D i 0 *
+        fderiv ℝ U' p' (EuclideanSpace.single (Sum.inr (Sum.inr i)) 1))| ≤
+        t0⁻¹ * (2 * (M0 * (|C0| * R0⁻¹ * N0))) := by
+      rw [abs_mul, abs_of_nonneg ht0inv0]
+      exact mul_le_mul_of_nonneg_left hsumi ht0inv0
+    have hkey : 3 * (M0 * (|C0| * R0⁻¹ ^ 2 * N0)) +
+        t0⁻¹ * (2 * (M0 * (|C0| * R0⁻¹ * N0))) ≤ Csecond * R⁻¹ ^ 2 * NR := by
+      calc
+        3 * (M0 * (|C0| * R0⁻¹ ^ 2 * N0)) +
+            t0⁻¹ * (2 * (M0 * (|C0| * R0⁻¹ * N0))) ≤
+          3 * (M0 * (|C0| * (Q ^ 2 * R⁻¹ ^ 2) * (KN * NR))) +
+            (2 * R)⁻¹ * (2 * (M0 * (|C0| * (Q * R⁻¹) * (KN * NR)))) := by
+              simp_rw [hR0_inv_sq, hR0_inv]
+              gcongr
+        _ = Csecond * R⁻¹ ^ 2 * NR := by
+              rw [hCseconddef]
+              field_simp [hR.ne'] <;> ring
+    rw [hDval]
+    calc
+      |(∑ j : Fin 3, m D j 0 * (Dsm D j).eval U' p') +
+          t0⁻¹ * (∑ i : Fin 2, m1 D i 0 *
+            fderiv ℝ U' p' (EuclideanSpace.single (Sum.inr (Sum.inr i)) 1))| ≤
+        |∑ j : Fin 3, m D j 0 * (Dsm D j).eval U' p'| +
+          |t0⁻¹ * (∑ i : Fin 2, m1 D i 0 *
+            fderiv ℝ U' p' (EuclideanSpace.single (Sum.inr (Sum.inr i)) 1))| :=
+        abs_add_le _ _
+      _ ≤ 3 * (M0 * (|C0| * R0⁻¹ ^ 2 * N0)) +
+          t0⁻¹ * (2 * (M0 * (|C0| * R0⁻¹ * N0))) := add_le_add hsumj hsecond_abs
+      _ ≤ Csecond * R⁻¹ ^ 2 * NR := hkey
+      _ ≤ C * R⁻¹ ^ 2 * NR := by
+        simpa only [mul_assoc] using
+          (mul_le_mul_of_nonneg_right hCsecond_le
+            (mul_nonneg (sq_nonneg R⁻¹) hNR0))
+
+/-- Far-field harmonic bound, with the exact statement of the tracked open target. -/
+theorem harmonicBound_far_m7 [NeZero d] (hd : 2 ≤ d) (β : κ → ConeAngle)
+    (hβ : ∀ a, (β a).beta < 1) (e : RealConeIndex κ ι ≃ Fin d) (b : κ)
+    (IH : ∀ e' : RealConeIndex {a : κ // a ≠ b} (ι ⊕ Fin 2) ≃ Fin d, ∃ C : ℝ,
+      ∀ p ∈ regularModel {a : κ // a ≠ b} (ι ⊕ Fin 2), ∀ R : ℝ, 0 < R →
+        HarmonicBoundAt (fun a : {a : κ // a ≠ b} => β a.1) e' C p R) :
+    ∃ C : ℝ, ∀ p ∈ regularModel κ ι, ∀ R : ℝ, 0 < R → R ≤ ‖p.cone b‖ / 2 →
+      HarmonicBoundAt β e C p R := by
+  classical
+  let e' := Classical.choice (swarm_flattenIndexEquiv b e)
+  obtain ⟨C0, hC0⟩ := IH e'
+  obtain ⟨C, hC⟩ := harmonicBound_far_pos_m7 hd β hβ e b e' hC0
+  refine ⟨C, ?_⟩
+  intro p hp R hR hRb
+  let t : ℝ := Complex.arg (p.cone b)
+  let p' : RealConeModel κ ι := coneRot (ι := ι) b (-t) p
+  have hp'reg : p' ∈ regularModel κ ι :=
+    (swarm_regularModel_coneRot_iff b (-t) p).mpr hp
+  have hRb' : R ≤ ‖p'.cone b‖ / 2 := by
+    dsimp [p']
+    rw [coneRot_norm_cone_m7]
+    exact hRb
+  have hpos : ∃ t0 : ℝ, 0 < t0 ∧ p'.cone b = (t0 : ℂ) := by
+    refine ⟨‖p.cone b‖, norm_pos_iff.mpr (hp b), ?_⟩
+    exact coneRot_neg_arg_cone_m7 b p
+  have hbound' := hC p' hp'reg R hR hRb' hpos
+  exact harmonicBoundAt_pullback_coneRot_m7 (t := t) hp hR (by
+    simpa only [p', t] using hbound')
+
+end M7
+
+/-- Far from the singular set of the factor `b`. Rotate so that `p.cone b > 0`
 (`cone_isWeakSolution_rot`, `swarm_isRep_coneRot_pullback`), flatten `b` (`flatten_ball`,
 `flatten_transport`), use `IH` at `flatten β b p`, and return with `eval_flatten` and
 `‖p.cone b‖⁻¹ ≤ 1 / (2 R)`. -/
@@ -93,7 +1038,7 @@ theorem harmonicBound_far [NeZero d] (hd : 2 ≤ d) (β : κ → ConeAngle) (hβ
         HarmonicBoundAt (fun a : {a : κ // a ≠ b} => β a.1) e' C p R) :
     ∃ C : ℝ, ∀ p ∈ regularModel κ ι, ∀ R : ℝ, 0 < R → R ≤ ‖p.cone b‖ / 2 →
       HarmonicBoundAt β e C p R := by
-  sorry
+  exact M7.harmonicBound_far_m7 hd β hβ e b IH
 
 set_option maxHeartbeats 4000000
 
