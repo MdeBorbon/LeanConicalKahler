@@ -926,7 +926,11 @@ Proposition 3.4 (Milestone 13), and decay at the vertex with Lemmas 4.2, 4.3, 2.
    defined distance. Still missing:
    - that this distance is the infimum of `g`-lengths of curves;
    - minimality of radial segments (their length equals the distance, `coneDist_radial`);
-   - the identification with the metric completion of `(ℂ \ {0}, g_β)`.
+   - the identification with the metric completion of `(ℂ \ {0}, g_β)`: for the formal cone
+     distances this is now proved in `Real/ConeCompletion.lean` (`coneTwo_completeSpace`,
+     `coneProduct_completeSpace`, `exists_isometryEquiv_completion_puncturedCone`,
+     `exists_isometryEquiv_completion_regularProduct`); combining it with the length-distance
+     item yields the statement for `g_β`.
 5. **Bridge** `smoothDivisor_of_regularHolomorphicSection` (holomorphic implicit function theorem).
 6. **Schauder theory** (`ROADMAP.md`). Done: the real models, the formal cone distance, `dV_g`
    and `𝒟₂` (Milestone 8); `W^{1,2}`, `W^{1,2}_0`, weak solutions, Friedrichs–Poincaré,

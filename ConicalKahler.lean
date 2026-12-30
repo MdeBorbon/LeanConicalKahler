@@ -32,6 +32,7 @@ public import ConicalKahler.Laplacian.ProductNormalization
 public import ConicalKahler.Real.ConeFactor
 public import ConicalKahler.Real.ConeDistance
 public import ConicalKahler.Real.Product
+public import ConicalKahler.Real.ConeCompletion
 public import ConicalKahler.Real.D2
 public import ConicalKahler.Real.Bridge
 public import ConicalKahler.Real.BridgeWhole

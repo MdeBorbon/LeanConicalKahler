@@ -389,6 +389,7 @@ We use the upstream conventions without change.
 | `ConicalKahler/Real/ConeFactor.lean` | one cone factor in the paper's real coordinates: metric, Gram determinant, `realConeChart` bridge |
 | `ConicalKahler/Real/ConeDistance.lean` | hinges, the cone distance, `ConeTwo` metric space, Euclidean comparison |
 | `ConicalKahler/Real/Product.lean` | `RealConeModel`, product metric, volume, `ConeProduct` metric space, balls |
+| `ConicalKahler/Real/ConeCompletion.lean` | completeness and metric completion of the cone/product metrics |
 | `ConicalKahler/Real/D2.lean` | polar coordinates, `pd`, `Δ_β`, `D2Op` (`𝒟₂`), harmonic examples, Hölder sharpness |
 | `ConicalKahler/Real/Bridge.lean` | Kähler model → real model; `ω(v, Jv) = 2 g_paper` |
 | `ConicalKahler/Real/BridgeWhole.lean` | whole-chart `fderiv` of `ConeWeights.realChart` |
