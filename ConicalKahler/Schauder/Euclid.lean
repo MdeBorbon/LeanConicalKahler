@@ -3,6 +3,9 @@ module
 public import ConicalKahler.Schauder.VertexAt
 public import ConicalKahler.Schauder.ExpansionC2
 public import ConicalKahler.Schauder.Telescope
+public import ConicalKahler.Sobolev.Rellich
+public import ConicalKahler.Sobolev.Homogeneous
+public import ConicalKahler.Sobolev.Tangential
 
 @[expose] public section
 
@@ -1964,15 +1967,6 @@ theorem exists_isRep_empty [NeZero d] (hd : 2 ≤ d) (β : κ → ConeAngle) (h�
     (hF : (F : 𝔼 → ℝ) =ᵐ[volume.restrict Ω] fun x => f ((coordIso e).symm x))
     {v : L2Pair volume Ω} (hv : (coneCoeff β e).IsWeakSolution F v) : ∃ U, IsRep e v U := by sorry
 
-theorem IsRep.contDiffOn_three_empty [NeZero d] (hd : 2 ≤ d) (β : κ → ConeAngle)
-    (hβ : ∀ a, (β a).beta < 1) (e : RealConeIndex κ ι ≃ Fin d) [IsEmpty κ] {Ω : Set 𝔼} (hΩ : IsOpen Ω)
-    {f : RealConeModel κ ι → ℝ} (hf : ContDiffOn ℝ ∞ f (coordIso e ⁻¹' Ω ∩ regularModel κ ι))
-    {F : Lp ℝ 2 (volume.restrict Ω)}
-    (hF : (F : 𝔼 → ℝ) =ᵐ[volume.restrict Ω] fun x => f ((coordIso e).symm x))
-    {v : L2Pair volume Ω} (hv : (coneCoeff β e).IsWeakSolution F v)
-    {U : RealConeModel κ ι → ℝ} (hU : IsRep e v U) :
-    ContDiffOn ℝ 3 U (coordIso e ⁻¹' Ω ∩ regularModel κ ι) := by sorry
-
 theorem harmonic_bound_empty [NeZero d] (hd : 2 ≤ d) (β : κ → ConeAngle) (hβ : ∀ a, (β a).beta < 1)
     (e : RealConeIndex κ ι ≃ Fin d) [IsEmpty κ] :
     ∃ C : ℝ, ∀ (p : RealConeModel κ ι) (R : ℝ) (h : L2Pair volume (ball (coordIso e p) R))
@@ -1999,5 +1993,1275 @@ theorem harmonic_holder_empty [NeZero d] (hd : 2 ≤ d) (β : κ → ConeAngle) 
           |fderiv ℝ U y (EuclideanSpace.single (Sum.inr i) 1) - τ| ≤
             C * (‖y - p‖ / R) ^ μ * R⁻¹ * √(scaledNormSq h.fst (ball (coordIso e p) R) R) :=
   swarm_harmonic_holder_empty hd β hβ e hμ0 hμ1 hμ
+
+end ConicalKahler.Sobolev
+
+set_option maxHeartbeats 4000000
+
+/-!
+# Tangential regularity of weak solutions (Milestone 15A)
+
+Interior `W^{1,2}` regularity of the Euclidean derivatives `∂_k u` of a weak solution of
+`-div(A ∇u) = f`, for coefficient fields invariant under translations along `e_k`.
+
+Main theorem `ConicalKahler.Sobolev.tangential_regularity`.
+-/
+
+@[expose] public section
+
+noncomputable section
+
+set_option linter.unusedSectionVars false
+
+open MeasureTheory Filter Topology InnerProductSpace Set Metric
+open scoped ContDiff ENNReal
+
+namespace ConicalKahler.Sobolev
+
+variable {d : ℕ} [NeZero d]
+
+local notation "𝔼" => EuclideanSpace ℝ (Fin d)
+
+/-- A point of `s` translated by `h • e_k` (`|h| ≤ δ`) lies in the closed `δ`-thickening. -/
+theorem mem_cthickening_add {s : Set 𝔼} {δ : ℝ} {x : 𝔼} {h : ℝ} (k : Fin d)
+    (hx : x ∈ s) (hle : |h| ≤ δ) : x + h • ek k ∈ cthickening δ s := by
+  refine mem_cthickening_of_dist_le _ _ δ s hx ?_
+  rw [dist_eq_norm, add_sub_cancel_left, norm_smul, norm_ek, Real.norm_eq_abs, mul_one]
+  exact hle
+
+theorem tangential_regularity
+    {Ω U V : Set 𝔼}
+    (hΩ : IsOpen Ω) (hΩb : Bornology.IsBounded Ω)
+    (hU : IsOpen U) (hV : IsOpen V) (hVc : IsCompact (closure V))
+    {h₀ : ℝ} (hh₀ : 0 < h₀)
+    (hroomU : cthickening h₀ (closure U) ⊆ Ω)
+    (hroomV : cthickening h₀ (closure V) ⊆ U)
+    {k : Fin d} {c : CoeffField 𝔼 volume}
+    (hA : ∀ (t : ℝ) x, c.A (x + t • ek k) = c.A x) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (f : Lp ℝ 2 (volume.restrict Ω)) (u : L2Pair volume Ω),
+      c.IsWeakSolution f u →
+      ∃ v' : L2Pair volume V, v' ∈ W12 volume V ∧
+        Sobolev.Euclidean.HasWeakPartialDeriv k (v'.fst : 𝔼 → ℝ) (u.fst : 𝔼 → ℝ) V ∧
+        ‖v'.fst‖ ≤ C * (‖f‖ + ‖u‖ + ‖u.snd‖) ∧
+        ‖v'.snd‖ ≤ C * (‖f‖ + ‖u‖ + ‖u.snd‖) := by
+  have hUΩ : U ⊆ Ω := (subset_closure.trans (self_subset_cthickening (closure U))).trans hroomU
+  have hVU : V ⊆ U := (subset_closure.trans (self_subset_cthickening (closure V))).trans hroomV
+  have hVΩ : V ⊆ Ω := hVU.trans hUΩ
+  -- cut-off η, equal to 1 near closure V, supported in U
+  obtain ⟨η, hη, hη01, hη1⟩ := exists_cutoff hVc.cthickening hU hroomV
+  have hgradc : IsCompact (tsupport (gradient η)) := hη.hasCompactSupport_gradient
+  have hgsub : tsupport (gradient η) ⊆ tsupport η := by
+    rw [tsupport]
+    refine closure_minimal (fun x hx => ?_) (isClosed_tsupport η)
+    by_contra hx'
+    exact hx (gradient_eq_zero_of_notMem_tsupport hx')
+  -- a compact set containing closure V and the support of gradient η
+  set K₀ : Set 𝔼 := closure V ∪ tsupport (gradient η) with hK₀
+  have hK₀c : IsCompact K₀ := hVc.union hgradc
+  have hK₀Ω : K₀ ⊆ Ω := by
+    rintro x (hx | hx)
+    · exact hroomU (self_subset_cthickening _ (closure_mono hVU hx))
+    · exact hroomU (self_subset_cthickening _ (subset_closure (hη.tsupport_subset (hgsub hx))))
+  have hK₀cl : K₀ ⊆ closure U := by
+    rintro x (hx | hx)
+    · exact closure_mono hVU hx
+    · exact subset_closure (hη.tsupport_subset (hgsub hx))
+  have hKζc : IsCompact (cthickening h₀ K₀) := hK₀c.cthickening
+  have hKζΩ : cthickening h₀ K₀ ⊆ Ω := (cthickening_subset_of_subset h₀ hK₀cl).trans hroomU
+  -- cut-off ζ, equal to 1 on cthickening h₀ K₀
+  obtain ⟨ζ, hζ, hζ01, hζ1⟩ := exists_cutoff hKζc hΩ hKζΩ
+  obtain ⟨Aζ, hAζ0, hAζ, hAζg⟩ := exists_bound_testFn hζ
+  obtain ⟨Mη, hMη0, hMη, hMηg⟩ := exists_bound_testFn hη
+  -- constants
+  let Bζ : ℝ := 2 * (1 + 2 * Aζ)
+  let c2 : ℝ := 8 * c.Λ ^ 2 / c.lam ^ 2 + 2
+  let C₀ : ℝ := 2 / c.lam + c2 * Mη * Bζ + Bζ + 1
+  let C : ℝ := ((d : ℝ) + 1) * C₀
+  have hBζ0 : 0 ≤ Bζ := by positivity
+  have hc2pos : 0 < c2 := by have := c.Λ_pos; positivity
+  have hC₀pos : 0 < C₀ := by
+    have := c.lam_pos
+    have h1 : 0 < 2 / c.lam := by positivity
+    have h2 : 0 ≤ c2 * Mη * Bζ := by positivity
+    have h3 : 0 ≤ Bζ := hBζ0
+    positivity
+  have hCpos : 0 < C := by
+    have h1 : (0 : ℝ) < (d : ℝ) + 1 := by positivity
+    positivity
+  refine ⟨C, hCpos, ?_⟩
+  intro f u hu
+  -- properties of the cut-off pair ψ = (ζ² u, ζ² ∇u + 2 ζ u ∇ζ)
+  set ψ : L2Pair volume Ω := cutPair hζ u with hψdef
+  have hψH01 : ψ ∈ H01 volume Ω := hψdef ▸ cutPair_mem_H01 hΩ hu.1 hζ
+  have hcutSnd_ae : (ψ.snd : 𝔼 → 𝔼) =ᵐ[volume.restrict Ω] cutSnd u ζ := by
+    rw [hψdef, cutPair_snd]
+    exact (memLp_cutSnd (v := u) hζ).coeFn_toLp
+  have hcutFst_ae : (ψ.fst : 𝔼 → ℝ) =ᵐ[volume.restrict Ω] fun x => ζ x ^ 2 * u.fst x := by
+    rw [hψdef, cutPair_fst]
+    exact (memLp_cutFst (v := u) hζ).coeFn_toLp
+  have hpt_cut : ∀ x, ‖cutSnd u ζ x‖ ≤ ‖u.snd x‖ + 2 * Aζ * |u.fst x| := by
+    intro x
+    have h1 : |ζ x| ≤ 1 := by
+      have h := hζ01 x; rw [abs_le]; constructor <;> linarith [h.1, h.2]
+    rw [cutSnd]
+    refine (norm_add_le (ζ x ^ 2 • u.snd x) ((2 * ζ x * u.fst x) • gradient ζ x)).trans ?_
+    have e1 : ‖ζ x ^ 2 • u.snd x‖ = |ζ x| ^ 2 * ‖u.snd x‖ := by
+      rw [norm_smul, Real.norm_eq_abs, abs_pow]
+    have e2 : ‖(2 * ζ x * u.fst x) • gradient ζ x‖
+        = |2 * ζ x * u.fst x| * ‖gradient ζ x‖ := by
+      rw [norm_smul, Real.norm_eq_abs]
+    rw [e1, e2]
+    have h3 : |2 * ζ x * u.fst x| = 2 * |ζ x| * |u.fst x| := by
+      rw [abs_mul, abs_mul, abs_two]
+    rw [h3]
+    have h4 : |ζ x| ^ 2 ≤ 1 := by nlinarith [abs_nonneg (ζ x)]
+    have h5 : 2 * |ζ x| * |u.fst x| * ‖gradient ζ x‖ ≤ 2 * Aζ * |u.fst x| := by
+      have hnn : 0 ≤ |u.fst x| := abs_nonneg _
+      have hg : ‖gradient ζ x‖ ≤ Aζ := hAζg x
+      have h6 : 2 * |ζ x| * ‖gradient ζ x‖ ≤ 2 * Aζ := by
+        have := h1; have := hg; nlinarith [abs_nonneg (ζ x)]
+      calc 2 * |ζ x| * |u.fst x| * ‖gradient ζ x‖
+          = (2 * |ζ x| * ‖gradient ζ x‖) * |u.fst x| := by ring
+        _ ≤ (2 * Aζ) * |u.fst x| := by gcongr
+        _ = 2 * Aζ * |u.fst x| := by ring
+    calc |ζ x| ^ 2 * ‖u.snd x‖ + 2 * |ζ x| * |u.fst x| * ‖gradient ζ x‖
+        ≤ 1 * ‖u.snd x‖ + 2 * Aζ * |u.fst x| := by gcongr
+      _ = ‖u.snd x‖ + 2 * Aζ * |u.fst x| := by ring
+  have hdom_int : Integrable (fun x => 2 * ‖u.snd x‖ ^ 2 + 8 * Aζ ^ 2 * (u.fst x) ^ 2)
+      (volume.restrict Ω) :=
+    (((Lp.memLp u.snd).norm.integrable_sq.const_mul 2).add
+      ((Lp.memLp u.fst).integrable_sq.const_mul (8 * Aζ ^ 2)))
+  have hAE : AEStronglyMeasurable (fun x => (‖u.snd x‖ + 2 * Aζ * |u.fst x|) ^ 2)
+      (volume.restrict Ω) := by
+    have h1 : (fun x => (‖u.snd x‖ + 2 * Aζ * |u.fst x|) ^ 2)
+        = fun x => (‖u.snd x‖ + 2 * Aζ * ‖u.fst x‖) ^ 2 := by
+      funext x; rw [Real.norm_eq_abs]
+    rw [h1]
+    exact (((Lp.aestronglyMeasurable u.snd).norm.add
+      ((Lp.aestronglyMeasurable u.fst).norm.const_mul (2 * Aζ))).pow 2)
+  have hsq_pt : ∀ x, (‖u.snd x‖ + 2 * Aζ * |u.fst x|) ^ 2
+      ≤ 2 * ‖u.snd x‖ ^ 2 + 8 * Aζ ^ 2 * (u.fst x) ^ 2 := by
+    intro x
+    have e1 : (2 * Aζ * |u.fst x|) ^ 2 = 4 * Aζ ^ 2 * (u.fst x) ^ 2 := by
+      rw [mul_pow, mul_pow, sq_abs]; ring
+    nlinarith [sq_nonneg (‖u.snd x‖ - 2 * Aζ * |u.fst x|), abs_nonneg (u.fst x), hAζ0]
+  have hψsnd_sq : ‖ψ.snd‖ ^ 2 ≤ 2 * (‖u.snd‖ + 2 * Aζ * ‖u.fst‖) ^ 2 := by
+    rw [norm_sq_eq_integral_L2']
+    have h1 : ∫ x in Ω, ‖ψ.snd x‖ ^ 2 ≤ ∫ x in Ω, (‖u.snd x‖ + 2 * Aζ * |u.fst x|) ^ 2 := by
+      refine integral_mono_ae ((Lp.memLp ψ.snd).norm.integrable_sq) ?_ ?_
+      · refine Integrable.mono' hdom_int hAE ?_
+        filter_upwards with x
+        rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
+        exact hsq_pt x
+      · filter_upwards [hcutSnd_ae] with x hx
+        rw [hx]
+        exact pow_le_pow_left₀ (norm_nonneg _) (hpt_cut x) 2
+    have h2 : ∫ x in Ω, (‖u.snd x‖ + 2 * Aζ * |u.fst x|) ^ 2
+        ≤ ∫ x in Ω, (2 * ‖u.snd x‖ ^ 2 + 8 * Aζ ^ 2 * (u.fst x) ^ 2) := by
+      refine integral_mono_ae ?_ hdom_int ?_
+      · refine Integrable.mono' hdom_int hAE ?_
+        filter_upwards with x
+        rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
+        exact hsq_pt x
+      · filter_upwards with x
+        exact hsq_pt x
+    have h4 : ∫ x in Ω, (2 * ‖u.snd x‖ ^ 2 + 8 * Aζ ^ 2 * (u.fst x) ^ 2)
+        = 2 * ‖u.snd‖ ^ 2 + 8 * Aζ ^ 2 * ‖u.fst‖ ^ 2 := by
+      have e_snd : ∫ x in Ω, ‖u.snd x‖ ^ 2 = ‖u.snd‖ ^ 2 :=
+        (norm_sq_eq_integral_L2' u.snd).symm
+      have e_fst : ∫ x in Ω, (u.fst x) ^ 2 = ‖u.fst‖ ^ 2 := by
+        rw [← (norm_sq_eq_integral_L2' u.fst).symm]
+        exact integral_congr_ae (Eventually.of_forall fun x => by
+          show (u.fst x) ^ 2 = ‖u.fst x‖ ^ 2
+          rw [Real.norm_eq_abs, sq_abs])
+      rw [integral_add ((Lp.memLp u.snd).norm.integrable_sq.const_mul 2)
+          ((Lp.memLp u.fst).integrable_sq.const_mul (8 * Aζ ^ 2)),
+        integral_const_mul, integral_const_mul, e_snd, e_fst]
+    have h3 : 2 * ‖u.snd‖ ^ 2 + 8 * Aζ ^ 2 * ‖u.fst‖ ^ 2
+        ≤ 2 * (‖u.snd‖ + 2 * Aζ * ‖u.fst‖) ^ 2 := by
+      have hx := norm_nonneg u.fst; have hy := norm_nonneg u.snd
+      nlinarith [mul_nonneg hAζ0 hx, mul_nonneg hx hy, mul_nonneg hAζ0 hy]
+    calc ∫ x in Ω, ‖ψ.snd x‖ ^ 2
+        ≤ ∫ x in Ω, (‖u.snd x‖ + 2 * Aζ * |u.fst x|) ^ 2 := h1
+      _ ≤ ∫ x in Ω, (2 * ‖u.snd x‖ ^ 2 + 8 * Aζ ^ 2 * (u.fst x) ^ 2) := h2
+      _ = 2 * ‖u.snd‖ ^ 2 + 8 * Aζ ^ 2 * ‖u.fst‖ ^ 2 := h4
+      _ ≤ 2 * (‖u.snd‖ + 2 * Aζ * ‖u.fst‖) ^ 2 := h3
+  have hψsnd_le : ‖ψ.snd‖ ≤ Bζ * (‖u‖ + ‖u.snd‖) := by
+    have h1 : ‖u.fst‖ ≤ ‖u‖ := by
+      have h := WithLp.prod_norm_sq_eq_of_L2 u
+      have h0 := sq_nonneg ‖u.snd‖
+      exact (pow_le_pow_iff_left₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).mp (by linarith)
+    have hle : ‖u.snd‖ + 2 * Aζ * ‖u.fst‖ ≤ (1 + 2 * Aζ) * (‖u‖ + ‖u.snd‖) := by
+      rw [add_mul, mul_add, one_mul]
+      have h2 : 2 * Aζ * ‖u.fst‖ ≤ 2 * Aζ * ‖u‖ := by gcongr
+      have h3 : 0 ≤ 2 * Aζ * ‖u.snd‖ := by positivity
+      have h4 : 0 ≤ ‖u‖ := norm_nonneg u
+      linarith
+    have hsq : ‖ψ.snd‖ ^ 2 ≤ (Bζ * (‖u‖ + ‖u.snd‖)) ^ 2 := by
+      refine hψsnd_sq.trans ?_
+      set Y : ℝ := (1 + 2 * Aζ) * (‖u‖ + ‖u.snd‖) with hY
+      have hY0 : 0 ≤ Y := by
+        have := norm_nonneg u; have := norm_nonneg u.snd; have := hAζ0
+        rw [hY]; positivity
+      calc 2 * (‖u.snd‖ + 2 * Aζ * ‖u.fst‖) ^ 2
+          ≤ 2 * Y ^ 2 := by gcongr
+        _ ≤ 4 * Y ^ 2 := by nlinarith [sq_nonneg Y]
+        _ = (2 * Y) ^ 2 := by ring
+        _ = (Bζ * (‖u‖ + ‖u.snd‖)) ^ 2 := by
+            rw [hY, show Bζ = 2 * (1 + 2 * Aζ) from rfl]; ring
+    exact (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero).mp hsq
+  have hUv : ∀ (h : ℝ), |h| ≤ h₀ → U ⊆ (· + h • ek k) ⁻¹' Ω := fun h hle x hx =>
+    hroomU (mem_cthickening_add k (subset_closure hx) hle)
+  have hUb : Bornology.IsBounded U := hΩb.subset hUΩ
+  have hζK : ∀ x ∈ K₀, ζ x = 1 := fun x hx => hζ1 x (self_subset_cthickening _ hx)
+  have hζK' : ∀ (h : ℝ), |h| ≤ h₀ → ∀ x ∈ K₀, ζ (x + h • ek k) = 1 := fun h hle x hx =>
+    hζ1 _ (mem_cthickening_add k hx hle)
+  -- **the difference-quotient estimate at a fixed step `h`**
+  have hMain : ∀ (h : ℝ) (hh : h ≠ 0) (hle : |h| ≤ h₀),
+      (‖restrictLp hVU (dqLp k h ℝ hΩ.measurableSet hUΩ (hUv h hle) u.fst)‖ ≤
+        C₀ * (‖f‖ + ‖u‖ + ‖u.snd‖)) ∧
+      (‖restrictLp hVU (dqLp k h 𝔼 hΩ.measurableSet hUΩ (hUv h hle) u.snd)‖ ≤
+        C₀ * (‖f‖ + ‖u‖ + ‖u.snd‖)) := by
+    intro h hh hle
+    set v : L2Pair volume U := dqPair k h hΩ.measurableSet hUΩ (hUv h hle) u with hvdef
+    have hv_fst : v.fst = dqLp k h ℝ hΩ.measurableSet hUΩ (hUv h hle) u.fst := dqPair_fst ..
+    have hv_snd : v.snd = dqLp k h 𝔼 hΩ.measurableSet hUΩ (hUv h hle) u.snd := dqPair_snd ..
+    have hv_sol : c.IsWeakSolution (dqLp k h ℝ hΩ.measurableSet hUΩ (hUv h hle) f) v := by
+      rw [hvdef]; exact dqPair_isWeakSolution k h hA hΩ.measurableSet hUΩ (hUv h hle) hu
+    have hvW : v ∈ W12 volume U := by
+      rw [hvdef]; exact dqPair_mem_W12 k h hΩ.measurableSet hUΩ (hUv h hle) hu.1
+    have hK : ∀ ψ' ∈ H01 volume U, |c.dirichletForm U v ψ'| ≤ ‖f‖ * ‖ψ'.snd‖ := by
+      intro ψ' hψ'
+      rw [hv_sol.forall_H01 hψ']
+      exact abs_inner_dqLp_le k hΩ hΩb hUΩ (hUv h hle) hh f hψ'
+    have hcacc := caccioppoli_functional c hU hvW (K := ‖f‖) hK hη hη01
+    -- a.e. formulas
+    have h_ae_vfst : ∀ᵐ x ∂(volume.restrict U),
+        v.fst x = h⁻¹ * (u.fst (x + h • ek k) - u.fst x) := by
+      filter_upwards [dqLp_ae k h hΩ.measurableSet hUΩ (hUv h hle) u.fst] with x hx
+      rw [hv_fst, hx, smul_eq_mul]
+    have hψ_fst_U : ∀ᵐ x ∂(volume.restrict U), (ψ.fst : 𝔼 → ℝ) x = ζ x ^ 2 * u.fst x :=
+      ae_restrict_of_ae_restrict_of_subset hUΩ hcutFst_ae
+    have hψfst_shift : ∀ᵐ x ∂(volume.restrict U),
+        (ψ.fst : 𝔼 → ℝ) (x + h • ek k) = ζ (x + h • ek k) ^ 2 * u.fst (x + h • ek k) := by
+      have hq := (measurePreserving_add_restrict (h • ek k) hΩ.measurableSet rfl).quasiMeasurePreserving
+      refine ae_restrict_of_ae_restrict_of_subset (hUv h hle) ?_
+      filter_upwards [hq.ae_eq_comp hcutFst_ae] with x hx
+      simpa [Function.comp_def] using hx
+    have h_ae_dqψ : ∀ᵐ x ∂(volume.restrict U),
+        dqLp k h ℝ hΩ.measurableSet hUΩ (hUv h hle) ψ.fst x =
+          h⁻¹ * (ζ (x + h • ek k) ^ 2 * u.fst (x + h • ek k) - ζ x ^ 2 * u.fst x) := by
+      filter_upwards [dqLp_ae k h hΩ.measurableSet hUΩ (hUv h hle) ψ.fst,
+        hψ_fst_U, hψfst_shift] with x h1 h2 h3
+      rw [h1, smul_eq_mul, h3, h2]
+    have h_ae_eq : ∀ᵐ x ∂(volume.restrict U), x ∈ K₀ →
+        v.fst x = dqLp k h ℝ hΩ.measurableSet hUΩ (hUv h hle) ψ.fst x := by
+      filter_upwards [h_ae_vfst, h_ae_dqψ] with x h1 h2 hx
+      rw [h1, h2, hζK x hx, hζK' h hle x hx]
+      ring
+    -- `∫_U (D_h(ζ² u))² ≤ ‖gradient (ζ² u)‖² ≤ ‖ψ.snd‖²`
+    have hInt_dqψ : ∫ x in U, (dqLp k h ℝ hΩ.measurableSet hUΩ (hUv h hle) ψ.fst x) ^ 2
+        = ‖dqLp k h ℝ hΩ.measurableSet hUΩ (hUv h hle) ψ.fst‖ ^ 2 := by
+      rw [norm_sq_eq_integral_L2']
+      refine integral_congr_ae (Eventually.of_forall fun x => ?_)
+      show dqLp k h ℝ hΩ.measurableSet hUΩ (hUv h hle) ψ.fst x ^ 2
+        = ‖(dqLp k h ℝ hΩ.measurableSet hUΩ (hUv h hle) ψ.fst) x‖ ^ 2
+      rw [Real.norm_eq_abs, sq_abs]
+    have hn_dq : ‖dqLp k h ℝ hΩ.measurableSet hUΩ (hUv h hle) ψ.fst‖ ≤ ‖ψ.snd‖ :=
+      norm_dqLp_le_of_mem_H01 k hΩ hUΩ (hUv h hle) hU.measurableSet hUb hh hψH01
+    -- the cross term of Caccioppoli
+    have hT_le : ∫ x in U, ‖gradient η x‖ ^ 2 * (v.fst x) ^ 2
+        ≤ Mη ^ 2 * ∫ x in U, (dqLp k h ℝ hΩ.measurableSet hUΩ (hUv h hle) ψ.fst x) ^ 2 := by
+      rw [← integral_const_mul]
+      refine integral_mono_ae ?_ ?_ ?_
+      · refine Integrable.mono' ((Lp.memLp v.fst).integrable_sq.const_mul (Mη ^ 2)) ?_ ?_
+        · exact ((hη.continuous_gradient.norm.pow 2).aestronglyMeasurable.mul
+            ((Lp.aestronglyMeasurable v.fst).pow 2))
+        · filter_upwards with x
+          rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
+          exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (norm_nonneg _) (hMηg x) 2) (sq_nonneg _)
+      · have h := (Lp.memLp (dqLp k h ℝ hΩ.measurableSet hUΩ (hUv h hle) ψ.fst)).integrable_sq
+        simpa [Real.norm_eq_abs] using h.const_mul (Mη ^ 2)
+      · filter_upwards [h_ae_eq] with x hx
+        by_cases hxt : x ∈ tsupport (gradient η)
+        · rw [hx (Or.inr hxt)]
+          exact mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (norm_nonneg _) (hMηg x) 2) (sq_nonneg _)
+        · have h0 : gradient η x = 0 := image_eq_zero_of_notMem_tsupport hxt
+          rw [h0, norm_zero]
+          have hz : (0 : ℝ) ^ 2 * (v.fst x) ^ 2 = 0 := by ring
+          rw [hz]
+          positivity
+    have hT_bound : ∫ x in U, ‖gradient η x‖ ^ 2 * (v.fst x) ^ 2 ≤ Mη ^ 2 * ‖ψ.snd‖ ^ 2 := by
+      calc ∫ x in U, ‖gradient η x‖ ^ 2 * (v.fst x) ^ 2
+          ≤ Mη ^ 2 * ∫ x in U, (dqLp k h ℝ hΩ.measurableSet hUΩ (hUv h hle) ψ.fst x) ^ 2 :=
+            hT_le
+        _ = Mη ^ 2 * ‖dqLp k h ℝ hΩ.measurableSet hUΩ (hUv h hle) ψ.fst‖ ^ 2 := by
+            rw [hInt_dqψ]
+        _ ≤ Mη ^ 2 * ‖ψ.snd‖ ^ 2 := by
+            exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) hn_dq 2) (sq_nonneg Mη)
+    -- squeeze the Caccioppoli left-hand side down to `V`
+    have hV_le : ∫ x in V, ‖v.snd x‖ ^ 2 ≤ ∫ x in U, η x ^ 2 * ‖v.snd x‖ ^ 2 := by
+      calc ∫ x in V, ‖v.snd x‖ ^ 2
+          = ∫ x in V, η x ^ 2 * ‖v.snd x‖ ^ 2 := by
+              refine integral_congr_ae ?_
+              filter_upwards [ae_restrict_mem hV.measurableSet] with x hx
+              have h1 : η x = 1 := hη1 x (self_subset_cthickening _ (subset_closure hx))
+              rw [h1, one_pow, one_mul]
+        _ ≤ ∫ x in U, η x ^ 2 * ‖v.snd x‖ ^ 2 := by
+              refine setIntegral_mono_set ?_ ?_ ?_
+              · refine Integrable.mono' ((Lp.memLp v.snd).norm.integrable_sq) ?_ ?_
+                · exact ((hη.continuous.pow 2).aestronglyMeasurable.mul
+                    ((Lp.aestronglyMeasurable v.snd).norm.pow 2))
+                · filter_upwards with x
+                  rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
+                  have h1 := hη01 x
+                  have hle1 : η x ^ 2 ≤ 1 := by nlinarith [h1.1, h1.2]
+                  have hprod : 0 ≤ ‖v.snd x‖ ^ 2 * (1 - η x ^ 2) :=
+                    mul_nonneg (sq_nonneg _) (by linarith)
+                  nlinarith
+              · exact Eventually.of_forall fun x => by positivity
+              · exact Eventually.of_forall fun x hx => hVU hx
+    have hVsnd : ∫ x in V, ‖v.snd x‖ ^ 2
+        ≤ 4 / c.lam ^ 2 * ‖f‖ ^ 2 + c2 * Mη ^ 2 * ‖ψ.snd‖ ^ 2 := by
+      calc ∫ x in V, ‖v.snd x‖ ^ 2
+          ≤ ∫ x in U, η x ^ 2 * ‖v.snd x‖ ^ 2 := hV_le
+        _ ≤ 4 / c.lam ^ 2 * ‖f‖ ^ 2 + c2 * ∫ x in U, ‖gradient η x‖ ^ 2 * (v.fst x) ^ 2 := hcacc
+        _ ≤ 4 / c.lam ^ 2 * ‖f‖ ^ 2 + c2 * (Mη ^ 2 * ‖ψ.snd‖ ^ 2) := by
+            have hc2 : 0 ≤ c2 := le_of_lt hc2pos
+            have := hT_bound
+            nlinarith
+        _ = 4 / c.lam ^ 2 * ‖f‖ ^ 2 + c2 * Mη ^ 2 * ‖ψ.snd‖ ^ 2 := by ring
+    -- bound `∫_V (D_h u)²` by `‖gradient (ζ² u)‖²`
+    have hV_fst : ∫ x in V, (v.fst x) ^ 2 ≤ ‖ψ.snd‖ ^ 2 := by
+      have h1 : ∫ x in V, (v.fst x) ^ 2
+          ≤ ∫ x in U, (dqLp k h ℝ hΩ.measurableSet hUΩ (hUv h hle) ψ.fst x) ^ 2 := by
+        calc ∫ x in V, (v.fst x) ^ 2
+            = ∫ x in V, (dqLp k h ℝ hΩ.measurableSet hUΩ (hUv h hle) ψ.fst x) ^ 2 := by
+                refine integral_congr_ae ?_
+                filter_upwards [ae_restrict_of_ae_restrict_of_subset hVU h_ae_eq,
+                  ae_restrict_mem hV.measurableSet] with x hx hxV
+                rw [hx (by rw [hK₀]; exact Or.inl (subset_closure hxV))]
+          _ ≤ ∫ x in U, (dqLp k h ℝ hΩ.measurableSet hUΩ (hUv h hle) ψ.fst x) ^ 2 := by
+                refine setIntegral_mono_set ?_ ?_ ?_
+                · show Integrable (fun x => (dqLp k h ℝ hΩ.measurableSet hUΩ (hUv h hle) ψ.fst x) ^ 2)
+                    (volume.restrict U)
+                  have h := (Lp.memLp (dqLp k h ℝ hΩ.measurableSet hUΩ (hUv h hle) ψ.fst)).integrable_sq
+                  simpa [Real.norm_eq_abs] using h
+                · exact Eventually.of_forall fun x => sq_nonneg _
+                · exact Eventually.of_forall fun x hx => hVU hx
+      calc ∫ x in V, (v.fst x) ^ 2
+          ≤ ∫ x in U, (dqLp k h ℝ hΩ.measurableSet hUΩ (hUv h hle) ψ.fst x) ^ 2 := h1
+        _ = ‖dqLp k h ℝ hΩ.measurableSet hUΩ (hUv h hle) ψ.fst‖ ^ 2 := hInt_dqψ
+        _ ≤ ‖ψ.snd‖ ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hn_dq 2
+    -- identify the two `restrictLp` norms
+    have hnorm_fst : ‖restrictLp hVU (dqLp k h ℝ hΩ.measurableSet hUΩ (hUv h hle) u.fst)‖ ^ 2
+        = ∫ x in V, (v.fst x) ^ 2 := by
+      rw [norm_sq_eq_integral_L2']
+      refine integral_congr_ae ?_
+      filter_upwards [restrictLp_ae hVU (dqLp k h ℝ hΩ.measurableSet hUΩ (hUv h hle) u.fst)]
+        with x hx
+      show ‖(restrictLp hVU (dqLp k h ℝ hΩ.measurableSet hUΩ (hUv h hle) u.fst)) x‖ ^ 2
+        = (v.fst x) ^ 2
+      rw [hx, ← hv_fst, Real.norm_eq_abs, sq_abs]
+    have hnorm_snd : ‖restrictLp hVU (dqLp k h 𝔼 hΩ.measurableSet hUΩ (hUv h hle) u.snd)‖ ^ 2
+        = ∫ x in V, ‖v.snd x‖ ^ 2 := by
+      rw [norm_sq_eq_integral_L2']
+      refine integral_congr_ae ?_
+      filter_upwards [restrictLp_ae hVU (dqLp k h 𝔼 hΩ.measurableSet hUΩ (hUv h hle) u.snd)]
+        with x hx
+      show ‖(restrictLp hVU (dqLp k h 𝔼 hΩ.measurableSet hUΩ (hUv h hle) u.snd)) x‖ ^ 2
+        = ‖v.snd x‖ ^ 2
+      rw [hx, ← hv_snd]
+    -- final algebra for the two norms
+    set D : ℝ := ‖f‖ + ‖u‖ + ‖u.snd‖ with hD
+    have hD0 : 0 ≤ D := by rw [hD]; have := norm_nonneg f; have := norm_nonneg u; have := norm_nonneg u.snd; linarith
+    have hfD : ‖f‖ ≤ D := by rw [hD]; have := norm_nonneg u; have := norm_nonneg u.snd; linarith
+    have huD : ‖u‖ + ‖u.snd‖ ≤ D := by rw [hD]; have := norm_nonneg f; linarith
+    have hψD : ‖ψ.snd‖ ≤ Bζ * D := by
+      calc ‖ψ.snd‖ ≤ Bζ * (‖u‖ + ‖u.snd‖) := hψsnd_le
+        _ ≤ Bζ * D := mul_le_mul_of_nonneg_left huD hBζ0
+    have hC₀_ge_B : Bζ ≤ C₀ := by
+      have h1 : 0 ≤ 2 / c.lam := by have := c.lam_pos; positivity
+      have h2 : 0 ≤ c2 * Mη * Bζ := by positivity
+      simp only [C₀]; linarith
+    have hfst_norm : ‖restrictLp hVU (dqLp k h ℝ hΩ.measurableSet hUΩ (hUv h hle) u.fst)‖
+        ≤ C₀ * D := by
+      have hsq : ‖restrictLp hVU (dqLp k h ℝ hΩ.measurableSet hUΩ (hUv h hle) u.fst)‖ ^ 2
+          ≤ (C₀ * D) ^ 2 := by
+        rw [hnorm_fst]
+        refine hV_fst.trans ?_
+        calc ‖ψ.snd‖ ^ 2 ≤ (Bζ * D) ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hψD 2
+          _ ≤ (C₀ * D) ^ 2 := by
+              have := mul_le_mul hC₀_ge_B (le_refl D) hD0 (le_trans hBζ0 hC₀_ge_B)
+              exact pow_le_pow_left₀ (by positivity) this 2
+      exact (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero).mp hsq
+    have hsnd_norm : ‖restrictLp hVU (dqLp k h 𝔼 hΩ.measurableSet hUΩ (hUv h hle) u.snd)‖
+        ≤ C₀ * D := by
+      have hsq : ‖restrictLp hVU (dqLp k h 𝔼 hΩ.measurableSet hUΩ (hUv h hle) u.snd)‖ ^ 2
+          ≤ (C₀ * D) ^ 2 := by
+        rw [hnorm_snd]
+        refine hVsnd.trans ?_
+        have hc2ge1 : 1 ≤ c2 := by
+          have hΛ := c.Λ_pos; have hlam := c.lam_pos
+          show 1 ≤ 8 * c.Λ ^ 2 / c.lam ^ 2 + 2
+          have h8 : 0 ≤ 8 * c.Λ ^ 2 / c.lam ^ 2 := by positivity
+          linarith
+        have hA0 : 0 ≤ 2 / c.lam := by have := c.lam_pos; positivity
+        have hY0 : 0 ≤ c2 * Mη * Bζ := by positivity
+        have hAineq : 4 / c.lam ^ 2 + c2 * (Mη * Bζ) ^ 2
+            ≤ (2 / c.lam + c2 * Mη * Bζ) ^ 2 := by
+          set a : ℝ := 2 / c.lam with ha
+          set b : ℝ := c2 * Mη * Bζ with hb
+          have ha0 : 0 ≤ a := by rw [ha]; have := c.lam_pos; positivity
+          have hb0 : 0 ≤ b := by rw [hb]; positivity
+          have ha2 : a ^ 2 = 4 / c.lam ^ 2 := by rw [ha]; ring
+          have hb2 : b ^ 2 = c2 ^ 2 * (Mη * Bζ) ^ 2 := by rw [hb]; ring
+          have hc2le : c2 * (Mη * Bζ) ^ 2 ≤ b ^ 2 := by
+            rw [hb2]
+            exact mul_le_mul_of_nonneg_right (by nlinarith [hc2ge1]) (sq_nonneg _)
+          have hcross : 0 ≤ 2 * a * b := by positivity
+          calc 4 / c.lam ^ 2 + c2 * (Mη * Bζ) ^ 2
+              = a ^ 2 + c2 * (Mη * Bζ) ^ 2 := by rw [← ha2]
+            _ ≤ a ^ 2 + b ^ 2 := by linarith
+            _ ≤ a ^ 2 + 2 * a * b + b ^ 2 := by linarith
+            _ = (a + b) ^ 2 := by ring
+            _ = (2 / c.lam + c2 * Mη * Bζ) ^ 2 := by rw [ha, hb]
+        have hAle : 2 / c.lam + c2 * Mη * Bζ ≤ C₀ := by
+          simp only [C₀]; linarith [hBζ0]
+        have hAle' : (2 / c.lam + c2 * Mη * Bζ) ^ 2 ≤ C₀ ^ 2 :=
+          pow_le_pow_left₀ (by positivity) hAle 2
+        have hψD2 : ‖ψ.snd‖ ^ 2 ≤ (Bζ * D) ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hψD 2
+        have h1 : 4 / c.lam ^ 2 * ‖f‖ ^ 2 ≤ 4 / c.lam ^ 2 * D ^ 2 :=
+          mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg f) hfD 2) (by positivity)
+        have h2 : c2 * Mη ^ 2 * ‖ψ.snd‖ ^ 2 ≤ c2 * (Mη * Bζ) ^ 2 * D ^ 2 := by
+          have hb : ‖ψ.snd‖ ^ 2 ≤ Bζ ^ 2 * D ^ 2 := by
+            have h := hψD2
+            rw [mul_pow] at h
+            exact h
+          calc c2 * Mη ^ 2 * ‖ψ.snd‖ ^ 2 ≤ c2 * Mη ^ 2 * (Bζ ^ 2 * D ^ 2) :=
+                mul_le_mul_of_nonneg_left hb (by positivity)
+            _ = c2 * (Mη * Bζ) ^ 2 * D ^ 2 := by ring
+        calc 4 / c.lam ^ 2 * ‖f‖ ^ 2 + c2 * Mη ^ 2 * ‖ψ.snd‖ ^ 2
+            ≤ 4 / c.lam ^ 2 * D ^ 2 + c2 * (Mη * Bζ) ^ 2 * D ^ 2 := by linarith
+          _ = (4 / c.lam ^ 2 + c2 * (Mη * Bζ) ^ 2) * D ^ 2 := by ring
+          _ ≤ (2 / c.lam + c2 * Mη * Bζ) ^ 2 * D ^ 2 :=
+              mul_le_mul_of_nonneg_right hAineq (sq_nonneg D)
+          _ ≤ C₀ ^ 2 * D ^ 2 := mul_le_mul_of_nonneg_right hAle' (sq_nonneg D)
+          _ = (C₀ * D) ^ 2 := by ring
+      exact (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero).mp hsq
+    exact ⟨hfst_norm, hsnd_norm⟩
+  -- ### Step 2: the scalar weak derivative `g = ∂_k u` via the upstream lemma
+  set D : ℝ := ‖f‖ + ‖u‖ + ‖u.snd‖ with hD
+  have hD0 : 0 ≤ D := by
+    rw [hD]; have := norm_nonneg f; have := norm_nonneg u; have := norm_nonneg u.snd; linarith
+  have hw_l2 : MemLp (u.fst : 𝔼 → ℝ) 2 (volume.restrict U) :=
+    (Lp.memLp u.fst).mono_measure (Measure.restrict_mono hUΩ le_rfl)
+  have hbdd_fst : ∀ h : ℝ, 0 < |h| → |h| ≤ h₀ →
+      eLpNorm (_root_.Sobolev.diffQuot k h (u.fst : 𝔼 → ℝ)) 2 (volume.restrict V)
+        ≤ ENNReal.ofReal (C₀ * D) := by
+    intro h hhpos hle
+    have hh : h ≠ 0 := abs_pos.mp hhpos
+    have haeq : (_root_.Sobolev.diffQuot k h (u.fst : 𝔼 → ℝ)) =ᵐ[volume.restrict V]
+        (restrictLp hVU (dqLp k h ℝ hΩ.measurableSet hUΩ (hUv h hle) u.fst)) := by
+      have h1 : dqLp k h ℝ hΩ.measurableSet hUΩ (hUv h hle) u.fst
+          =ᵐ[volume.restrict V] _root_.Sobolev.diffQuot k h (u.fst : 𝔼 → ℝ) :=
+        ae_restrict_of_ae_restrict_of_subset hVU
+          (dqLp_ae_diffQuot k h hh hΩ.measurableSet hUΩ (hUv h hle) u.fst)
+      have h2 := restrictLp_ae hVU (dqLp k h ℝ hΩ.measurableSet hUΩ (hUv h hle) u.fst)
+      exact h1.symm.trans h2.symm
+    calc eLpNorm (_root_.Sobolev.diffQuot k h (u.fst : 𝔼 → ℝ)) 2 (volume.restrict V)
+        = eLpNorm (restrictLp hVU (dqLp k h ℝ hΩ.measurableSet hUΩ (hUv h hle) u.fst)) 2
+            (volume.restrict V) := eLpNorm_congr_ae haeq
+      _ = ENNReal.ofReal ‖restrictLp hVU (dqLp k h ℝ hΩ.measurableSet hUΩ (hUv h hle) u.fst)‖ :=
+            eLpNorm_eq_ofReal_norm _
+      _ ≤ ENNReal.ofReal (C₀ * D) := ENNReal.ofReal_le_ofReal (hMain h hh hle).1
+  obtain ⟨g, hg_memLp, hg_weak, hg_enorm⟩ :=
+    CalabiYau.Analysis.Sobolev.hasWeakPartialDeriv_of_diffQuot_uniform_bound_local
+      (d := d) (Ω := U) (Ω'' := V) hU hV hVc hh₀ hroomV hw_l2 k
+      (by positivity : (0 : ℝ) ≤ C₀ * D) hbdd_fst
+  -- ### Step 3: the weak `k`-derivatives of the components of `∇u`
+  have hbdd_snd : ∀ (j : Fin d) (h : ℝ), 0 < |h| → |h| ≤ h₀ →
+      eLpNorm (_root_.Sobolev.diffQuot k h (fun x => u.snd x j)) 2 (volume.restrict V)
+        ≤ ENNReal.ofReal (C₀ * D) := by
+    intro j h hhpos hle
+    have hh : h ≠ 0 := abs_pos.mp hhpos
+    have hae1 : (_root_.Sobolev.diffQuot k h (fun x => u.snd x j)) =ᵐ[volume.restrict U]
+        fun x => (dqLp k h 𝔼 hΩ.measurableSet hUΩ (hUv h hle) u.snd : 𝔼 → 𝔼) x j := by
+      have h := dqLp_ae k h hΩ.measurableSet hUΩ (hUv h hle) u.snd
+      filter_upwards [h] with x hx
+      rw [diffQuot_eq k hh (fun x => u.snd x j) x, hx]
+      simp [PiLp.smul_apply, PiLp.sub_apply, smul_eq_mul]
+    have haeV : (_root_.Sobolev.diffQuot k h (fun x => u.snd x j)) =ᵐ[volume.restrict V]
+        fun x => (dqLp k h 𝔼 hΩ.measurableSet hUΩ (hUv h hle) u.snd : 𝔼 → 𝔼) x j :=
+      ae_restrict_of_ae_restrict_of_subset hVU hae1
+    calc eLpNorm (_root_.Sobolev.diffQuot k h (fun x => u.snd x j)) 2 (volume.restrict V)
+        = eLpNorm (fun x => (dqLp k h 𝔼 hΩ.measurableSet hUΩ (hUv h hle) u.snd : 𝔼 → 𝔼) x j)
+            2 (volume.restrict V) := eLpNorm_congr_ae haeV
+      _ = eLpNorm (fun x => (restrictLp hVU (dqLp k h 𝔼 hΩ.measurableSet hUΩ (hUv h hle) u.snd)
+            : 𝔼 → 𝔼) x j) 2 (volume.restrict V) := by
+          refine eLpNorm_congr_ae ?_
+          filter_upwards [restrictLp_ae hVU (dqLp k h 𝔼 hΩ.measurableSet hUΩ (hUv h hle) u.snd)]
+            with x hx
+          rw [hx]
+      _ ≤ eLpNorm (restrictLp hVU (dqLp k h 𝔼 hΩ.measurableSet hUΩ (hUv h hle) u.snd) : 𝔼 → 𝔼)
+            2 (volume.restrict V) := by
+          refine eLpNorm_mono ?_ ?_
+          · exact ((continuous_apply j).comp (PiLp.continuous_ofLp 2 _)).comp_aestronglyMeasurable
+              (Lp.aestronglyMeasurable (restrictLp hVU (dqLp k h 𝔼 hΩ.measurableSet hUΩ (hUv h hle) u.snd)))
+          · intro x
+            exact PiLp.norm_apply_le _ j
+      _ = ENNReal.ofReal ‖restrictLp hVU (dqLp k h 𝔼 hΩ.measurableSet hUΩ (hUv h hle) u.snd)‖ :=
+            eLpNorm_eq_ofReal_norm _
+      _ ≤ ENNReal.ofReal (C₀ * D) := ENNReal.ofReal_le_ofReal (hMain h hh hle).2
+  have hcomp : ∀ j : Fin d, ∃ gj : 𝔼 → ℝ,
+      MemLp gj 2 (volume.restrict V) ∧
+      Sobolev.Euclidean.HasWeakPartialDeriv k gj (fun x => u.snd x j) V ∧
+      eLpNorm gj 2 (volume.restrict V) ≤ ENNReal.ofReal (C₀ * D) := by
+    intro j
+    exact CalabiYau.Analysis.Sobolev.hasWeakPartialDeriv_of_diffQuot_uniform_bound_local
+      (d := d) (Ω := U) (Ω'' := V) hU hV hVc hh₀ hroomV
+      ((memLp_snd_apply u j).mono_measure (Measure.restrict_mono hUΩ le_rfl)) k
+      (by positivity : (0 : ℝ) ≤ C₀ * D) (hbdd_snd j)
+  choose gj hgj_memLp hgj_weak hgj_enorm using hcomp
+  -- ### Step 4: the pair `(g, G)` and the norm bounds
+  let glp : Lp ℝ 2 (volume.restrict V) := hg_memLp.toLp g
+  have hglp_ae : (glp : 𝔼 → ℝ) =ᵐ[volume.restrict V] g := hg_memLp.coeFn_toLp
+  have hglp_norm : ‖glp‖ ≤ C₀ * D := by
+    rw [show glp = hg_memLp.toLp g from rfl, Lp.norm_toLp]
+    exact ENNReal.toReal_le_of_le_ofReal (by positivity) hg_enorm
+  let Gfun : 𝔼 → 𝔼 := fun x => ∑ j : Fin d, gj j x • EuclideanSpace.single j (1 : ℝ)
+  have hGsummand : ∀ j : Fin d,
+      MemLp (fun x => gj j x • EuclideanSpace.single j (1 : ℝ)) 2 (volume.restrict V) := by
+    intro j
+    refine MemLp.of_le (hgj_memLp j) ?_ ?_
+    · exact (hgj_memLp j).aestronglyMeasurable.smul_const _
+    · filter_upwards with x
+      rw [norm_smul, EuclideanSpace.norm_single, Real.norm_eq_abs, Real.norm_eq_abs]
+      simp
+  have hG_memLp : MemLp Gfun 2 (volume.restrict V) := by
+    have h := memLp_finsetSum (μ := volume.restrict V) (p := 2) Finset.univ
+      (fun j _ => hGsummand j)
+    simpa [Gfun] using h
+  let Glp : Lp 𝔼 2 (volume.restrict V) := hG_memLp.toLp Gfun
+  have hG_ae : (Glp : 𝔼 → 𝔼) =ᵐ[volume.restrict V] Gfun := hG_memLp.coeFn_toLp
+  have hG_apply : ∀ (x : 𝔼) (i : Fin d), Gfun x i = gj i x := by
+    intro x i
+    have h : (∑ j : Fin d, gj j x • EuclideanSpace.single j (1 : ℝ)).ofLp
+        = ∑ j : Fin d, gj j x • (EuclideanSpace.single j (1 : ℝ)).ofLp := by
+      simp only [WithLp.ofLp_sum, WithLp.ofLp_smul]
+    show (∑ j : Fin d, gj j x • EuclideanSpace.single j (1 : ℝ)).ofLp i = gj i x
+    rw [h, Finset.sum_apply]
+    rw [Finset.sum_eq_single i]
+    · simp [PiLp.single_apply]
+    · intro b _ hb
+      simp only [Pi.smul_apply, smul_eq_mul]
+      rw [PiLp.single_apply, if_neg (Ne.symm hb)]
+      simp
+    · intro hi; exact absurd (Finset.mem_univ i) hi
+  have hGlp_norm : ‖Glp‖ ≤ (d : ℝ) * (C₀ * D) := by
+    rw [show Glp = hG_memLp.toLp Gfun from rfl, Lp.norm_toLp]
+    have h1 : eLpNorm Gfun 2 (volume.restrict V) ≤
+        ∑ j : Fin d, eLpNorm (fun x => gj j x • EuclideanSpace.single j (1 : ℝ)) 2
+          (volume.restrict V) := by
+      have h := eLpNorm_sum_le (μ := volume.restrict V) (p := 2)
+        (f := fun j : Fin d => fun x => gj j x • EuclideanSpace.single j (1 : ℝ))
+        (s := Finset.univ) (by norm_num : (1 : ℝ≥0∞) ≤ 2)
+      have hfun : (∑ i : Fin d, fun x => gj i x • EuclideanSpace.single i (1 : ℝ)) = Gfun := by
+        funext x
+        rw [Finset.sum_apply]
+      rwa [hfun] at h
+    have h2 : ∀ j ∈ (Finset.univ : Finset (Fin d)),
+        eLpNorm (fun x => gj j x • EuclideanSpace.single j (1 : ℝ)) 2 (volume.restrict V)
+          ≤ ENNReal.ofReal (C₀ * D) := by
+      intro j _
+      have he : eLpNorm (fun x => gj j x • EuclideanSpace.single j (1 : ℝ)) 2
+          (volume.restrict V) = eLpNorm (gj j) 2 (volume.restrict V) := by
+        refine le_antisymm ?_ ?_
+        · exact eLpNorm_mono (hGsummand j).aestronglyMeasurable (fun x => by
+            rw [norm_smul, EuclideanSpace.norm_single, Real.norm_eq_abs, Real.norm_eq_abs]
+            simp)
+        · exact eLpNorm_mono (hgj_memLp j).aestronglyMeasurable (fun x => by
+            rw [norm_smul, EuclideanSpace.norm_single, Real.norm_eq_abs, Real.norm_eq_abs]
+            simp)
+      rw [he]
+      exact hgj_enorm j
+    have h3 : eLpNorm Gfun 2 (volume.restrict V) ≤ ENNReal.ofReal ((d : ℝ) * (C₀ * D)) := by
+      refine h1.trans ?_
+      calc ∑ j : Fin d, eLpNorm (fun x => gj j x • EuclideanSpace.single j (1 : ℝ)) 2
+            (volume.restrict V)
+          ≤ ∑ _j : Fin d, ENNReal.ofReal (C₀ * D) := Finset.sum_le_sum h2
+        _ = ENNReal.ofReal ((d : ℝ) * (C₀ * D)) := by
+            rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+            rw [← ENNReal.ofReal_natCast, ← ENNReal.ofReal_mul (Nat.cast_nonneg d)]
+    exact ENNReal.toReal_le_of_le_ofReal (by positivity) h3
+  -- ### Step 5: commutation of weak derivatives: `∂_j g = g_j`
+  have hcomm : ∀ j : Fin d, Sobolev.Euclidean.HasWeakPartialDeriv j (gj j) g V := by
+    intro j φ hφs hφc hφV
+    have hφj_smooth : ContDiff ℝ (⊤ : ℕ∞) (fun x => fderiv ℝ φ x (EuclideanSpace.single j 1)) := by
+      have hfd : ContDiff ℝ (⊤ : ℕ∞) (fderiv ℝ φ) := hφs.fderiv_right (by simp)
+      exact hfd.clm_apply contDiff_const
+    have hφj_c : HasCompactSupport (fun x => fderiv ℝ φ x (EuclideanSpace.single j 1)) :=
+      hφc.fderiv_apply ℝ (EuclideanSpace.single j 1)
+    have hφj_V : tsupport (fun x => fderiv ℝ φ x (EuclideanSpace.single j 1)) ⊆ V :=
+      (tsupport_fderiv_apply_subset ℝ (EuclideanSpace.single j 1)).trans hφV
+    have hφk_smooth : ContDiff ℝ (⊤ : ℕ∞) (fun x => fderiv ℝ φ x (EuclideanSpace.single k 1)) := by
+      have hfd : ContDiff ℝ (⊤ : ℕ∞) (fderiv ℝ φ) := hφs.fderiv_right (by simp)
+      exact hfd.clm_apply contDiff_const
+    have hφk_c : HasCompactSupport (fun x => fderiv ℝ φ x (EuclideanSpace.single k 1)) :=
+      hφc.fderiv_apply ℝ (EuclideanSpace.single k 1)
+    have hφk_V : tsupport (fun x => fderiv ℝ φ x (EuclideanSpace.single k 1)) ⊆ V :=
+      (tsupport_fderiv_apply_subset ℝ (EuclideanSpace.single k 1)).trans hφV
+    have hA := hg_weak (fun x => fderiv ℝ φ x (EuclideanSpace.single j 1))
+      hφj_smooth hφj_c hφj_V
+    have hB := (hasWeakPartialDeriv_of_mem_W12 hu.1 j).restrict hVΩ
+      (fun x => fderiv ℝ φ x (EuclideanSpace.single k 1)) hφk_smooth hφk_c hφk_V
+    have hC := hgj_weak j φ hφs hφc hφV
+    have hmixed : ∀ x : 𝔼,
+        (fderiv ℝ (fun y => fderiv ℝ φ y (EuclideanSpace.single j 1)) x)
+          (EuclideanSpace.single k 1)
+        = (fderiv ℝ (fun y => fderiv ℝ φ y (EuclideanSpace.single k 1)) x)
+          (EuclideanSpace.single j 1) := by
+      intro x
+      have hcd : ContDiff ℝ (⊤ : ℕ∞) (fderiv ℝ φ) := hφs.fderiv_right (by simp)
+      have hdiff : DifferentiableAt ℝ (fderiv ℝ φ) x := hcd.differentiable (by simp) x
+      have hsymm : IsSymmSndFDerivAt ℝ φ x :=
+        (hφs.contDiffAt (x := x)).isSymmSndFDerivAt (by simp)
+      have h1 : fderiv ℝ (fun y => fderiv ℝ φ y (EuclideanSpace.single j 1)) x
+          = (fderiv ℝ (fderiv ℝ φ) x).flip (EuclideanSpace.single j 1) := by
+        have := fderiv_clm_apply (c := fderiv ℝ φ)
+          (u := fun _ : 𝔼 => EuclideanSpace.single j (1 : ℝ)) hdiff (differentiableAt_const _)
+        simpa using this
+      have h2 : fderiv ℝ (fun y => fderiv ℝ φ y (EuclideanSpace.single k 1)) x
+          = (fderiv ℝ (fderiv ℝ φ) x).flip (EuclideanSpace.single k 1) := by
+        have := fderiv_clm_apply (c := fderiv ℝ φ)
+          (u := fun _ : 𝔼 => EuclideanSpace.single k (1 : ℝ)) hdiff (differentiableAt_const _)
+        simpa using this
+      rw [h1, h2, ContinuousLinearMap.flip_apply, ContinuousLinearMap.flip_apply]
+      exact hsymm.eq (EuclideanSpace.single k 1) (EuclideanSpace.single j 1)
+    have hInt_eq : ∫ x in V,
+          u.fst x * (fderiv ℝ (fun y => fderiv ℝ φ y (EuclideanSpace.single j 1)) x)
+            (EuclideanSpace.single k 1)
+        = ∫ x in V,
+          u.fst x * (fderiv ℝ (fun y => fderiv ℝ φ y (EuclideanSpace.single k 1)) x)
+            (EuclideanSpace.single j 1) := by
+      refine integral_congr_ae (Eventually.of_forall fun x => ?_)
+      dsimp only
+      rw [hmixed x]
+    have hAg : ∫ x in V, g x * (fderiv ℝ φ x) (EuclideanSpace.single j 1)
+        = - ∫ x in V, u.fst x *
+            (fderiv ℝ (fun y => fderiv ℝ φ y (EuclideanSpace.single j 1)) x)
+            (EuclideanSpace.single k 1) := by
+      rw [hA]; ring
+    have hBg : ∫ x in V, u.fst x *
+            (fderiv ℝ (fun y => fderiv ℝ φ y (EuclideanSpace.single k 1)) x)
+            (EuclideanSpace.single j 1)
+        = - ∫ x in V, (fun x => u.snd x j) x * (fderiv ℝ φ x) (EuclideanSpace.single k 1) := by
+      rw [hB]
+    -- note `hB : A = - W`; we need `-A = W`
+    calc ∫ x in V, g x * (fderiv ℝ φ x) (EuclideanSpace.single j 1)
+        = - ∫ x in V, u.fst x *
+            (fderiv ℝ (fun y => fderiv ℝ φ y (EuclideanSpace.single j 1)) x)
+            (EuclideanSpace.single k 1) := hAg
+      _ = - ∫ x in V, u.fst x *
+            (fderiv ℝ (fun y => fderiv ℝ φ y (EuclideanSpace.single k 1)) x)
+            (EuclideanSpace.single j 1) := by rw [hInt_eq]
+      _ = ∫ x in V, (fun x => u.snd x j) x * (fderiv ℝ φ x) (EuclideanSpace.single k 1) := by
+          rw [hBg, neg_neg]
+      _ = - ∫ x in V, gj j x * φ x := hC
+  -- ### Step 6: assemble the `W^{1,2}` pair
+  let v' : L2Pair volume V := WithLp.toLp 2 (glp, Glp)
+  have hv'_fst : v'.fst = glp := rfl
+  have hv'_snd : v'.snd = Glp := rfl
+  have hdecomp : ∀ (ψ : 𝔼 → ℝ) (x : 𝔼) (w : 𝔼),
+      fderiv ℝ ψ x w = ∑ j : Fin d, w j * fderiv ℝ ψ x (EuclideanSpace.single j (1 : ℝ)) := by
+    intro ψ x w
+    have hw : w = ∑ j : Fin d, w j • EuclideanSpace.single j (1 : ℝ) := by
+      apply PiLp.ext
+      intro i
+      show w.ofLp i = (∑ j : Fin d, w j • EuclideanSpace.single j (1 : ℝ)).ofLp i
+      have h : (∑ j : Fin d, w j • EuclideanSpace.single j (1 : ℝ)).ofLp
+          = ∑ j : Fin d, w j • (EuclideanSpace.single j (1 : ℝ)).ofLp := by
+        simp only [WithLp.ofLp_sum, WithLp.ofLp_smul]
+      rw [h, Finset.sum_apply]
+      rw [Finset.sum_eq_single i]
+      · simp [PiLp.single_apply]
+      · intro b _ hb
+        simp only [Pi.smul_apply, smul_eq_mul]
+        rw [PiLp.single_apply, if_neg (Ne.symm hb)]
+        simp
+      · intro hi; exact absurd (Finset.mem_univ i) hi
+    conv_lhs => rw [hw]
+    rw [map_sum]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [map_smul, smul_eq_mul]
+  have hmv : ∀ (φ : 𝔼 → ℝ) (_ : IsTestFn V φ) (w : 𝔼),
+      ∫ x in V, v'.fst x * fderiv ℝ φ x w = -∫ x in V, φ x * ⟪v'.snd x, w⟫_ℝ := by
+    intro φ hφ w
+    have h1 : ∫ x in V, v'.fst x * fderiv ℝ φ x w = ∫ x in V, g x * fderiv ℝ φ x w := by
+      refine integral_congr_ae ?_
+      filter_upwards [hglp_ae] with x hx
+      rw [hv'_fst, hx]
+    have h2 : ∫ x in V, φ x * ⟪v'.snd x, w⟫_ℝ = ∫ x in V, φ x * ⟪Gfun x, w⟫_ℝ := by
+      refine integral_congr_ae ?_
+      filter_upwards [hG_ae] with x hx
+      rw [hv'_snd, hx]
+    rw [h1, h2]
+    have hstep0 : ∫ x in V, g x * fderiv ℝ φ x w
+        = ∫ x in V, g x * ∑ j : Fin d, w j * fderiv ℝ φ x (EuclideanSpace.single j (1 : ℝ)) := by
+      refine integral_congr_ae (Eventually.of_forall fun x => ?_)
+      dsimp only
+      rw [hdecomp φ x w]
+    rw [hstep0]
+    -- integrability of each summand
+    have hint : ∀ j : Fin d, Integrable (fun x => g x *
+        (w j * fderiv ℝ φ x (EuclideanSpace.single j (1 : ℝ)))) (volume.restrict V) := by
+      intro j
+      have hprod := integrable_mul_of_memLp_two hg_memLp
+        (hφ.memLp_fderiv_apply (μ := volume) (EuclideanSpace.single j (1 : ℝ)) 2 V)
+      exact (hprod.const_mul (w j)).congr (Eventually.of_forall fun x => by ring)
+    have hstep : ∫ x in V, g x * ∑ j : Fin d, w j *
+          fderiv ℝ φ x (EuclideanSpace.single j (1 : ℝ))
+        = ∑ j : Fin d, ∫ x in V, g x * (w j *
+            fderiv ℝ φ x (EuclideanSpace.single j (1 : ℝ))) := by
+      have h := integral_finset_sum (s := (Finset.univ : Finset (Fin d)))
+        (f := fun j x => g x * (w j * fderiv ℝ φ x (EuclideanSpace.single j (1 : ℝ))))
+        (fun j _ => hint j)
+      rw [← h]
+      refine integral_congr_ae (Eventually.of_forall fun x => ?_)
+      dsimp only
+      rw [Finset.mul_sum]
+    rw [hstep]
+    have hsum : ∀ j : Fin d, ∫ x in V, g x * (w j *
+          fderiv ℝ φ x (EuclideanSpace.single j (1 : ℝ)))
+        = - w j * ∫ x in V, gj j x * φ x := by
+      intro j
+      have e : ∫ x in V, g x * (w j * fderiv ℝ φ x (EuclideanSpace.single j (1 : ℝ)))
+          = w j * ∫ x in V, g x * fderiv ℝ φ x (EuclideanSpace.single j (1 : ℝ)) := by
+        rw [← integral_const_mul]
+        refine integral_congr_ae (Eventually.of_forall fun x => by ring)
+      rw [e, hcomm j φ hφ.contDiff hφ.hasCompactSupport hφ.tsupport_subset]
+      ring
+    simp_rw [hsum]
+    -- now: `∑ j, -w j * ∫ gj j φ = - ∫ φ * ⟪Gfun, w⟫`
+    have hGinner : ∀ x : 𝔼, ⟪Gfun x, w⟫_ℝ = ∑ j : Fin d, w j * gj j x := by
+      intro x
+      rw [PiLp.inner_apply]
+      refine Finset.sum_congr rfl fun j _ => ?_
+      rw [hG_apply x j]
+      simp [mul_comm]
+    have hint2 : ∀ j : Fin d, Integrable (fun x => w j * (φ x * gj j x))
+        (volume.restrict V) := by
+      intro j
+      have hprod := integrable_mul_of_memLp_two (hφ.memLp (μ := volume) 2 V) (hgj_memLp j)
+      exact hprod.const_mul (w j)
+    have hfin : ∫ x in V, φ x * ⟪Gfun x, w⟫_ℝ
+        = ∑ j : Fin d, (w j * ∫ x in V, φ x * gj j x) := by
+      have h : ∫ x in V, φ x * ⟪Gfun x, w⟫_ℝ
+          = ∫ x in V, ∑ j : Fin d, w j * (φ x * gj j x) := by
+        refine integral_congr_ae (Eventually.of_forall fun x => ?_)
+        dsimp only
+        rw [hGinner x, Finset.mul_sum]
+        refine Finset.sum_congr rfl fun j _ => by ring
+      rw [h]
+      have h' := integral_finset_sum (s := (Finset.univ : Finset (Fin d)))
+        (f := fun j x => w j * (φ x * gj j x)) (fun j _ => hint2 j)
+      rw [h']
+      refine Finset.sum_congr rfl fun j _ => ?_
+      rw [integral_const_mul]
+    rw [hfin, ← Finset.sum_neg_distrib]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    have hswap : ∫ x in V, gj j x * φ x = ∫ x in V, φ x * gj j x :=
+      integral_congr_ae (μ := volume.restrict V) (Eventually.of_forall fun x => by ring)
+    rw [hswap]; ring
+  have hv'W12 : v' ∈ W12 volume V := mem_W12_of_integral hmv
+  have hv'_weak : Sobolev.Euclidean.HasWeakPartialDeriv k (v'.fst : 𝔼 → ℝ)
+      (u.fst : 𝔼 → ℝ) V := by
+    intro φ hφs hφc hφV
+    have hcongr : ∫ x in V, (v'.fst : 𝔼 → ℝ) x * φ x = ∫ x in V, g x * φ x := by
+      refine integral_congr_ae ?_
+      filter_upwards [hglp_ae] with x hx
+      rw [hv'_fst, hx]
+    rw [hcongr]
+    exact hg_weak φ hφs hφc hφV
+  have hC_ge_C₀ : C₀ ≤ C := by
+    show C₀ ≤ ((d : ℝ) + 1) * C₀
+    have hd0 : (0 : ℝ) ≤ (d : ℝ) := Nat.cast_nonneg d
+    nlinarith [hC₀pos]
+  have hC_ge_dC₀ : (d : ℝ) * C₀ ≤ C := by
+    show (d : ℝ) * C₀ ≤ ((d : ℝ) + 1) * C₀
+    have hd0 : (0 : ℝ) ≤ (d : ℝ) := Nat.cast_nonneg d
+    nlinarith [hC₀pos]
+  refine ⟨v', hv'W12, hv'_weak, ?_, ?_⟩
+  · rw [hv'_fst]
+    calc ‖glp‖ ≤ C₀ * D := hglp_norm
+      _ ≤ C * D := mul_le_mul_of_nonneg_right hC_ge_C₀ hD0
+  · rw [hv'_snd]
+    calc ‖Glp‖ ≤ (d : ℝ) * (C₀ * D) := hGlp_norm
+      _ = ((d : ℝ) * C₀) * D := by ring
+      _ ≤ C * D := mul_le_mul_of_nonneg_right hC_ge_dC₀ hD0
+
+/-- **Tangential regularity for the cone Laplacian in a Euclidean direction `s_i`.**
+
+If `u` is a weak solution of `-div((coneCoeff β e) ∇u) = f` on `Ω`, then for every Euclidean
+direction `s_i = e (Sum.inr i)` the derivative `∂_{s_i} u` is in `W^{1,2}(V)` with the
+quantitative bound of `tangential_regularity`. -/
+theorem tangential_regularity_coneCoeff
+    {κ ι : Type} [Fintype κ] [Fintype ι] [DecidableEq κ] [DecidableEq ι]
+    (β : κ → ConeAngle) (e : RealConeIndex κ ι ≃ Fin d) (i : ι)
+    {Ω U V : Set 𝔼} (hΩ : IsOpen Ω) (hΩb : Bornology.IsBounded Ω)
+    (hU : IsOpen U) (hV : IsOpen V) (hVc : IsCompact (closure V))
+    {h₀ : ℝ} (hh₀ : 0 < h₀)
+    (hroomU : cthickening h₀ (closure U) ⊆ Ω)
+    (hroomV : cthickening h₀ (closure V) ⊆ U) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (f : Lp ℝ 2 (volume.restrict Ω)) (u : L2Pair volume Ω),
+      (coneCoeff β e).IsWeakSolution f u →
+      ∃ v' : L2Pair volume V, v' ∈ W12 volume V ∧
+        Sobolev.Euclidean.HasWeakPartialDeriv (e (Sum.inr i)) (v'.fst : 𝔼 → ℝ)
+          (u.fst : 𝔼 → ℝ) V ∧
+        ‖v'.fst‖ ≤ C * (‖f‖ + ‖u‖ + ‖u.snd‖) ∧
+        ‖v'.snd‖ ≤ C * (‖f‖ + ‖u‖ + ‖u.snd‖) := by
+  refine tangential_regularity hΩ hΩb hU hV hVc hh₀ hroomU hroomV (k := e (Sum.inr i)) ?_
+  intro t x
+  exact coneCoeffA_add_eucl β e i t x
+
+end ConicalKahler.Sobolev
+
+
+
+@[expose] public section
+
+noncomputable section
+
+set_option linter.unusedSectionVars false
+set_option maxHeartbeats 1000000
+
+open MeasureTheory Filter Topology InnerProductSpace Set Metric
+open scoped ContDiff ENNReal NNReal
+
+namespace ConicalKahler.Sobolev
+namespace M9
+
+open RealConeModel
+
+variable {κ ι : Type} [Fintype κ] [Fintype ι] [DecidableEq κ] [DecidableEq ι] {d : ℕ}
+
+local notation "𝔼" => EuclideanSpace ℝ (Fin d)
+
+lemma isTestFn_fderiv_apply {Ω : Set 𝔼} {φ : 𝔼 → ℝ} (hφ : IsTestFn Ω φ) (w : 𝔼) :
+    IsTestFn Ω (fun x => fderiv ℝ φ x w) where
+  contDiff := (hφ.contDiff.fderiv_right (by simp)).clm_apply contDiff_const
+  hasCompactSupport := hφ.hasCompactSupport_fderiv_apply w
+  tsupport_subset := (tsupport_fderiv_apply_subset ℝ w).trans hφ.tsupport_subset
+
+lemma integral_inner_gradient_eq_sum [NeZero d] {Ω : Set 𝔼} (v : L2Pair volume Ω)
+    {φ : 𝔼 → ℝ} (hφ : IsTestFn Ω φ) :
+    (∫ x in Ω, ⟪v.snd x, gradient φ x⟫_ℝ) =
+      ∑ j : Fin d, ∫ x in Ω, v.snd x j * fderiv ℝ φ x (EuclideanSpace.single j 1) := by
+  have hint : ∀ j : Fin d, Integrable
+      (fun x => v.snd x j * fderiv ℝ φ x (EuclideanSpace.single j 1))
+      (volume.restrict Ω) := by
+    intro j
+    exact integrable_mul_of_memLp_two (memLp_snd_apply v j)
+      (hφ.memLp_fderiv_apply (μ := volume) _ 2 Ω)
+  rw [← integral_finsetSum _ fun j _ => hint j]
+  refine integral_congr_ae (Eventually.of_forall fun x => ?_)
+  simp only [PiLp.inner_apply, RCLike.inner_apply, conj_trivial, gradient_apply_single_eq,
+    mul_comm]
+
+lemma hasWeakPartialDeriv_congr_function_ae {Ω : Set 𝔼} {k : Fin d}
+    {f g : 𝔼 → ℝ} (hfg : f =ᵐ[volume.restrict Ω] g) {Deriv : 𝔼 → ℝ}
+    (h : Sobolev.Euclidean.HasWeakPartialDeriv k Deriv f Ω) :
+    Sobolev.Euclidean.HasWeakPartialDeriv k Deriv g Ω := by
+  intro φ hφ hφc hφΩ
+  have h' := h φ hφ hφc hφΩ
+  have heq : (fun x => f x * fderiv ℝ φ x (EuclideanSpace.single k 1)) =ᵐ[volume.restrict Ω]
+      (fun x => g x * fderiv ℝ φ x (EuclideanSpace.single k 1)) := by
+    filter_upwards [hfg] with x hx
+    rw [hx]
+  rwa [integral_congr_ae heq] at h'
+
+lemma hasWeakPartialDeriv_of_contDiffOn {Ω : Set 𝔼} (hΩ : IsOpen Ω) {u : 𝔼 → ℝ}
+    (hu : ContDiffOn ℝ 1 u Ω) (k : Fin d) :
+    Sobolev.Euclidean.HasWeakPartialDeriv k
+      (fun x => fderiv ℝ u x (EuclideanSpace.single k 1)) u Ω := by
+  intro φ hφ hφc hφΩ
+  let hφ' : IsTestFn Ω φ := ⟨hφ, hφc, hφΩ⟩
+  have h := setIntegral_mul_fderiv_eq_neg_of_contDiffOn (Ω := Ω) (U := Ω) (μ := volume)
+    hΩ (Subset.rfl) hu hφ' (EuclideanSpace.single k 1)
+  simpa only [mul_comm] using h
+
+lemma fderiv_directional_apply {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {u : E → ℝ} {z : E} (hu : ContDiffAt ℝ 3 u z) (b c : E) :
+    fderiv ℝ (fun x => fderiv ℝ u x c) z b = fderiv ℝ (fderiv ℝ u) z b c := by
+  have hD1 : ContDiffAt ℝ 2 (fderiv ℝ u) z := hu.fderiv_right (by norm_num)
+  have hdiff : DifferentiableAt ℝ (fderiv ℝ u) z := hD1.differentiableAt (by norm_num)
+  rw [fderiv_clm_apply hdiff (differentiableAt_const c)]
+  simp
+
+lemma fderiv_directional_comm {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {u : E → ℝ} {z : E} (hu : ContDiffAt ℝ 3 u z) (b c : E) :
+    fderiv ℝ (fun x => fderiv ℝ u x c) z b =
+      fderiv ℝ (fun x => fderiv ℝ u x b) z c := by
+  rw [fderiv_directional_apply hu, fderiv_directional_apply hu]
+  exact (hu.isSymmSndFDerivAt (by norm_num)).eq b c
+
+lemma hasWeakPartialDeriv_snd_of_directional [NeZero d] {Ω : Set 𝔼}
+    {v w : L2Pair volume Ω} (hv : v ∈ W12 volume Ω) (hw : w ∈ W12 volume Ω)
+    {k : Fin d} (hdir : Sobolev.Euclidean.HasWeakPartialDeriv k
+      (w.fst : 𝔼 → ℝ) (v.fst : 𝔼 → ℝ) Ω) (j : Fin d) :
+    Sobolev.Euclidean.HasWeakPartialDeriv k (fun x => w.snd x j) (fun x => v.snd x j) Ω := by
+  intro φ hφ hφc hφΩ
+  let hφ' : IsTestFn Ω φ := ⟨hφ, hφc, hφΩ⟩
+  let ek : 𝔼 := EuclideanSpace.single k 1
+  let ej : 𝔼 := EuclideanSpace.single j 1
+  have hA := integral_fst_mul_fderiv hv (isTestFn_fderiv_apply hφ' ek) ej
+  have hB := hdir (fun x => fderiv ℝ φ x ej)
+    (isTestFn_fderiv_apply hφ' ej).contDiff
+    (isTestFn_fderiv_apply hφ' ej).hasCompactSupport
+    (isTestFn_fderiv_apply hφ' ej).tsupport_subset
+  have hC := integral_fst_mul_fderiv hw hφ' ej
+  have hleft : (∫ x in Ω, v.fst x * fderiv ℝ (fun y => fderiv ℝ φ y ek) x ej) =
+      ∫ x in Ω, v.fst x * fderiv ℝ (fun y => fderiv ℝ φ y ej) x ek := by
+    refine integral_congr_ae (Eventually.of_forall fun x => ?_)
+    change v.fst x * fderiv ℝ (fun y => fderiv ℝ φ y ek) x ej =
+      v.fst x * fderiv ℝ (fun y => fderiv ℝ φ y ej) x ek
+    rw [fderiv_directional_comm (u := φ) (z := x) (hφ.contDiffAt.of_le (by norm_num))]
+  rw [hleft] at hA
+  simp only [ek, ej, ← snd_apply_eq_inner] at hA hC
+  rw [hC] at hB
+  simp only [neg_neg] at hB
+  have h := hA.symm.trans hB
+  simp only [mul_comm] at h ⊢
+  linarith
+
+lemma isWeakSolution_directional_empty [NeZero d] [IsEmpty κ]
+    (β : κ → ConeAngle) (e : RealConeIndex κ ι ≃ Fin d) {Ω : Set 𝔼} (hΩ : IsOpen Ω)
+    {v w : L2Pair volume Ω} (hvW : v ∈ W12 volume Ω) (hwW : w ∈ W12 volume Ω)
+    {k : Fin d} (hdir : Sobolev.Euclidean.HasWeakPartialDeriv k
+      (w.fst : 𝔼 → ℝ) (v.fst : 𝔼 → ℝ) Ω)
+    {F Df : Lp ℝ 2 (volume.restrict Ω)} {f : 𝔼 → ℝ}
+    (hv : (coneCoeff β e).IsWeakSolution F v)
+    (hF : (F : 𝔼 → ℝ) =ᵐ[volume.restrict Ω] f)
+    (hDf : (Df : 𝔼 → ℝ) =ᵐ[volume.restrict Ω]
+      fun x => fderiv ℝ f x (EuclideanSpace.single k 1))
+    (hf : ContDiffOn ℝ 1 f Ω) :
+    (coneCoeff β e).IsWeakSolution Df w := by
+  rw [CoeffField.isWeakSolution_iff] at hv ⊢
+  refine ⟨hwW, ?_⟩
+  intro φ hφ
+  have horig := hv.2 _ (isTestFn_fderiv_apply hφ (EuclideanSpace.single k 1))
+  simp only [m5_coneCoeff_A_empty, ContinuousLinearMap.id_apply] at horig ⊢
+  rw [integral_inner_gradient_eq_sum v
+    (isTestFn_fderiv_apply hφ (EuclideanSpace.single k 1))] at horig
+  rw [integral_inner_gradient_eq_sum w hφ]
+  have hterm (j : Fin d) :
+      (∫ x in Ω, v.snd x j * fderiv ℝ
+        (fun y => fderiv ℝ φ y (EuclideanSpace.single k 1)) x (EuclideanSpace.single j 1)) =
+      -∫ x in Ω, w.snd x j * fderiv ℝ φ x (EuclideanSpace.single j 1) := by
+    have hs := hasWeakPartialDeriv_snd_of_directional hvW hwW hdir j
+      (fun x => fderiv ℝ φ x (EuclideanSpace.single j 1))
+      (isTestFn_fderiv_apply hφ (EuclideanSpace.single j 1)).contDiff
+      (isTestFn_fderiv_apply hφ (EuclideanSpace.single j 1)).hasCompactSupport
+      (isTestFn_fderiv_apply hφ (EuclideanSpace.single j 1)).tsupport_subset
+    have hcomm : (fun x => v.snd x j * fderiv ℝ
+        (fun y => fderiv ℝ φ y (EuclideanSpace.single k 1)) x (EuclideanSpace.single j 1)) =ᵐ[volume.restrict Ω]
+        (fun x => v.snd x j * fderiv ℝ
+        (fun y => fderiv ℝ φ y (EuclideanSpace.single j 1)) x (EuclideanSpace.single k 1)) := by
+      refine Eventually.of_forall fun x => ?_
+      change v.snd x j * fderiv ℝ
+        (fun y => fderiv ℝ φ y (EuclideanSpace.single k 1)) x (EuclideanSpace.single j 1) = _
+      rw [fderiv_directional_comm (u := φ) (z := x) (hφ.contDiff.contDiffAt.of_le (by norm_num))]
+    rw [integral_congr_ae hcomm]
+    exact hs
+  have hsum : (∑ j : Fin d, ∫ x in Ω, v.snd x j * fderiv ℝ
+        (fun y => fderiv ℝ φ y (EuclideanSpace.single k 1)) x (EuclideanSpace.single j 1)) =
+      -∑ j : Fin d, ∫ x in Ω, w.snd x j * fderiv ℝ φ x (EuclideanSpace.single j 1) := by
+    calc
+      _ = ∑ j : Fin d, -∫ x in Ω, w.snd x j * fderiv ℝ φ x (EuclideanSpace.single j 1) :=
+        Finset.sum_congr rfl fun j _ => hterm j
+      _ = _ := by rw [Finset.sum_neg_distrib]
+  have hFint : (∫ x in Ω, F x * fderiv ℝ φ x (EuclideanSpace.single k 1)) =
+      ∫ x in Ω, f x * fderiv ℝ φ x (EuclideanSpace.single k 1) := by
+    refine integral_congr_ae ?_
+    filter_upwards [hF] with x hx
+    rw [hx]
+  have hbp := setIntegral_mul_fderiv_eq_neg_of_contDiffOn (Ω := Ω) (U := Ω) (μ := volume)
+    hΩ (Subset.rfl) hf hφ (EuclideanSpace.single k 1)
+  have hDfint : (∫ x in Ω, fderiv ℝ f x (EuclideanSpace.single k 1) * φ x) =
+      ∫ x in Ω, Df x * φ x := by
+    refine integral_congr_ae ?_
+    filter_upwards [hDf] with x hx
+    rw [hx]
+  rw [hsum, hFint, hbp, hDfint] at horig
+  exact neg_injective horig
+
+lemma exists_local_holder_of_contDiffOn {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {s : Set E} (hs : IsOpen s) {f : E → ℝ} (hf : ContDiffOn ℝ ∞ f s)
+    {α : ℝ} (hα1 : α ≤ 1) (x : E) (hx : x ∈ s) :
+    ∃ r > 0, ∃ H : ℝ, ∀ z ∈ ball x r, ∀ z' ∈ ball x r,
+      |f z - f z'| ≤ H * ‖z - z'‖ ^ α := by
+  have hf1 : ContDiffAt ℝ 1 f x :=
+    (hf.contDiffAt (hs.mem_nhds hx)).of_le (by norm_num)
+  obtain ⟨L, t, ht, hLip⟩ := hf1.exists_lipschitzOnWith
+  obtain ⟨r, hr, hball⟩ := Metric.mem_nhds_iff.mp ht
+  let r' : ℝ := min r 1 / 2
+  have hr' : 0 < r' := by dsimp [r']; positivity
+  have hr'r : r' ≤ r := by dsimp [r']; linarith [min_le_left r 1]
+  have hr'half : r' ≤ 1 / 2 := by dsimp [r']; linarith [min_le_right r 1]
+  refine ⟨r', hr', (L : ℝ), ?_⟩
+  intro z hz z' hz'
+  have hzt : z ∈ t := hball (Metric.ball_subset_ball hr'r hz)
+  have hz't : z' ∈ t := hball (Metric.ball_subset_ball hr'r hz')
+  have hzdist : dist z x < r' := by simpa only [mem_ball] using hz
+  have hz'dist : dist z' x < r' := by simpa only [mem_ball] using hz'
+  have hδ : dist z z' ≤ 1 := by
+    calc
+      dist z z' ≤ dist z x + dist x z' := dist_triangle _ _ _
+      _ = dist z x + dist z' x := by rw [dist_comm x z']
+      _ ≤ 1 := by linarith
+  calc
+    |f z - f z'| = dist (f z) (f z') := (Real.dist_eq _ _).symm
+    _ ≤ (L : ℝ) * dist z z' := hLip.dist_le_mul z hzt z' hz't
+    _ ≤ (L : ℝ) * dist z z' ^ α :=
+      mul_le_mul_of_nonneg_left (Real.self_le_rpow_of_le_one dist_nonneg hδ hα1) L.coe_nonneg
+    _ = (L : ℝ) * ‖z - z'‖ ^ α := by rw [dist_eq_norm]
+
+lemma contDiffOn_two_directional_of_tangential [NeZero d] [IsEmpty κ]
+    (hd : 2 ≤ d) (β : κ → ConeAngle) (hβ : ∀ a, (β a).beta < 1)
+    (e : RealConeIndex κ ι ≃ Fin d) {Ω U : Set 𝔼} {x : 𝔼} {r h₀ : ℝ}
+    (hΩ : IsOpen Ω) (hΩb : Bornology.IsBounded Ω) (hU : IsOpen U)
+    (hr : 0 < r) (hh₀ : 0 < h₀)
+    (hroomU : cthickening h₀ (closure U) ⊆ Ω)
+    (hroomV : cthickening h₀ (closure (ball x r)) ⊆ U)
+    (hVΩ : closedBall x r ⊆ Ω)
+    {u f : 𝔼 → ℝ} (hu : ContDiffOn ℝ 2 u Ω) (hf : ContDiffOn ℝ ∞ f Ω)
+    {F : Lp ℝ 2 (volume.restrict Ω)} (hF : (F : 𝔼 → ℝ) =ᵐ[volume.restrict Ω] f)
+    {v : L2Pair volume Ω} (hv : (coneCoeff β e).IsWeakSolution F v)
+    (huv : (v.fst : 𝔼 → ℝ) =ᵐ[volume.restrict Ω] u) (k : Fin d) :
+    ContDiffOn ℝ 2 (fun y => fderiv ℝ u y (EuclideanSpace.single k 1)) (ball x r) := by
+  have hVball : ball x r ⊆ Ω := Metric.ball_subset_closedBall.trans hVΩ
+  have hVc : IsCompact (closure (ball x r)) :=
+    (isCompact_closedBall x r).of_isClosed_subset _root_.isClosed_closure
+      Metric.closure_ball_subset_closedBall
+  have hA : ∀ (t : ℝ) (y : 𝔼), (coneCoeff β e).A (y + t • ek k) = (coneCoeff β e).A y := by
+    intro t y
+    rw [m5_coneCoeff_A_empty, m5_coneCoeff_A_empty]
+  obtain ⟨C, hCpos, hC⟩ := tangential_regularity (c := coneCoeff β e)
+    hΩ hΩb hU Metric.isOpen_ball hVc hh₀ hroomU hroomV hA
+  obtain ⟨w, hwW, hdir, hb₁, hb₂⟩ := hC F v hv
+  let vV : L2Pair volume (ball x r) := L2Pair.restrict hVball v
+  let FV : Lp ℝ 2 (volume.restrict (ball x r)) := restrictLp hVball F
+  have huvV : (vV.fst : 𝔼 → ℝ) =ᵐ[volume.restrict (ball x r)] u := by
+    have h0 := restrictLp_ae hVball v.fst
+    have h1 := ae_restrict_of_ae_restrict_of_subset hVball huv
+    filter_upwards [h0, h1] with y hy0 hy1
+    simpa [vV] using hy0.trans hy1
+  have hFV : (FV : 𝔼 → ℝ) =ᵐ[volume.restrict (ball x r)] f := by
+    have h0 := restrictLp_ae hVball F
+    have h1 := ae_restrict_of_ae_restrict_of_subset hVball hF
+    filter_upwards [h0, h1] with y hy0 hy1
+    simpa [FV] using hy0.trans hy1
+  have hdirV : Sobolev.Euclidean.HasWeakPartialDeriv k
+      (w.fst : 𝔼 → ℝ) (vV.fst : 𝔼 → ℝ) (ball x r) := by
+    apply hasWeakPartialDeriv_congr_function_ae (g := (vV.fst : 𝔼 → ℝ)) ?_ hdir
+    have h0 := restrictLp_ae hVball v.fst
+    filter_upwards [h0] with y hy
+    simpa [vV] using hy.symm
+  have hvV : (coneCoeff β e).IsWeakSolution FV vV := by
+    simpa [vV, FV] using hv.restrict hVball
+  have hdf_smooth : ContDiffOn ℝ ∞
+      (fun y => fderiv ℝ f y (EuclideanSpace.single k 1)) Ω :=
+    (hf.fderiv_of_isOpen hΩ (by simp)).clm_apply contDiffOn_const
+  have hdf_mem : MemLp (fun y => fderiv ℝ f y (EuclideanSpace.single k 1)) 2
+      (volume.restrict (ball x r)) :=
+    m5_memLp_ball_of_continuousOn hr (hdf_smooth.continuousOn.mono hVΩ)
+  let Df : Lp ℝ 2 (volume.restrict (ball x r)) := hdf_mem.toLp _
+  have hDf : (Df : 𝔼 → ℝ) =ᵐ[volume.restrict (ball x r)]
+      fun y => fderiv ℝ f y (EuclideanSpace.single k 1) := by
+    simpa [Df] using hdf_mem.coeFn_toLp
+  have hfV1 : ContDiffOn ℝ 1 f (ball x r) := (hf.mono hVball).of_le (by norm_num)
+  have hwSol : (coneCoeff β e).IsWeakSolution Df w :=
+    isWeakSolution_directional_empty β e Metric.isOpen_ball hvV.1 hwW hdirV hvV hFV hDf hfV1
+  let gmodel : RealConeModel κ ι → ℝ :=
+    fun y => fderiv ℝ f (coordIso e y) (EuclideanSpace.single k 1)
+  have hFsol : (Df : 𝔼 → ℝ) =ᵐ[volume.restrict (ball x r)]
+      fun y => gmodel ((coordIso e).symm y) := by
+    simpa [gmodel] using hDf
+  have hgmodel : ContDiffOn ℝ ∞ gmodel
+      (coordIso e ⁻¹' ball x r ∩ regularModel κ ι) := by
+    have hcomp := hdf_smooth.comp (coordIso e).contDiff.contDiffOn
+      (show MapsTo (coordIso e) (coordIso e ⁻¹' ball x r ∩ regularModel κ ι) Ω from
+        fun y hy => hVball hy.1)
+    simpa [gmodel, Function.comp_def] using hcomp
+  have hSopen : IsOpen (coordIso e ⁻¹' ball x r ∩ regularModel κ ι) :=
+    (Metric.isOpen_ball.preimage (coordIso e).continuous).inter isOpen_regularModel
+  obtain ⟨W, hWrep⟩ := exists_isRep_empty (κ := κ) (ι := ι) (d := d) hd β hβ e
+    (Ω := ball x r) Metric.isOpen_ball (α := (1 : ℝ) / 2) (by norm_num) (by norm_num)
+    (f := gmodel) (fun y hy => exists_local_holder_of_contDiffOn hSopen hgmodel
+      (by norm_num : (1 : ℝ) / 2 ≤ 1) y hy)
+    (F := Df) hFsol hwSol
+  let Wcoord : 𝔼 → ℝ := fun y => W ((coordIso e).symm y)
+  have hWae : (w.fst : 𝔼 → ℝ) =ᵐ[volume.restrict (ball x r)] Wcoord := by
+    simpa [Wcoord] using hWrep.ae_eq
+  have hWC2 : ContDiffOn ℝ 2 Wcoord (ball x r) := by
+    have hmaps : MapsTo (coordIso e).symm (ball x r)
+        (coordIso e ⁻¹' ball x r ∩ regularModel κ ι) := by
+      intro y hy
+      refine ⟨?_, ?_⟩
+      · simpa using hy
+      · rw [m5_regularModel_empty]
+        exact mem_univ _
+    have hcomp := hWrep.contDiffOn.comp (coordIso e).symm.contDiff.contDiffOn hmaps
+    simpa [Wcoord, Function.comp_def] using hcomp
+  have hdirU : Sobolev.Euclidean.HasWeakPartialDeriv k
+      (w.fst : 𝔼 → ℝ) u (ball x r) :=
+    hasWeakPartialDeriv_congr_function_ae huvV hdirV
+  have huV1 : ContDiffOn ℝ 1 u (ball x r) := (hu.mono hVball).of_le (by norm_num)
+  have hclassical := hasWeakPartialDeriv_of_contDiffOn Metric.isOpen_ball huV1 k
+  have huD : ContDiffOn ℝ 1 (fderiv ℝ u) Ω := hu.fderiv_of_isOpen hΩ (by norm_num)
+  have hducontClosed : ContinuousOn (fun y => fderiv ℝ u y (EuclideanSpace.single k 1))
+      (closedBall x r) := (huD.continuousOn.clm_apply continuousOn_const).mono hVΩ
+  have hducont : ContinuousOn (fun y => fderiv ℝ u y (EuclideanSpace.single k 1)) (ball x r) :=
+    hducontClosed.mono Metric.ball_subset_closedBall
+  have hdu_mem : MemLp (fun y => fderiv ℝ u y (EuclideanSpace.single k 1)) 2
+      (volume.restrict (ball x r)) := m5_memLp_ball_of_continuousOn hr hducontClosed
+  have hae : (w.fst : 𝔼 → ℝ) =ᵐ[volume.restrict (ball x r)]
+      fun y => fderiv ℝ u y (EuclideanSpace.single k 1) :=
+    Sobolev.Euclidean.HasWeakPartialDeriv.ae_eq Metric.isOpen_ball hdirU hclassical
+      ((Lp.memLp w.fst).locallyIntegrable (by norm_num))
+      (hdu_mem.locallyIntegrable (by norm_num))
+  have hAe : Wcoord =ᵐ[volume.restrict (ball x r)]
+      fun y => fderiv ℝ u y (EuclideanSpace.single k 1) := hWae.symm.trans hae
+  have heq : EqOn Wcoord (fun y => fderiv ℝ u y (EuclideanSpace.single k 1)) (ball x r) :=
+    Measure.eqOn_open_of_ae_eq hAe Metric.isOpen_ball hWC2.continuousOn hducont
+  exact hWC2.congr fun y hy => (heq hy).symm
+
+lemma contDiffOn_three_coord_empty [NeZero d] [IsEmpty κ]
+    (hd : 2 ≤ d) (β : κ → ConeAngle) (hβ : ∀ a, (β a).beta < 1)
+    (e : RealConeIndex κ ι ≃ Fin d) {Ω : Set 𝔼} (hΩ : IsOpen Ω)
+    {u f : 𝔼 → ℝ} (hu : ContDiffOn ℝ 2 u Ω) (hf : ContDiffOn ℝ ∞ f Ω)
+    {F : Lp ℝ 2 (volume.restrict Ω)} (hF : (F : 𝔼 → ℝ) =ᵐ[volume.restrict Ω] f)
+    {v : L2Pair volume Ω} (hv : (coneCoeff β e).IsWeakSolution F v)
+    (huv : (v.fst : 𝔼 → ℝ) =ᵐ[volume.restrict Ω] u) :
+    ContDiffOn ℝ 3 u Ω := by
+  have hdir : ∀ k : Fin d, ContDiffOn ℝ 2
+      (fun y => fderiv ℝ u y (EuclideanSpace.single k 1)) Ω := by
+    intro k
+    apply contDiffOn_of_locally_contDiffOn
+    intro x hx
+    obtain ⟨R, hR, hRsub⟩ := Metric.isOpen_iff.mp hΩ x hx
+    let U : Set 𝔼 := ball x (R / 2)
+    let V : Set 𝔼 := ball x (R / 4)
+    have hR2 : 0 < R / 2 := by positivity
+    have hR4 : 0 < R / 4 := by positivity
+    have hUsub : closure U ⊆ ball x R := by
+      refine Metric.closure_ball_subset_closedBall.trans (Metric.closedBall_subset_ball ?_)
+      linarith
+    have hVsubU : closure V ⊆ U := by
+      refine Metric.closure_ball_subset_closedBall.trans (Metric.closedBall_subset_ball ?_)
+      linarith
+    have hUc : IsCompact (closure U) :=
+      (isCompact_closedBall x (R / 2)).of_isClosed_subset _root_.isClosed_closure
+        Metric.closure_ball_subset_closedBall
+    have hVc : IsCompact (closure V) :=
+      (isCompact_closedBall x (R / 4)).of_isClosed_subset _root_.isClosed_closure
+        Metric.closure_ball_subset_closedBall
+    obtain ⟨hU0, hU0pos, hUroom⟩ :=
+      hUc.exists_cthickening_subset_open Metric.isOpen_ball hUsub
+    obtain ⟨hV0, hV0pos, hVroom⟩ :=
+      hVc.exists_cthickening_subset_open Metric.isOpen_ball hVsubU
+    let h₀ : ℝ := min hU0 hV0
+    have hh₀ : 0 < h₀ := lt_min hU0pos hV0pos
+    have hroomU : cthickening h₀ (closure U) ⊆ ball x R :=
+      (cthickening_mono (min_le_left _ _) _).trans hUroom
+    have hroomV : cthickening h₀ (closure V) ⊆ U :=
+      (cthickening_mono (min_le_right _ _) _).trans hVroom
+    have hVΩ : closedBall x (R / 4) ⊆ ball x R :=
+      Metric.closedBall_subset_ball (by linarith)
+    let vR : L2Pair volume (ball x R) := L2Pair.restrict hRsub v
+    let FR : Lp ℝ 2 (volume.restrict (ball x R)) := restrictLp hRsub F
+    have hFR : (FR : 𝔼 → ℝ) =ᵐ[volume.restrict (ball x R)] f := by
+      have h0 := restrictLp_ae hRsub F
+      have h1 := ae_restrict_of_ae_restrict_of_subset hRsub hF
+      filter_upwards [h0, h1] with y hy0 hy1
+      simpa [FR] using hy0.trans hy1
+    have huvR : (vR.fst : 𝔼 → ℝ) =ᵐ[volume.restrict (ball x R)] u := by
+      have h0 := restrictLp_ae hRsub v.fst
+      have h1 := ae_restrict_of_ae_restrict_of_subset hRsub huv
+      filter_upwards [h0, h1] with y hy0 hy1
+      simpa [vR] using hy0.trans hy1
+    have hvR : (coneCoeff β e).IsWeakSolution FR vR := by
+      simpa [vR, FR] using hv.restrict hRsub
+    have hlocal := contDiffOn_two_directional_of_tangential hd β hβ e
+      (Ω := ball x R) (U := U) (x := x) (r := R / 4) (h₀ := h₀)
+      Metric.isOpen_ball Metric.isBounded_ball Metric.isOpen_ball hR4 hh₀
+      hroomU hroomV hVΩ (hu.mono hRsub) (hf.mono hRsub) hFR hvR huvR k
+    refine ⟨V, Metric.isOpen_ball, Metric.mem_ball_self hR4, ?_⟩
+    exact hlocal.mono inter_subset_right
+  have hD : ContDiffOn ℝ 2 (fderiv ℝ u) Ω := by
+    rw [contDiffOn_clm_apply]
+    intro y
+    have heq : (fun x => fderiv ℝ u x y) =
+        (fun x => ∑ k : Fin d, y k * fderiv ℝ u x (EuclideanSpace.single k 1)) := by
+      funext x
+      exact fderiv_eq_sum_coord x y
+    rw [heq]
+    exact ContDiffOn.sum fun k _ => contDiffOn_const.mul (hdir k)
+  change ContDiffOn ℝ (2 + 1) u Ω
+  rw [contDiffOn_succ_iff_fderiv_of_isOpen hΩ]
+  exact ⟨hu.differentiableOn (by norm_num), by simp, hD⟩
+
+theorem m9_contDiffOn_three_empty [NeZero d] (hd : 2 ≤ d) (β : κ → ConeAngle)
+    (hβ : ∀ a, (β a).beta < 1) (e : RealConeIndex κ ι ≃ Fin d) [IsEmpty κ] {Ω : Set 𝔼}
+    (hΩ : IsOpen Ω) {f : RealConeModel κ ι → ℝ}
+    (hf : ContDiffOn ℝ ∞ f (coordIso e ⁻¹' Ω ∩ regularModel κ ι))
+    {F : Lp ℝ 2 (volume.restrict Ω)}
+    (hF : (F : 𝔼 → ℝ) =ᵐ[volume.restrict Ω] fun x => f ((coordIso e).symm x))
+    {v : L2Pair volume Ω} (hv : (coneCoeff β e).IsWeakSolution F v)
+    {U : RealConeModel κ ι → ℝ} (hU : IsRep e v U) :
+    ContDiffOn ℝ 3 U (coordIso e ⁻¹' Ω ∩ regularModel κ ι) := by
+  let u : 𝔼 → ℝ := fun x => U ((coordIso e).symm x)
+  let fc : 𝔼 → ℝ := fun x => f ((coordIso e).symm x)
+  have hmaps : MapsTo (coordIso e).symm Ω (coordIso e ⁻¹' Ω ∩ regularModel κ ι) := by
+    intro x hx
+    refine ⟨?_, ?_⟩
+    · simpa using hx
+    · rw [m5_regularModel_empty]
+      exact mem_univ _
+  have hu : ContDiffOn ℝ 2 u Ω := by
+    have hcomp := hU.contDiffOn.comp (coordIso e).symm.contDiff.contDiffOn hmaps
+    simpa [u, Function.comp_def] using hcomp
+  have huv : (v.fst : 𝔼 → ℝ) =ᵐ[volume.restrict Ω] u := by
+    simpa [u] using hU.ae_eq
+  have hfcoord : ContDiffOn ℝ ∞ fc Ω := by
+    have hcomp := hf.comp (coordIso e).symm.contDiff.contDiffOn hmaps
+    simpa [fc, Function.comp_def] using hcomp
+  have hFcoord : (F : 𝔼 → ℝ) =ᵐ[volume.restrict Ω] fc := by
+    simpa [fc] using hF
+  have hu3 : ContDiffOn ℝ 3 u Ω :=
+    contDiffOn_three_coord_empty hd β hβ e hΩ hu hfcoord hFcoord hv huv
+  have hmaps' : MapsTo (coordIso e) (coordIso e ⁻¹' Ω ∩ regularModel κ ι) Ω :=
+    fun y hy => hy.1
+  have hcomp := hu3.comp (coordIso e).contDiff.contDiffOn hmaps'
+  simpa [u, Function.comp_def] using hcomp
+
+end M9
+end ConicalKahler.Sobolev
+
+namespace ConicalKahler.Sobolev
+
+variable {κ ι : Type} [Fintype κ] [Fintype ι] [DecidableEq κ] [DecidableEq ι] {d : ℕ}
+
+local notation "𝔼" => EuclideanSpace ℝ (Fin d)
+
+theorem IsRep.contDiffOn_three_empty [NeZero d] (hd : 2 ≤ d) (β : κ → ConeAngle)
+    (hβ : ∀ a, (β a).beta < 1) (e : RealConeIndex κ ι ≃ Fin d) [IsEmpty κ] {Ω : Set 𝔼} (hΩ : IsOpen Ω)
+    {f : RealConeModel κ ι → ℝ} (hf : ContDiffOn ℝ ∞ f (coordIso e ⁻¹' Ω ∩ regularModel κ ι))
+    {F : Lp ℝ 2 (volume.restrict Ω)}
+    (hF : (F : 𝔼 → ℝ) =ᵐ[volume.restrict Ω] fun x => f ((coordIso e).symm x))
+    {v : L2Pair volume Ω} (hv : (coneCoeff β e).IsWeakSolution F v)
+    {U : RealConeModel κ ι → ℝ} (hU : IsRep e v U) :
+    ContDiffOn ℝ 3 U (coordIso e ⁻¹' Ω ∩ regularModel κ ι) :=
+  M9.m9_contDiffOn_three_empty hd β hβ e hΩ hf hF hv hU
 
 end ConicalKahler.Sobolev
