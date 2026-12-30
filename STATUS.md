@@ -438,7 +438,8 @@ Mathlib already has the spectral theorem for compact symmetric operators).
 ## Milestone 11: weak harmonic functions on the models (seventh review): COMPLETE
 
 All entries are kernel-checked. Files `Real/D2Linear`, `Sobolev/Classical`,
-`Sobolev/ExplicitHarmonic`, `Sobolev/Corollary35`, `Sobolev/Rotation`, `Sobolev/FourierModes`;
+`Sobolev/ExplicitHarmonic`, `Sobolev/Corollary35`, `Sobolev/Rotation`, `Sobolev/FourierModes`,
+`Sobolev/FourierParseval`;
 tests in `ConicalKahlerTest/WeakHarmonic` (model `C(S¹_{4π/3}) × ℝ`, `β = 2/3`).
 
 **1. Classical and weak solutions.** `S = ⋃_a {r_a = 0}` is the singular set (`coneSingular`).
@@ -488,6 +489,7 @@ tests in `ConicalKahlerTest/WeakHarmonic` (model `C(S¹_{4π/3}) × ℝ`, `β = 
 | **the Fourier modes `C_k u = ∫_0^{2π} cos(kt) u∘R_t`, `S_k u` of a weak solution are weak solutions** (with the modes of `f`); modes of weakly harmonic functions are weakly harmonic | `cosCoeff`, `sinCoeff`, `isWeakSolution_angMode`, `isWeakSolution_cosMode`, `isWeakSolution_zero_angMode` | `Sobolev/FourierModes` |
 | **the modes transform like `cos kθ`, `sin kθ`**: `C_k u ∘ R_s = cos(ks) C_k u + sin(ks) S_k u` | `rotLp_cosCoeff`, `rotLp_sinCoeff` | `Sobolev/FourierModes` |
 | **Fourier uniqueness**: `u` is determined by its modes (Mathlib's Parseval identity on `[0, 2π]`) | `eq_zero_of_fourier_real`, `eq_zero_of_modes_eq_zero`, `eq_zero_of_harmonic_modes_eq_zero` | `Sobolev/FourierModes` |
+| **Parseval and `L²` expansion in `θ_a`**: `‖f‖² = (1/(4π²))‖C₀‖² + (1/(2π²))∑'(‖C_{k+1}‖²+‖S_{k+1}‖²)`, cosine partial sums converge in `L²` to `f`, modes orthogonal | `fourierMode_parseval`, `fourierMode_parseval_cos`, `fourierMode_expansion`, `inner_cosCoeff_cosCoeff_of_ne`, `inner_cosCoeff_sinCoeff`, `norm_sinCoeff_eq_norm_cosCoeff` | `Sobolev/FourierParseval` |
 
 **What is not claimed.**
 - **Proposition 3.4 (completeness) is not proved** (proved in Milestone 13). `explicitH2` is the span of the paper's list;
@@ -497,8 +499,8 @@ tests in `ConicalKahlerTest/WeakHarmonic` (model `C(S¹_{4π/3}) × ℝ`, `β = 
 - **Lemma 3.3 is not proved.** Its uniqueness step is now available in energy form, and the
   decomposition of weak solutions into Fourier modes in one angle `θ_a` is proved. Still missing:
   the radial/spherical part (the link eigenfunctions, Lemma 3.1) and the convergence of the
-  expansion. The Fourier modes are not shown to be orthogonal or to sum to `u` in `L²`; what is
-  proved is that `u` is determined by them.
+  expansion. Orthogonality and `L²` convergence of the Fourier modes in `θ_a` are proved in
+  `Sobolev/FourierParseval.lean` (`fourierMode_parseval`, `fourierMode_expansion`).
 - **Interior regularity off `S` is not proved.** `cone_classical_of_isWeakSolution` assumes that
   `u` is `C²` off `S`; there is no Weyl lemma or Schauder theory for weak solutions yet.
 - The weak harmonicity of `r^{k/β} cos kθ` is proved for `β ≤ k` (bounded gradient); this covers the
@@ -507,7 +509,7 @@ tests in `ConicalKahlerTest/WeakHarmonic` (model `C(S¹_{4π/3}) × ℝ`, `β = 
 
 (Lemma 3.3 was proved in Milestone 12, below.)
 
-## Milestone 12: the link and Lemma 3.3: COMPLETE (Fourier-mode convergence deferred)
+## Milestone 12: the link and Lemma 3.3: COMPLETE (Fourier-mode convergence added later)
 
 All entries are kernel-checked. Files `Sobolev/Polar`, `Sobolev/FormSpectral`, `Sobolev/Link`,
 `Sobolev/LinkSpectral`, `Sobolev/Homogeneous`, `Sobolev/Expansion`, `Sobolev/HarmonicExpansion`,
@@ -575,9 +577,10 @@ constant (du Bois-Reymond). The second root `r^{2−d−δ}` never appears, beca
 `r^δ` is first order. The coefficients and convergence then follow from Parseval on each sphere.
 
 **What is not claimed.**
-- **Orthogonality and `L²` convergence of the Fourier modes in `θ_a`** (Milestone 11) are not
-  proved. They are no longer needed for Lemma 3.3, which is proved by expanding in link
-  eigenfunctions directly.
+- **Orthogonality and `L²` convergence of the Fourier modes in `θ_a`** (Milestone 11) were
+  deferred here, since they are not needed for Lemma 3.3 (proved by expanding in link
+  eigenfunctions directly); they are now proved in `Sobolev/FourierParseval.lean`
+  (`fourierMode_parseval`, `fourierMode_expansion`).
 - **Multiplicity one of `λ = 0`** is proved in `Sobolev/LinkEigenZero.lean`
   (`linkEigen_zero_ae_eq_const`, `linkZeroSpace_eq_span_one`, `linkEigen_zero_eq_smul_const`, and
   the cone versions `cone_linkEigen_zero_ae_eq_const`, `cone_linkEigen_zero_eq_smul_const`).
@@ -663,8 +666,8 @@ Supporting changes in `Sobolev/HarmonicExpansion`:
   one. What is proved is that every one is a finite combination of restrictions of harmonic cone
   polynomials of its degree (inside the proof of `mem_span_of_harmonic`). Multiplicities and the
   explicit form `cos^{δ₁} sin^{δ₂} · Jacobi` of §3.4 are not formalised.
-- **Fourier modes.** Orthogonality and `L²` convergence of the Fourier modes in `θ_a` are still not
-  proved; they are not needed.
+- **Fourier modes.** Orthogonality and `L²` convergence of the Fourier modes in `θ_a` were not
+  needed here; they are proved in `Sobolev/FourierParseval.lean`.
 - **Not done in this milestone.** Proposition 2.5 (the `L²` Hessian bound), the Campanato
   iteration, and Theorem 1.1. (Theorem 1.1 is proved in Milestone 15 by a different route;
   Proposition 2.5 for the intrinsic Hessian and the Campanato iteration are not used there.)
@@ -952,12 +955,12 @@ Proposition 3.4 (Milestone 13), and decay at the vertex with Lemmas 4.2, 4.3, 2.
    the intrinsic Hessian, Lemmas 4.1 and 2.6, Prop. 5.1 and the iteration of §5.
    Smaller items (still open):
    - interior regularity of weak solutions off `S` (Weyl lemma / Schauder for weak solutions);
-   - orthogonality and `L²` convergence of the Fourier modes in `θ_a` (Parseval for `u`); not
-     needed for Lemma 3.3 any more;
    - eigenvalues of `G` as a sequence, with an orthonormal basis of eigenfunctions.
 7. **Smaller items from Milestone 8.** Full `γ`-Hölder continuity of `r^γ cos θ` for the cone
    distance is proved in `Real/RadialHolder.lean` (`radialCosFn_coneDist_holder`,
    `holderNearVertex_radialCosFn`).
+8. **Fourier Parseval in `θ_a`.** Orthogonality and `L²` convergence of the Fourier modes are
+   proved in `Sobolev/FourierParseval.lean` (`fourierMode_parseval`, `fourierMode_expansion`).
 
 ## Blockers
 

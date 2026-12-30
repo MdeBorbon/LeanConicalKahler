@@ -217,7 +217,9 @@ are globally defined, unlike the flat developing coordinates `r e^{iβθ}`
 - **Fourier modes in `θ_a`**:
   - the modes of a weak solution are weak solutions (`isWeakSolution_angMode`);
   - they transform like `cos kθ` and `sin kθ` (`rotLp_cosCoeff`);
-  - a function is determined by its modes (`eq_zero_of_modes_eq_zero`).
+  - a function is determined by its modes (`eq_zero_of_modes_eq_zero`);
+  - they are orthogonal and expand every `f ∈ L²(Ω)` (`fourierMode_parseval`,
+    `fourierMode_expansion`).
 
 ### The link and Lemma 3.3
 
@@ -242,9 +244,8 @@ These results hold for every **conical** coefficient field on `ℝ^d` (`A(tx) = 
   - The proof uses neither the maximum principle (`PAPER_REVIEW.md` S2) nor Frobenius theory.
   - Instead, the Wronskian identity (`wronskian`) tested with radial functions gives the radial
     ODE `u_φ(r) = C r^δ` (`rayCoeff_eq`), and Parseval on spheres gives convergence.
-- **Not proved:**
-  - multiplicity one of `λ = 0`;
-  - `L²` convergence of the Fourier modes in `θ_a`.
+- **Also proved elsewhere:** multiplicity one of `λ = 0` (`Sobolev/LinkEigenZero.lean`);
+  `L²` convergence and Parseval of the Fourier modes in `θ_a` (`Sobolev/FourierParseval.lean`).
 
 ### Completeness of `𝓗_{≤2+α}` (Proposition 3.4)
 
@@ -415,6 +416,7 @@ We use the upstream conventions without change.
 | `ConicalKahler/Sobolev/Corollary35.lean` | the paper's list of `𝓗_{≤2}`, Corollary 3.5 for its span |
 | `ConicalKahler/Sobolev/Rotation.lean` | isometries and weak solutions, rotations of the cone factors, symmetric Dirichlet problem |
 | `ConicalKahler/Sobolev/FourierModes.lean` | continuity of the rotation action, Fourier modes in `θ_a`, Fourier uniqueness |
+| `ConicalKahler/Sobolev/FourierParseval.lean` | Fourier-mode Parseval and `L²` convergence in `θ_a` |
 | `ConicalKahler/Sobolev/Polar.lean` | polar coordinates on `ℝ^d`, the radial projection, homogeneous extensions |
 | `ConicalKahler/Sobolev/FormSpectral.lean` | spectral theorem for coercive symmetric forms with compact dense embedding |
 | `ConicalKahler/Sobolev/Link.lean` | conical coefficient fields, the link Sobolev space, the link form, Rellich on the link |

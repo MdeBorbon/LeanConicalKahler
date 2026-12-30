@@ -58,6 +58,7 @@ public import ConicalKahler.Sobolev.ExplicitHarmonic
 public import ConicalKahler.Sobolev.Corollary35
 public import ConicalKahler.Sobolev.Rotation
 public import ConicalKahler.Sobolev.FourierModes
+public import ConicalKahler.Sobolev.FourierParseval
 public import ConicalKahler.Sobolev.Polar
 public import ConicalKahler.Sobolev.FormSpectral
 public import ConicalKahler.Sobolev.Link

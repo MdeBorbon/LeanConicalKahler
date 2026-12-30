@@ -243,9 +243,10 @@ No incompatible dependency has been added.
    Euclidean sphere, `W^{1,2}(link)` by homogeneous extension to shells, Rellich on a shell,
    Stone–Weierstrass, an abstract form spectral theorem); link eigenfunctions with
    `λ = δ(δ + d − 2)` give weakly harmonic `ρ^δ φ`, and the vertex is removable for `d ≥ 2`;
-   Lemma 3.3 by the Wronskian identity, the radial ODE and Parseval. Not done: orthogonality and
-   `L²` convergence of the Fourier modes in `θ_a` (no longer needed for Lemma 3.3), and the converse
-   "homogeneous harmonic ⇒ link eigenfunction" beyond what Lemma 3.3 gives. See `STATUS.md`.
+   Lemma 3.3 by the Wronskian identity, the radial ODE and Parseval. Orthogonality and `L²`
+   convergence of the Fourier modes in `θ_a` (not needed for Lemma 3.3) are proved in
+   `Sobolev/FourierParseval.lean`; not done: the converse "homogeneous harmonic ⇒ link
+   eigenfunction" beyond what Lemma 3.3 gives. See `STATUS.md`.
 6. **Completeness of `𝓗_{≤2+α}`** (Prop. 3.4) (Milestone 13, **done**).
    - The separation of variables on the join was replaced by a completeness argument for an
      explicit family. Harmonic cone polynomials are weakly harmonic, and by the Fischer
@@ -274,8 +275,9 @@ No incompatible dependency has been added.
    distance, with the full Hölder norm of `f` on the right-hand side — **proved** in
    `ConicalKahler/Schauder/HolderEstimate.lean` (`m7_holder_second_derivatives`); (b) `coneDist`
    and `ConeProduct` are the length distances of `g`; (c) the remaining obligations in
-   `STATUS.md` (e.g. Fourier-mode Parseval; the remaining items under “Decisions affecting
-   definitions”). Also completed: multiplicity one of the link eigenvalue `0`
+   `STATUS.md` (the remaining items under “Decisions affecting definitions”). Also completed:
+   Fourier-mode Parseval and `L²` convergence in `θ_a` (`Sobolev/FourierParseval.lean`),
+   multiplicity one of the link eigenvalue `0`
    (`Sobolev/LinkEigenZero.lean`), the ratio-2 geodesic-ball Caccioppoli inequality
    (`Sobolev/ConeBallCaccioppoli.lean`), the metric completion of the formal cone models
    (`Real/ConeCompletion.lean`), the whole-chart `fderiv` (`Real/BridgeWhole.lean`), the product
