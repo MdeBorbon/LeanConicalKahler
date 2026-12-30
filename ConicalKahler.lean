@@ -33,6 +33,7 @@ public import ConicalKahler.Real.ConeDistance
 public import ConicalKahler.Real.Product
 public import ConicalKahler.Real.D2
 public import ConicalKahler.Real.Bridge
+public import ConicalKahler.Real.BridgeWhole
 public import ConicalKahler.Real.Normalisation
 public import ConicalKahler.Real.D2Linear
 public import ConicalKahler.Sobolev.H1

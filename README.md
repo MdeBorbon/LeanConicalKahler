@@ -390,6 +390,7 @@ We use the upstream conventions without change.
 | `ConicalKahler/Real/Product.lean` | `RealConeModel`, product metric, volume, `ConeProduct` metric space, balls |
 | `ConicalKahler/Real/D2.lean` | polar coordinates, `pd`, `Δ_β`, `D2Op` (`𝒟₂`), harmonic examples, Hölder sharpness |
 | `ConicalKahler/Real/Bridge.lean` | Kähler model → real model; `ω(v, Jv) = 2 g_paper` |
+| `ConicalKahler/Real/BridgeWhole.lean` | whole-chart `fderiv` of `ConeWeights.realChart` |
 | `ConicalKahler/Real/Normalisation.lean` | `laplaceBeltrami = ½ Δ_β` in the paper's coordinates |
 | `ConicalKahler/Sobolev/H1.lean` | test functions, `W^{1,2}`, `W^{1,2}_0` as Hilbert spaces of pairs, Friedrichs–Poincaré |
 | `ConicalKahler/Sobolev/Elliptic.lean` | coefficient fields, Dirichlet form, weak solutions, Lax–Milgram existence and uniqueness |
