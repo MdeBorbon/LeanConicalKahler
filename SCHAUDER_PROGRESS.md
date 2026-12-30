@@ -19,6 +19,7 @@ Free of `sorry`, also in everything they use (`#print axioms`): `vertex_expansio
 - `FlattenTransport.fderiv_swarmPhi_facts`
 - `FlattenTransport.transport_isWeakSolution`
 - `Euclid.expansion_at_centre_empty`
+- `Euclid.exists_local_rep_empty`
 - `HarmonicBound.explicitH2_bounds`
 - `ProductBochner.contDiffOn_frameD`
 - `ProductBochner.eval_eq_frameD`
@@ -34,7 +35,6 @@ Free of `sorry`, also in everything they use (`#print axioms`): `vertex_expansio
 
 | File | Statement | Used for |
 |---|---|---|
-| `Euclid.lean` | `exists_local_rep_empty` | `exists_isRep_empty` |
 | `HarmonicBound.lean` | `harmonicBound_far`, `harmonicBound_near` | `harmonic_bound` |
 | `HarmonicHolder.lean` | `harmonicHolder_far`, `harmonicHolder_near` | `harmonic_holder` |
 | `HessianBound.lean` | `hessianBound_vertex_smooth`, `hessianBound_vertex`, `hessianBound_far` | `hessian_bound` |

@@ -16,7 +16,7 @@ noncomputable section
 set_option linter.unusedSectionVars false
 
 open MeasureTheory Filter Topology InnerProductSpace Set Metric
-open scoped ContDiff ENNReal
+open scoped ContDiff ENNReal NNReal
 
 namespace ConicalKahler.Sobolev
 
@@ -3441,7 +3441,574 @@ theorem expansion_at_centre_empty [NeZero d] (hd : 2 ≤ d) (β : κ → ConeAng
             C * (H + r ^ (-(2 + α)) * √(scaledNormSq u.fst (ball y r) r)) * s ^ (2 + α) :=
   expansion_at_centre_empty_m4 hd β hβ e hα0 hα1
 
-/-- **Open.** A `C²` representative near `y₀`.
+lemma m10_scaledNormSq_eq_mul_norm_sq [NeZero d] {f : 𝔼 → ℝ} {B : Set 𝔼} {ρ : ℝ}
+    (hf : MemLp f 2 (volume.restrict B)) :
+    scaledNormSq f B ρ = (ρ ^ d)⁻¹ * ‖hf.toLp f‖ ^ 2 := by
+  rw [scaledNormSq, norm_toLp_sq]
+  congr 1
+  refine integral_congr_ae (Eventually.of_forall fun x => ?_)
+  simp [Real.norm_eq_abs, sq_abs]
+
+lemma m10_sqrt_scaledNormSq_add_le [NeZero d] {f g : 𝔼 → ℝ} {B : Set 𝔼} {ρ : ℝ}
+    (hρ : 0 < ρ) (hf : MemLp f 2 (volume.restrict B))
+    (hg : MemLp g 2 (volume.restrict B)) :
+    √(scaledNormSq (fun x => f x + g x) B ρ) ≤
+      √(scaledNormSq f B ρ) + √(scaledNormSq g B ρ) := by
+  let hfg : MemLp (fun x => f x + g x) 2 (volume.restrict B) := hf.add hg
+  have hto : hfg.toLp (fun x => f x + g x) = hf.toLp f + hg.toLp g := hf.toLp_add hg
+  have hnv : ‖hfg.toLp (fun x => f x + g x)‖ ≤ ‖hf.toLp f‖ + ‖hg.toLp g‖ := by
+    rw [hto]; exact norm_add_le _ _
+  have hfac_nonneg : 0 ≤ √((ρ ^ d)⁻¹) := Real.sqrt_nonneg _
+  have hsqrt : ∀ (u : 𝔼 → ℝ) (hu : MemLp u 2 (volume.restrict B)),
+      √(scaledNormSq u B ρ) = √((ρ ^ d)⁻¹) * ‖hu.toLp u‖ := by
+    intro u hu
+    rw [m10_scaledNormSq_eq_mul_norm_sq hu, Real.sqrt_mul (inv_nonneg.mpr (pow_pos hρ d).le),
+      Real.sqrt_sq (norm_nonneg _)]
+  calc √(scaledNormSq (fun x => f x + g x) B ρ)
+      = √((ρ ^ d)⁻¹) * ‖hfg.toLp (fun x => f x + g x)‖ := hsqrt _ hfg
+    _ ≤ √((ρ ^ d)⁻¹) * (‖hf.toLp f‖ + ‖hg.toLp g‖) :=
+        mul_le_mul_of_nonneg_left hnv hfac_nonneg
+    _ = √((ρ ^ d)⁻¹) * ‖hf.toLp f‖ + √((ρ ^ d)⁻¹) * ‖hg.toLp g‖ := by ring
+    _ = √(scaledNormSq f B ρ) + √(scaledNormSq g B ρ) := by
+        rw [hsqrt f hf, hsqrt g hg]
+
+lemma m10_scaledNormSq_le_of_ae_bound [NeZero d] {f : 𝔼 → ℝ} {B : Set 𝔼} {ρ c : ℝ}
+    [IsFiniteMeasure (volume.restrict B)]
+    (hρ : 0 < ρ) (hc : 0 ≤ c) (hf : MemLp f 2 (volume.restrict B))
+    (hbound : ∀ᵐ x ∂volume.restrict B, |f x| ≤ c) :
+    √(scaledNormSq f B ρ) ≤ c * Real.sqrt ((volume B).toReal) * √((ρ ^ d)⁻¹) := by
+  have hint : IntegrableOn (fun x => f x ^ 2) B volume := hf.integrable_sq
+  have hle : ∀ᵐ x ∂volume.restrict B, f x ^ 2 ≤ c ^ 2 := by
+    filter_upwards [hbound] with x hx
+    have h := pow_le_pow_left₀ (abs_nonneg (f x)) hx 2
+    rwa [sq_abs] at h
+  have hcint : IntegrableOn (fun _ : 𝔼 => c ^ 2) B volume := by
+    rw [IntegrableOn]
+    exact integrable_const (μ := volume.restrict B) (c ^ 2)
+  have hmono : ∫ x in B, f x ^ 2 ≤ ∫ x in B, c ^ 2 :=
+    integral_mono_ae hint hcint hle
+  have hconst : ∫ x in B, c ^ 2 = (volume B).toReal * c ^ 2 := by
+    rw [setIntegral_const, smul_eq_mul]
+    rfl
+  have hscaled : scaledNormSq f B ρ ≤ (ρ ^ d)⁻¹ * ((volume B).toReal * c ^ 2) := by
+    unfold scaledNormSq
+    exact mul_le_mul_of_nonneg_left (hmono.trans_eq hconst) (inv_nonneg.mpr (pow_pos hρ d).le)
+  have hsqrt := Real.sqrt_le_sqrt hscaled
+  have h1 : √((ρ ^ d)⁻¹ * ((volume B).toReal * c ^ 2)) =
+      c * Real.sqrt ((volume B).toReal) * √((ρ ^ d)⁻¹) := by
+    have hfac : (ρ ^ d)⁻¹ * ((volume B).toReal * c ^ 2) =
+        c ^ 2 * (volume B).toReal * (ρ ^ d)⁻¹ := by ring
+    rw [hfac]
+    have hc2 : Real.sqrt (c ^ 2 * (volume B).toReal * (ρ ^ d)⁻¹) =
+        Real.sqrt (c ^ 2 * (volume B).toReal) * √((ρ ^ d)⁻¹) :=
+      Real.sqrt_mul (mul_nonneg (sq_nonneg c) ENNReal.toReal_nonneg) _
+    rw [hc2, Real.sqrt_mul (sq_nonneg c), Real.sqrt_sq hc]
+  exact hsqrt.trans_eq h1
+
+lemma m10_sqrt_scaledNormSq_const_bound_ball [NeZero d] {y : 𝔼} {r c : ℝ}
+    (hr : 0 < r) (hc : 0 ≤ c) {f : 𝔼 → ℝ} (hf : MemLp f 2 (volume.restrict (Metric.ball y r)))
+    (hbound : ∀ᵐ x ∂volume.restrict (Metric.ball y r), |f x| ≤ c) :
+    √(scaledNormSq f (Metric.ball y r) r) ≤
+      c * Real.sqrt ((volume (Metric.ball (0 : 𝔼) 1)).toReal) := by
+  haveI : IsFiniteMeasure (volume.restrict (Metric.ball y r)) :=
+    isFiniteMeasure_restrict.mpr measure_ball_lt_top.ne
+  have h := m10_scaledNormSq_le_of_ae_bound (B := Metric.ball y r) hr hc hf hbound
+  have hvol := m5_volume_ball_real (d := d) y hr
+  have hcancel : Real.sqrt (r ^ d * (volume (Metric.ball (0 : 𝔼) 1)).toReal) *
+      √((r ^ d)⁻¹) = Real.sqrt ((volume (Metric.ball (0 : 𝔼) 1)).toReal) := by
+    rw [Real.sqrt_mul (pow_nonneg hr.le d), Real.sqrt_inv]
+    have hp : √(r ^ d) ≠ 0 := (Real.sqrt_pos.mpr (pow_pos hr d)).ne'
+    field_simp [hp]
+  calc √(scaledNormSq f (Metric.ball y r) r)
+      ≤ c * Real.sqrt ((volume (Metric.ball y r)).toReal) * √((r ^ d)⁻¹) := h
+    _ = c * Real.sqrt (r ^ d * (volume (Metric.ball (0 : 𝔼) 1)).toReal) *
+          √((r ^ d)⁻¹) := by
+        rw [show (volume (Metric.ball y r)).toReal =
+          r ^ d * (volume (Metric.ball (0 : 𝔼) 1)).toReal from hvol]
+    _ = c * (Real.sqrt (r ^ d * (volume (Metric.ball (0 : 𝔼) 1)).toReal) *
+          √((r ^ d)⁻¹)) := by ring
+    _ = c * Real.sqrt ((volume (Metric.ball (0 : 𝔼) 1)).toReal) := by rw [hcancel]
+
+lemma m10_symmQuad_of_quad {f : 𝔼 → ℝ} (hf : m5_IsQuadPoly f) :
+    ∃ (a : ℝ) (l : 𝔼 →L[ℝ] ℝ) (B : 𝔼 →L[ℝ] 𝔼 →L[ℝ] ℝ),
+      (∀ v w, B v w = B w v) ∧ ∀ z : 𝔼, f z = a + l z + (1 / 2 : ℝ) * B z z := by
+  rcases hf with ⟨c, l, B0, hrep⟩
+  let B : 𝔼 →L[ℝ] 𝔼 →L[ℝ] ℝ :=
+    (1 / 2 : ℝ) • (B0 + (B0.flip : 𝔼 →L[ℝ] 𝔼 →L[ℝ] ℝ))
+  refine ⟨c, l, B, ?_, ?_⟩
+  · intro v w
+    simp only [B, ContinuousLinearMap.smul_apply, ContinuousLinearMap.add_apply,
+      ContinuousLinearMap.flip_apply, smul_eq_mul]
+    ring
+  · intro z
+    have hBzz : B z z = B0 z z := by
+      simp only [B, ContinuousLinearMap.smul_apply, ContinuousLinearMap.add_apply,
+        ContinuousLinearMap.flip_apply, smul_eq_mul]
+      ring
+    rw [hrep z, hBzz]
+
+lemma m10_sqrt_two_pow_le (d : ℕ) :
+    Real.sqrt ((2 : ℝ) ^ d) ≤ (2 : ℝ) ^ d := by
+  have h1 : (1 : ℝ) ≤ (2 : ℝ) ^ d := one_le_pow₀ (by norm_num)
+  have h2 : (0 : ℝ) ≤ (2 : ℝ) ^ d := le_trans zero_le_one h1
+  have hsq : Real.sqrt ((2 : ℝ) ^ d) ^ 2 = (2 : ℝ) ^ d := Real.sq_sqrt h2
+  by_contra hlt
+  push_neg at hlt
+  nlinarith [Real.sqrt_nonneg ((2 : ℝ) ^ d), h1, h2, hsq]
+
+
+
+lemma m10_quadE_isQuadPoly [IsEmpty κ] (i0 : ι) (e : RealConeIndex κ ι ≃ Fin d) :
+    m5_IsQuadPoly (m5_quadE (κ := κ) (ι := ι) i0 e) := by
+  let proj : 𝔼 →L[ℝ] ℝ := EuclideanSpace.proj (𝕜 := ℝ) (e (Sum.inr i0))
+  refine ⟨0, 0, proj.smulRight proj, fun x => ?_⟩
+  simp only [m5_quadE, m5_quad, m5_eucl_coordIso_symm]
+  simp [proj, ContinuousLinearMap.smulRight_apply]
+  ring
+
+lemma m10_quad_comp_add {f : 𝔼 → ℝ} (hf : m5_IsQuadPoly f) (y : 𝔼) :
+    m5_IsQuadPoly (fun z => f (y + z)) := by
+  rcases hf with ⟨c, l, B, hrep⟩
+  refine ⟨c + l y + (1 / 2 : ℝ) * B y y,
+    l + (1 / 2 : ℝ) • ((B y) + B.flip y), B, ?_⟩
+  intro z
+  dsimp only
+  rw [hrep (y + z)]
+  simp only [map_add, ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_apply,
+    smul_eq_mul, ContinuousLinearMap.flip_apply]
+  ring
+
+lemma m10_scaledNormSq_const_mul [NeZero d] {f : 𝔼 → ℝ} {B : Set 𝔼} {ρ c : ℝ} :
+    scaledNormSq (fun x => c * f x) B ρ = c ^ 2 * scaledNormSq f B ρ := by
+  unfold scaledNormSq
+  have hfun : (fun x => (c * f x) ^ 2) = fun x => c ^ 2 * f x ^ 2 := by
+    funext x; ring
+  rw [hfun, integral_const_mul]
+  ring
+
+lemma m10_sqrt_scaledNormSq_const_mul [NeZero d] {f : 𝔼 → ℝ} {B : Set 𝔼} {ρ c : ℝ} :
+    √(scaledNormSq (fun x => c * f x) B ρ) = |c| * √(scaledNormSq f B ρ) := by
+  rw [m10_scaledNormSq_const_mul]
+  have hsq : c ^ 2 = |c| ^ 2 := (sq_abs c).symm
+  rw [hsq, Real.sqrt_mul (sq_nonneg |c|), Real.sqrt_sq (abs_nonneg c)]
+
+
+set_option maxHeartbeats 4000000 in
+theorem exists_local_rep_empty_m10 [NeZero d] (hd : 2 ≤ d) (β : κ → ConeAngle)
+    (hβ : ∀ a, (β a).beta < 1) (e : RealConeIndex κ ι ≃ Fin d) [IsEmpty κ] {Ω : Set 𝔼}
+    (hΩ : IsOpen Ω) {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1) {f : 𝔼 → ℝ} {y₀ : 𝔼} (hy₀ : y₀ ∈ Ω)
+    {r₀ H : ℝ} (hr₀ : 0 < r₀)
+    (hf : ∀ z ∈ ball y₀ r₀, ∀ z' ∈ ball y₀ r₀, |f z - f z'| ≤ H * ‖z - z'‖ ^ α)
+    {F : Lp ℝ 2 (volume.restrict Ω)} (hF : (F : 𝔼 → ℝ) =ᵐ[volume.restrict Ω] f)
+    {v : L2Pair volume Ω} (hv : (coneCoeff β e).IsWeakSolution F v) :
+    ∃ r : ℝ, 0 < r ∧ ball y₀ r ⊆ Ω ∧ ∃ U : 𝔼 → ℝ, ContDiffOn ℝ 2 U (ball y₀ r) ∧
+      U =ᵐ[volume.restrict (ball y₀ r)] v.fst := by
+  classical
+  obtain ⟨ε, hεpos, hεball⟩ := Metric.isOpen_iff.mp hΩ y₀ hy₀
+  let r : ℝ := min (ε / 4) (min (r₀ / 4) (1 / 2))
+  have hr : 0 < r := lt_min (by linarith) (lt_min (by linarith) (by norm_num))
+  have hr_le_one : r ≤ 1 := by
+    have h1 : r ≤ 1 / 2 := le_trans (min_le_right _ _) (min_le_right _ _)
+    linarith
+  have h2r_lt_r0 : 2 * r < r₀ := by
+    have h1 : r ≤ r₀ / 4 := le_trans (min_le_right _ _) (min_le_left _ _)
+    linarith
+  have h2r_lt_ε : 2 * r < ε := by
+    have h1 : r ≤ ε / 4 := min_le_left _ _
+    linarith
+  have hr_le_2r : r ≤ 2 * r := by linarith
+  have hball2_Ω : Metric.ball y₀ (2 * r) ⊆ Ω :=
+    (Metric.ball_subset_ball h2r_lt_ε.le).trans hεball
+  have hball2_r0 : Metric.ball y₀ (2 * r) ⊆ Metric.ball y₀ r₀ :=
+    Metric.ball_subset_ball h2r_lt_r0.le
+  have hr_Ω : Metric.ball y₀ r ⊆ Ω :=
+    (Metric.ball_subset_ball hr_le_2r).trans hball2_Ω
+  have h2r_pos : 0 < 2 * r := by linarith
+  let V : ℝ := Real.sqrt ((volume (Metric.ball (0 : 𝔼) 1)).toReal)
+  have hV_nonneg : 0 ≤ V := Real.sqrt_nonneg _
+  let Hnn : ℝ := max H 0
+  have hHnn_nonneg : 0 ≤ Hnn := le_max_right _ _
+  let Hexp : ℝ := Hnn * V
+  have hHexp_nonneg : 0 ≤ Hexp := mul_nonneg hHnn_nonneg hV_nonneg
+  have hmem_v_ball2 : MemLp (v.fst : 𝔼 → ℝ) 2 (volume.restrict (Metric.ball y₀ (2 * r))) :=
+    (Lp.memLp v.fst).mono_measure (Measure.restrict_mono hball2_Ω le_rfl)
+  let Nv2 : ℝ := √(scaledNormSq v.fst (Metric.ball y₀ (2 * r)) (2 * r))
+  have hNv2_nonneg : 0 ≤ Nv2 := Real.sqrt_nonneg _
+  let Kv : ℝ := (2 : ℝ) ^ d * Nv2
+  have hKv_nonneg : 0 ≤ Kv := mul_nonneg (pow_nonneg (by norm_num) d) hNv2_nonneg
+  let Mq : ℝ := (1 / 2 : ℝ) * (‖y₀‖ + 2 * r) ^ 2
+  have hMq_nonneg : 0 ≤ Mq := by
+    dsimp [Mq]
+    exact mul_nonneg (by norm_num) (sq_nonneg _)
+  let Mf : ℝ := |f y₀| + Hnn
+  have hMf_nonneg : 0 ≤ Mf := by
+    dsimp [Mf]
+    exact add_nonneg (abs_nonneg _) hHnn_nonneg
+  let K : ℝ := Kv + Mf * (Mq * V)
+  have hK_nonneg : 0 ≤ K := by
+    dsimp [K]
+    exact add_nonneg hKv_nonneg (mul_nonneg hMf_nonneg (mul_nonneg hMq_nonneg hV_nonneg))
+  obtain ⟨Cexp, hCexp_nonneg, hCexp⟩ :=
+    expansion_at_centre_empty (κ := κ) (ι := ι) (d := d) hd β hβ e hα0 hα1
+  let A : ℝ := Cexp * (Hexp + r ^ (-(2 + α)) * K)
+  have hA_nonneg : 0 ≤ A := by
+    dsimp [A]
+    exact mul_nonneg hCexp_nonneg
+      (add_nonneg hHexp_nonneg (mul_nonneg (Real.rpow_nonneg hr.le _) hK_nonneg))
+  obtain ⟨i0⟩ := m5_nonempty_iota (κ := κ) (ι := ι) (d := d) hd e
+  have hball_sub2 : ∀ y ∈ Metric.ball y₀ r, Metric.ball y r ⊆ Metric.ball y₀ (2 * r) := by
+    intro y hy
+    intro z hz
+    rw [Metric.mem_ball] at hz ⊢
+    have hy_dist : dist y y₀ < r := by simpa [Metric.mem_ball] using hy
+    calc dist z y₀ ≤ dist z y + dist y y₀ := dist_triangle _ _ _
+      _ < r + r := add_lt_add hz hy_dist
+      _ = 2 * r := by ring
+  have hexp_tuple : ∀ y ∈ Metric.ball y₀ r,
+      ∃ p : ℝ × ((𝔼 →L[ℝ] ℝ) × (𝔼 →L[ℝ] 𝔼 →L[ℝ] ℝ)),
+        (∀ u w : 𝔼, p.2.2 u w = p.2.2 w u) ∧
+        ∀ s : ℝ, 0 < s → s ≤ r →
+          √(scaledNormSq (fun x : 𝔼 => v.fst x -
+              (p.1 + p.2.1 (x - y) + p.2.2 (x - y) (x - y) / 2))
+            (Metric.ball y s) s) ≤ A * s ^ (2 + α) := by
+    intro y hy
+    have hy_r0 : y ∈ Metric.ball y₀ r₀ :=
+      hball2_r0 (Metric.ball_subset_ball hr_le_2r hy)
+    have hball_y_sub2 := hball_sub2 y hy
+    have hball_y_Ω : Metric.ball y r ⊆ Ω := hball_y_sub2.trans hball2_Ω
+    obtain ⟨rhs_q, hq_mem, hgq_mem, hrhs_q_ae, hq_weak⟩ :=
+      m5_quad_isWeakSolution_ball (κ := κ) (ι := ι) (d := d) β e i0
+        (x := y) (R := r) hr
+    let qE : 𝔼 → ℝ := m5_quadE (κ := κ) (ι := ι) i0 e
+    let qPair : L2Pair volume (Metric.ball y r) := classicalPair hq_mem hgq_mem
+    let u_y : L2Pair volume (Metric.ball y r) :=
+      (L2Pair.restrict hball_y_Ω v) + (f y) • qPair
+    let rhs_y : Lp ℝ 2 (volume.restrict (Metric.ball y r)) :=
+      restrictLp hball_y_Ω F + (f y) • rhs_q
+    have hweak_y : (coneCoeff β e).IsWeakSolution rhs_y u_y := by
+      have hq_smul : (coneCoeff β e).IsWeakSolution ((f y) • rhs_q) ((f y) • qPair) :=
+        CoeffField.IsWeakSolution.smul (coneCoeff β e) hq_weak (f y)
+      have hadd : (coneCoeff β e).IsWeakSolution
+          (restrictLp hball_y_Ω F + (f y) • rhs_q)
+          ((L2Pair.restrict hball_y_Ω v) + (f y) • qPair) :=
+        CoeffField.IsWeakSolution.add (coneCoeff β e) (hv.restrict hball_y_Ω) hq_smul
+      simpa [rhs_y, u_y] using hadd
+    have hrhs_ae : (rhs_y : 𝔼 → ℝ) =ᵐ[volume.restrict (Metric.ball y r)]
+        fun z => f z - f y := by
+      have hF_ae_s : (F : 𝔼 → ℝ) =ᵐ[volume.restrict (Metric.ball y r)] f :=
+        ae_restrict_of_ae_restrict_of_subset hball_y_Ω hF
+      have hresF_ae := restrictLp_ae hball_y_Ω F
+      have hadd_ae := Lp.coeFn_add (restrictLp hball_y_Ω F) ((f y) • rhs_q)
+      have hsmul_ae := Lp.coeFn_smul (f y) rhs_q
+      filter_upwards [hadd_ae, hresF_ae, hF_ae_s, hsmul_ae, hrhs_q_ae] with z hz_add hz_resF hz_F hz_smul hz_q
+      rw [hz_add]
+      simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, hz_resF, hz_F, hz_smul, hz_q]
+      ring
+    have hrhs_bound : ∀ s : ℝ, 0 < s → s ≤ r →
+        √(scaledNormSq (rhs_y : 𝔼 → ℝ) (Metric.ball y s) s) ≤ Hexp * s ^ α := by
+      intro s hs hsR
+      have hmem_s : MemLp (rhs_y : 𝔼 → ℝ) 2 (volume.restrict (Metric.ball y s)) :=
+        (Lp.memLp rhs_y).mono_measure (Measure.restrict_mono (Metric.ball_subset_ball hsR) le_rfl)
+      have hbound_ae : ∀ᵐ z ∂volume.restrict (Metric.ball y s),
+          |(rhs_y : 𝔼 → ℝ) z| ≤ Hnn * ‖z - y‖ ^ α := by
+        have hae_s := ae_restrict_of_ae_restrict_of_subset (Metric.ball_subset_ball hsR) hrhs_ae
+        filter_upwards [hae_s, ae_restrict_mem Metric.isOpen_ball.measurableSet] with z hz_rhs hzball
+        rw [hz_rhs]
+        have hz_yr : z ∈ Metric.ball y r := Metric.ball_subset_ball hsR hzball
+        have hz_r0 : z ∈ Metric.ball y₀ r₀ := hball2_r0 (hball_y_sub2 hz_yr)
+        have hfz := hf z hz_r0 y hy_r0
+        have hHle : H * ‖z - y‖ ^ α ≤ Hnn * ‖z - y‖ ^ α :=
+          mul_le_mul_of_nonneg_right (le_max_left H 0) (Real.rpow_nonneg (norm_nonneg _) _)
+        exact hfz.trans hHle
+      have hres := m5_scaledNormSq_le_of_rpow_bound (d := d) hs hHnn_nonneg hα0 hmem_s hbound_ae
+      refine hres.trans_eq ?_
+      dsimp [Hexp]; ring
+    have hfst_add_eq : u_y.fst = (L2Pair.restrict hball_y_Ω v).fst + (f y) • qPair.fst := by
+      dsimp [u_y]
+    have hu_y_fst_ae : (u_y.fst : 𝔼 → ℝ) =ᵐ[volume.restrict (Metric.ball y r)]
+        fun x => ((L2Pair.restrict hball_y_Ω v).fst : 𝔼 → ℝ) x +
+          f y * (qPair.fst : 𝔼 → ℝ) x := by
+      rw [hfst_add_eq]
+      have hadd_ae := Lp.coeFn_add ((L2Pair.restrict hball_y_Ω v).fst) ((f y) • qPair.fst)
+      have hsmul_ae := Lp.coeFn_smul (f y) qPair.fst
+      filter_upwards [hadd_ae, hsmul_ae] with x hx_add hx_smul
+      rw [hx_add]
+      simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, hx_smul]
+    have hu_y_ae : (u_y.fst : 𝔼 → ℝ) =ᵐ[volume.restrict (Metric.ball y r)]
+        fun x => v.fst x + f y * qE x := by
+      have hres : ((L2Pair.restrict hball_y_Ω v).fst : 𝔼 → ℝ) =ᵐ[volume.restrict (Metric.ball y r)] v.fst := by
+        rw [L2Pair.restrict_fst]
+        exact restrictLp_ae hball_y_Ω v.fst
+      have hqpair : (qPair.fst : 𝔼 → ℝ) =ᵐ[volume.restrict (Metric.ball y r)] qE := by
+        rw [show qPair.fst = hq_mem.toLp qE from classicalPair_fst hq_mem hgq_mem]
+        exact MemLp.coeFn_toLp hq_mem
+      filter_upwards [hu_y_fst_ae, hres, hqpair] with x hx_u hx_v hx_q
+      rw [hx_u, hx_v, hx_q]
+    have hu_y_bound : √(scaledNormSq (u_y.fst : 𝔼 → ℝ) (Metric.ball y r) r) ≤ K := by
+      have hcongr := m5_scaledNormSq_congr_ae (ρ := r) hu_y_fst_ae
+      rw [hcongr]
+      have hmem_res_v : MemLp ((L2Pair.restrict hball_y_Ω v).fst : 𝔼 → ℝ) 2 (volume.restrict (Metric.ball y r)) :=
+        Lp.memLp _
+      have hmem_smulq : MemLp (fun x => f y * (qPair.fst : 𝔼 → ℝ) x) 2 (volume.restrict (Metric.ball y r)) :=
+        (Lp.memLp qPair.fst).const_mul (f y)
+      have htri := m10_sqrt_scaledNormSq_add_le hr hmem_res_v hmem_smulq
+      have hN_res : √(scaledNormSq ((L2Pair.restrict hball_y_Ω v).fst : 𝔼 → ℝ) (Metric.ball y r) r) ≤ Kv := by
+        have hae_fst : ((L2Pair.restrict hball_y_Ω v).fst : 𝔼 → ℝ) =ᵐ[volume.restrict (Metric.ball y r)] v.fst := by
+          rw [L2Pair.restrict_fst]
+          exact restrictLp_ae hball_y_Ω v.fst
+        rw [m5_scaledNormSq_congr_ae hae_fst]
+        have hsubv := m5_scaledNormSq_ball_subset (d := d) (x := y) (y := y₀) hr h2r_pos
+          hball_y_sub2 hmem_v_ball2
+        have hratio : 2 * r / r = 2 := by field_simp [hr.ne']
+        rw [hratio] at hsubv
+        have hsqrt := Real.sqrt_le_sqrt hsubv
+        have hmul : √((2 : ℝ) ^ d * scaledNormSq v.fst (Metric.ball y₀ (2 * r)) (2 * r)) =
+            √((2 : ℝ) ^ d) * Nv2 := by
+          rw [Real.sqrt_mul (pow_nonneg (by norm_num) d)]
+        rw [hmul] at hsqrt
+        have hsqrt2 := m10_sqrt_two_pow_le d
+        calc √(scaledNormSq v.fst (Metric.ball y r) r)
+            ≤ √((2 : ℝ) ^ d) * Nv2 := hsqrt
+          _ ≤ (2 : ℝ) ^ d * Nv2 := mul_le_mul_of_nonneg_right hsqrt2 hNv2_nonneg
+          _ = Kv := rfl
+      have hN_smulq : √(scaledNormSq (fun x => f y * (qPair.fst : 𝔼 → ℝ) x)
+          (Metric.ball y r) r) ≤ Mf * (Mq * V) := by
+        rw [m10_sqrt_scaledNormSq_const_mul]
+        have hqpair_norm : √(scaledNormSq (qPair.fst : 𝔼 → ℝ) (Metric.ball y r) r) ≤ Mq * V := by
+          have hqpair_ae : (qPair.fst : 𝔼 → ℝ) =ᵐ[volume.restrict (Metric.ball y r)] qE := by
+            rw [show qPair.fst = hq_mem.toLp qE from classicalPair_fst hq_mem hgq_mem]
+            exact MemLp.coeFn_toLp hq_mem
+          rw [m5_scaledNormSq_congr_ae hqpair_ae]
+          have hqE_point : ∀ᵐ x ∂volume.restrict (Metric.ball y r), |qE x| ≤ Mq := by
+            filter_upwards [ae_restrict_mem Metric.isOpen_ball.measurableSet] with x hxball
+            have hx_dist : ‖x - y‖ < r := by
+              simpa [Metric.mem_ball, dist_eq_norm] using hxball
+            have hy_dist : ‖y - y₀‖ < r := by
+              simpa [Metric.mem_ball, dist_eq_norm] using hy
+            have hx_norm : ‖x‖ ≤ ‖y₀‖ + 2 * r := by
+              have h1 : ‖x‖ ≤ ‖x - y‖ + ‖y‖ := by
+                calc ‖x‖ = ‖(x - y) + y‖ := by rw [sub_add_cancel]
+                  _ ≤ ‖x - y‖ + ‖y‖ := norm_add_le _ _
+              have h2 : ‖y‖ ≤ ‖y - y₀‖ + ‖y₀‖ := by
+                calc ‖y‖ = ‖(y - y₀) + y₀‖ := by rw [sub_add_cancel]
+                  _ ≤ ‖y - y₀‖ + ‖y₀‖ := norm_add_le _ _
+              linarith
+            have hqE_x : qE x = (1 / 2 : ℝ) * (x (e (Sum.inr i0))) ^ 2 := by
+              simp [qE, m5_quadE, m5_quad, m5_eucl_coordIso_symm]
+            have hcoord_le : |x (e (Sum.inr i0))| ≤ ‖x‖ := by
+              have h := PiLp.norm_apply_le (p := 2) (β := fun _ : Fin d => ℝ) x (e (Sum.inr i0))
+              simpa using h
+            have hcoord2 : (x (e (Sum.inr i0))) ^ 2 ≤ (‖y₀‖ + 2 * r) ^ 2 := by
+              have h2 : (x (e (Sum.inr i0))) ^ 2 = |x (e (Sum.inr i0))| ^ 2 := (sq_abs _).symm
+              rw [h2]
+              have h3 : |x (e (Sum.inr i0))| ^ 2 ≤ ‖x‖ ^ 2 := by
+                have := pow_le_pow_left₀ (abs_nonneg _) hcoord_le 2
+                simpa using this
+              have h4 : ‖x‖ ^ 2 ≤ (‖y₀‖ + 2 * r) ^ 2 :=
+                pow_le_pow_left₀ (norm_nonneg _) hx_norm 2
+              linarith
+            rw [hqE_x]
+            have hnonneg : 0 ≤ (1 / 2 : ℝ) * (x (e (Sum.inr i0))) ^ 2 := by positivity
+            rw [abs_of_nonneg hnonneg]
+            dsimp [Mq]
+            nlinarith [hcoord2]
+          have h := m10_sqrt_scaledNormSq_const_bound_ball (d := d) hr hMq_nonneg hq_mem hqE_point
+          simpa [V] using h
+        have hfy_abs : |f y| ≤ Mf := by
+          have hy0_r0 : y₀ ∈ Metric.ball y₀ r₀ := by simp [Metric.mem_ball, hr₀]
+          have hfy0 := hf y hy_r0 y₀ hy0_r0
+          have hdist : ‖y - y₀‖ ≤ r := by
+            have h : dist y y₀ < r := by simpa [Metric.mem_ball] using hy
+            simpa [dist_eq_norm] using h.le
+          have hpow_le : ‖y - y₀‖ ^ α ≤ 1 := by
+            have hle : ‖y - y₀‖ ≤ 1 := le_trans hdist (by linarith [hr_le_one])
+            exact Real.rpow_le_one (norm_nonneg _) hle hα0.le
+          have hstep1 : H * ‖y - y₀‖ ^ α ≤ Hnn := by
+            have hHle : H * ‖y - y₀‖ ^ α ≤ Hnn * ‖y - y₀‖ ^ α :=
+              mul_le_mul_of_nonneg_right (le_max_left H 0) (Real.rpow_nonneg (norm_nonneg _) _)
+            have hnn : Hnn * ‖y - y₀‖ ^ α ≤ Hnn * 1 :=
+              mul_le_mul_of_nonneg_left hpow_le hHnn_nonneg
+            linarith
+          have habs : |f y - f y₀| ≤ Hnn := hfy0.trans hstep1
+          calc |f y| = |(f y - f y₀) + f y₀| := by ring_nf
+            _ ≤ |f y - f y₀| + |f y₀| := abs_add_le _ _
+            _ ≤ Hnn + |f y₀| := add_le_add habs le_rfl
+            _ = Mf := by dsimp [Mf]; ring
+        exact mul_le_mul hfy_abs hqpair_norm (Real.sqrt_nonneg _) hMf_nonneg
+      simpa [K] using htri.trans (add_le_add hN_res hN_smulq)
+    obtain ⟨a_y, l_y, B_y, hBy_sym, hBy_exp⟩ :=
+      hCexp y r Hexp rhs_y u_y hr hHexp_nonneg hweak_y hrhs_bound
+    have hBy_exp' : ∀ s : ℝ, 0 < s → s ≤ r →
+        √(scaledNormSq (fun x : 𝔼 => u_y.fst x -
+            (a_y + l_y (x - y) + B_y (x - y) (x - y) / 2))
+          (Metric.ball y s) s) ≤ A * s ^ (2 + α) := by
+      intro s hs hsR
+      have h := hBy_exp s hs hsR
+      have hfac_le : Hexp + r ^ (-(2 + α)) *
+          √(scaledNormSq (u_y.fst : 𝔼 → ℝ) (Metric.ball y r) r) ≤
+          Hexp + r ^ (-(2 + α)) * K := by
+        exact add_le_add le_rfl
+          (mul_le_mul_of_nonneg_left hu_y_bound (Real.rpow_nonneg hr.le _))
+      have hbound := mul_le_mul_of_nonneg_left hfac_le hCexp_nonneg
+      calc √(scaledNormSq (fun x : 𝔼 => u_y.fst x -
+            (a_y + l_y (x - y) + B_y (x - y) (x - y) / 2))
+          (Metric.ball y s) s)
+          ≤ Cexp * (Hexp + r ^ (-(2 + α)) *
+              √(scaledNormSq (u_y.fst : 𝔼 → ℝ) (Metric.ball y r) r)) * s ^ (2 + α) := h
+        _ ≤ Cexp * (Hexp + r ^ (-(2 + α)) * K) * s ^ (2 + α) :=
+            mul_le_mul_of_nonneg_right hbound (Real.rpow_nonneg hs.le _)
+        _ = A * s ^ (2 + α) := by dsimp [A]
+    have hqE_quad : m5_IsQuadPoly qE := m10_quadE_isQuadPoly (κ := κ) (ι := ι) (d := d) i0 e
+    have hqE_shift_quad : m5_IsQuadPoly (fun z => qE (y + z)) :=
+      m10_quad_comp_add hqE_quad y
+    obtain ⟨C0, L0, B0, hB0sym, hB0rep⟩ := m10_symmQuad_of_quad hqE_shift_quad
+    let a_v : ℝ := a_y - f y * C0
+    let l_v : 𝔼 →L[ℝ] ℝ := l_y - (f y) • L0
+    let B_v : 𝔼 →L[ℝ] 𝔼 →L[ℝ] ℝ := B_y - (f y) • B0
+    have hBv_sym : ∀ u w : 𝔼, B_v u w = B_v w u := by
+      intro u w
+      have h1 := hBy_sym u w
+      have h2 := hB0sym u w
+      simp only [B_v, ContinuousLinearMap.sub_apply, ContinuousLinearMap.smul_apply, smul_eq_mul]
+      rw [h1, h2]
+    have hres_ae_s : ∀ s : ℝ, 0 < s → s ≤ r →
+        (fun x : 𝔼 => u_y.fst x - (a_y + l_y (x - y) + B_y (x - y) (x - y) / 2))
+        =ᵐ[volume.restrict (Metric.ball y s)]
+        (fun x : 𝔼 => v.fst x - (a_v + l_v (x - y) + B_v (x - y) (x - y) / 2)) := by
+      intro s hs hsR
+      have hu_s := ae_restrict_of_ae_restrict_of_subset (Metric.ball_subset_ball hsR) hu_y_ae
+      filter_upwards [hu_s] with x hx
+      have hq_x : qE x = C0 + L0 (x - y) + (1 / 2 : ℝ) * B0 (x - y) (x - y) := by
+        have h := hB0rep (x - y)
+        simpa [add_sub_cancel] using h
+      rw [hx, hq_x]
+      simp only [a_v, l_v, B_v, ContinuousLinearMap.sub_apply, ContinuousLinearMap.smul_apply,
+        smul_eq_mul]
+      ring
+    refine ⟨(a_v, (l_v, B_v)), hBv_sym, ?_⟩
+    intro s hs hsR
+    have hae_s := hres_ae_s s hs hsR
+    have hcongr := m5_scaledNormSq_congr_ae (ρ := s) hae_s
+    rw [← hcongr]
+    exact hBy_exp' s hs hsR
+  let pChoice : 𝔼 → ℝ × ((𝔼 →L[ℝ] ℝ) × (𝔼 →L[ℝ] 𝔼 →L[ℝ] ℝ)) :=
+    fun y => if hy : y ∈ Metric.ball y₀ r then Classical.choose (hexp_tuple y hy)
+      else (0, (0, 0))
+  let a : 𝔼 → ℝ := fun y => (pChoice y).1
+  let L : 𝔼 → 𝔼 →L[ℝ] ℝ := fun y => (pChoice y).2.1
+  let Q : 𝔼 → 𝔼 →L[ℝ] 𝔼 →L[ℝ] ℝ := fun y => (pChoice y).2.2
+  have hchoice_spec : ∀ y ∈ Metric.ball y₀ r,
+      (∀ u w : 𝔼, Q y u w = Q y w u) ∧
+      ∀ s : ℝ, 0 < s → s ≤ r →
+        √(scaledNormSq (fun x : 𝔼 => v.fst x -
+          (a y + L y (x - y) + Q y (x - y) (x - y) / 2)) (Metric.ball y s) s) ≤
+          A * s ^ (2 + α) := by
+    intro y hy
+    have hspec := Classical.choose_spec (hexp_tuple y hy)
+    have hp : pChoice y = Classical.choose (hexp_tuple y hy) := by
+      dsimp only [pChoice]
+      exact dif_pos hy
+    simp only [a, L, Q]
+    rw [hp]
+    exact hspec
+  have hmem_u : ∀ y ∈ Metric.ball y₀ r,
+      MemLp (fun x : 𝔼 => v.fst x) 2 (volume.restrict (Metric.ball y r)) := by
+    intro y hy
+    have hball_y_Ω : Metric.ball y r ⊆ Ω := (hball_sub2 y hy).trans hball2_Ω
+    exact (Lp.memLp v.fst).mono_measure (Measure.restrict_mono hball_y_Ω le_rfl)
+  have hsymQ : ∀ y u w : 𝔼, Q y u w = Q y w u := by
+    intro y u w
+    by_cases hy : y ∈ Metric.ball y₀ r
+    · exact (hchoice_spec y hy).1 u w
+    · change (pChoice y).2.2 u w = (pChoice y).2.2 w u
+      have hp : pChoice y = (0, (0, 0)) := by
+        dsimp only [pChoice]
+        exact dif_neg hy
+      rw [hp]
+      rfl
+  have hexp_bound : ∀ y ∈ Metric.ball y₀ r, ∀ s : ℝ, 0 < s → s ≤ r →
+      √(scaledNormSq (fun x : 𝔼 => (fun x : 𝔼 => v.fst x) x -
+        (a y + L y (x - y) + Q y (x - y) (x - y) / 2)) (Metric.ball y s) s) ≤
+        A * s ^ (2 + α) := by
+    intro y hy s hs hsR
+    exact (hchoice_spec y hy).2 s hs hsR
+  obtain ⟨Cdiff, hCdiff⟩ := contDiffOn_of_expansion (d := d) (α := α) hα0
+  have hmain := hCdiff (Metric.ball y₀ r) (fun x : 𝔼 => v.fst x) a L Q A r
+    Metric.isOpen_ball hr hA_nonneg hsymQ hmem_u hexp_bound
+  have hae : (fun x : 𝔼 => v.fst x) =ᵐ[volume.restrict (Metric.ball y₀ r)] a := hmain.1
+  have hderiv := hmain.2.1
+  have hholder := hmain.2.2
+  let Bhold : ℝ := max (Cdiff * A) 0
+  have hBhold_nonneg : 0 ≤ Bhold := le_max_right _ _
+  have hQ_lip : ∀ y ∈ Metric.ball y₀ r, ∀ y' ∈ Metric.ball y₀ r,
+      ‖y - y'‖ ≤ r / 2 → ‖Q y - Q y'‖ ≤ Bhold * ‖y - y'‖ ^ α := by
+    intro y hy y' hy' hdist
+    have h := hholder y hy y' hy' hdist
+    have hle : Cdiff * A ≤ Bhold := le_max_left _ _
+    exact h.trans (mul_le_mul_of_nonneg_right hle (Real.rpow_nonneg (norm_nonneg _) _))
+  have hcontQ : ContinuousOn Q (Metric.ball y₀ r) := by
+    intro y hy
+    let t : Set 𝔼 := Metric.ball y₀ r ∩ Metric.ball y (r / 4)
+    let C : ℝ≥0 := ⟨Bhold, hBhold_nonneg⟩
+    let p : ℝ≥0 := ⟨α, hα0.le⟩
+    have hyt : y ∈ t := by
+      refine ⟨hy, ?_⟩
+      simp [t, Metric.mem_ball, hr]
+    have ht_nhds : t ∈ 𝓝[Metric.ball y₀ r] y :=
+      inter_mem_nhdsWithin _ (Metric.ball_mem_nhds y (by linarith))
+    have hQholder : HolderOnWith C p Q t := by
+      intro z hz z' hz'
+      have hdist_lt : dist z z' < r / 2 := by
+        calc dist z z' ≤ dist z y + dist y z' := dist_triangle _ _ _
+          _ = dist z y + dist z' y := by rw [dist_comm y z']
+          _ < r / 4 + r / 4 := add_lt_add hz.2 hz'.2
+          _ = r / 2 := by ring
+      have hdist : ‖z - z'‖ ≤ r / 2 := by
+        simpa [dist_eq_norm] using hdist_lt.le
+      have h := hQ_lip z hz.1 z' hz'.1 hdist
+      change edist (Q z) (Q z') ≤ (C : ℝ≥0∞) * edist z z' ^ (p : ℝ)
+      rw [edist_dist, edist_dist, dist_eq_norm, dist_eq_norm]
+      have hCreal : (C : ℝ) = Bhold := NNReal.coe_mk _ _
+      have hC : (C : ℝ≥0∞) = ENNReal.ofReal Bhold := by
+        rw [ENNReal.coe_nnreal_eq, hCreal]
+      have hp : (p : ℝ) = α := NNReal.coe_mk _ _
+      rw [hC, hp, ENNReal.ofReal_rpow_of_nonneg (norm_nonneg _) hα0.le,
+        ← ENNReal.ofReal_mul hBhold_nonneg]
+      exact ENNReal.ofReal_le_ofReal h
+    have hcont_t : ContinuousOn Q t := hQholder.continuousOn (by exact hα0)
+    exact (hcont_t.continuousWithinAt hyt).mono_of_mem_nhdsWithin ht_nhds
+  have hdiffa : DifferentiableOn ℝ a (Metric.ball y₀ r) := by
+    intro y hy
+    exact (hderiv y hy).1.differentiableAt.differentiableWithinAt
+  have hfd_a : EqOn (fderiv ℝ a) L (Metric.ball y₀ r) := by
+    intro y hy
+    exact (hderiv y hy).1.fderiv
+  have hdiffL : DifferentiableOn ℝ L (Metric.ball y₀ r) := by
+    intro y hy
+    exact (hderiv y hy).2.differentiableAt.differentiableWithinAt
+  have hfd_L : EqOn (fderiv ℝ L) Q (Metric.ball y₀ r) := by
+    intro y hy
+    exact (hderiv y hy).2.fderiv
+  have hcont_fdL : ContinuousOn (fderiv ℝ L) (Metric.ball y₀ r) := hcontQ.congr hfd_L
+  have hcomp_fdL : ContDiffOn ℝ 0 (fderiv ℝ L) (Metric.ball y₀ r) := by
+    simpa using hcont_fdL
+  have hL_contDiff1 : ContDiffOn ℝ 1 L (Metric.ball y₀ r) := by
+    have hiff := (contDiffOn_succ_iff_fderiv_of_isOpen (𝕜 := ℝ) (n := (0 : ℕ∞ω))
+      (f := L) (s := Metric.ball y₀ r) Metric.isOpen_ball)
+    have hres : ContDiffOn ℝ ((0 : ℕ∞ω) + 1) L (Metric.ball y₀ r) :=
+      hiff.2 ⟨hdiffL, by simp, hcomp_fdL⟩
+    simpa using hres
+  have hfd_a_contDiff1 : ContDiffOn ℝ 1 (fderiv ℝ a) (Metric.ball y₀ r) :=
+    hL_contDiff1.congr hfd_a
+  have ha_contDiff2 : ContDiffOn ℝ 2 a (Metric.ball y₀ r) := by
+    have hiff := (contDiffOn_succ_iff_fderiv_of_isOpen (𝕜 := ℝ) (n := (1 : ℕ∞ω))
+      (f := a) (s := Metric.ball y₀ r) Metric.isOpen_ball)
+    have hres : ContDiffOn ℝ ((1 : ℕ∞ω) + 1) a (Metric.ball y₀ r) :=
+      hiff.2 ⟨hdiffa, by simp, hfd_a_contDiff1⟩
+    convert hres using 1 <;> norm_num
+  exact ⟨r, hr, hr_Ω, a, ha_contDiff2, by simpa using hae.symm⟩
+
+/-- A `C²` representative near `y₀`.
 
 Take `r` with `ball y₀ (2 * r) ⊆ Ω ∩ ball y₀ r₀`. For `y ∈ ball y₀ r` apply
 `expansion_at_centre_empty` on `ball y r` to `v + f(y) q` with `Δ q = 1`
@@ -3455,8 +4022,8 @@ theorem exists_local_rep_empty [NeZero d] (hd : 2 ≤ d) (β : κ → ConeAngle)
     {F : Lp ℝ 2 (volume.restrict Ω)} (hF : (F : 𝔼 → ℝ) =ᵐ[volume.restrict Ω] f)
     {v : L2Pair volume Ω} (hv : (coneCoeff β e).IsWeakSolution F v) :
     ∃ r : ℝ, 0 < r ∧ ball y₀ r ⊆ Ω ∧ ∃ U : 𝔼 → ℝ, ContDiffOn ℝ 2 U (ball y₀ r) ∧
-      U =ᵐ[volume.restrict (ball y₀ r)] v.fst := by
-  sorry
+      U =ᵐ[volume.restrict (ball y₀ r)] v.fst :=
+  exists_local_rep_empty_m10 hd β hβ e hΩ hα0 hα1 hy₀ hr₀ hf hF hv
 
 theorem exists_isRep_empty [NeZero d] (hd : 2 ≤ d) (β : κ → ConeAngle)
     (hβ : ∀ a, (β a).beta < 1)
