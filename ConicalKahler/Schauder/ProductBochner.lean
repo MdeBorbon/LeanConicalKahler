@@ -3,6 +3,7 @@ module
 public import ConicalKahler.Schauder.Statement
 public import ConicalKahler.Schauder.DivergenceAux
 public import ConicalKahler.Schauder.EvalContinuous
+public import ConicalKahler.Schauder.FlattenMap
 
 @[expose] public section
 
@@ -232,12 +233,141 @@ structure BochnerFn (β : κ → ConeAngle) (v : RealConeModel κ ι → ℝ) : 
   bounded : ∃ M : ℝ, ∀ y ∈ regularModel κ ι, |v y| ≤ M ∧ ‖fderiv ℝ v y‖ ≤ M ∧
     ∀ D : D2Op β ι, |D.eval v y| ≤ M
 
-/-- **Open.** `frameD β k v y` is `Dv(y)` applied to a vector field that is smooth off the singular
+lemma contDiffAt_pd_m9 {V : PolarPoint κ ι → ℝ} {c : PolarPoint κ ι} {n : ℕ}
+    (hV : ContDiffAt ℝ (n + 1) V c) (k : ConeVar κ ι) :
+    ContDiffAt ℝ n (pd k V) c := by
+  have hD : ContDiffAt ℝ n (fderiv ℝ V) c :=
+    hV.fderiv_right (m := n) (by simp)
+  have h := hD.clm_apply (contDiffAt_const (c := Pi.single k 1))
+  refine h.congr_of_eventuallyEq ?_
+  filter_upwards [hV.eventually (by simp)] with c' hc'
+  exact pd_eq_fderiv (hc'.differentiableAt (by norm_num)) k
+
+lemma contDiffAt_polarLift_m9 {y₀ : RealConeModel κ ι}
+    (hy₀ : y₀ ∈ regularModel κ ι) {n : WithTop ℕ∞} :
+    ContDiffAt ℝ n (polarLift (polarOf y₀)) y₀ := by
+  rw [contDiffAt_pi]
+  intro k
+  cases k with
+  | r a =>
+      exact (swarm_contDiffAt_cone (a := a) (y := y₀) (n := n)).norm ℝ (hy₀ a)
+  | s i =>
+      exact (EuclideanSpace.proj (𝕜 := ℝ)
+        (Sum.inr i : RealConeIndex κ ι)).contDiff.contDiffAt
+  | θ a =>
+      have h1 : y₀.cone a * Complex.exp (-(Complex.arg (y₀.cone a) : ℂ) * Complex.I) =
+          ((‖y₀.cone a‖ : ℝ) : ℂ) := by
+        conv_lhs => rw [← Complex.norm_mul_exp_arg_mul_I (y₀.cone a)]
+        rw [mul_assoc, Complex.norm_mul_exp_arg_mul_I, ← Complex.exp_add]
+        simp
+      have hmem : y₀.cone a * Complex.exp (-(Complex.arg (y₀.cone a) : ℂ) * Complex.I) ∈
+          Complex.slitPlane := by
+        rw [h1]
+        exact Complex.ofReal_mem_slitPlane.mpr (norm_pos_iff.mpr (hy₀ a))
+      have harg : ContDiffAt ℝ n Complex.arg
+          (y₀.cone a * Complex.exp (-(Complex.arg (y₀.cone a) : ℂ) * Complex.I)) :=
+        swarm_contDiffAt_arg hmem
+      have hprod : ContDiffAt ℝ n
+          (fun y : RealConeModel κ ι =>
+            y.cone a * Complex.exp (-(Complex.arg (y₀.cone a) : ℂ) * Complex.I)) y₀ :=
+        swarm_contDiffAt_cone.mul contDiffAt_const
+      exact (harg.comp y₀ hprod).add contDiffAt_const
+
+lemma pd_toModel_eq_of_toModel_eq_m9 (v : RealConeModel κ ι → ℝ)
+    {c c' : PolarPoint κ ι} (hc : c ∈ regularPolar κ ι) (hc' : c' ∈ regularPolar κ ι)
+    (h : c.toModel = c'.toModel) (k : ConeVar κ ι) :
+    pd k (fun c => v c.toModel) c = pd k (fun c => v c.toModel) c' := by
+  have hr : ∀ a, c' (.r a) = c (.r a) := fun a => by
+    have h1 := congrArg (fun y => ‖cone y a‖) h
+    simpa [polarMap, abs_of_pos (hc a), abs_of_pos (hc' a)] using h1.symm
+  have hθ : ∀ a, ∃ n : ℤ, c' (.θ a) = c (.θ a) + n * (2 * Real.pi) := fun a => by
+    have h1 := congrArg (fun y => cone y a) h
+    simp only [PolarPoint.cone_toModel, polarMap] at h1
+    rw [hr a] at h1
+    have h2 := mul_left_cancel₀ (Complex.ofReal_ne_zero.mpr (hc a).ne') h1
+    obtain ⟨n, hn⟩ := Complex.exp_eq_exp_iff_exists_int.mp h2.symm
+    refine ⟨n, ?_⟩
+    have h3 := congrArg Complex.im hn
+    simpa using h3
+  set s : PolarPoint κ ι := c' - c with hs
+  have hc's : c' = c + s := by rw [hs, add_sub_cancel]
+  have hsr : ∀ a, s (.r a) = 0 := fun a => by rw [hs, Pi.sub_apply, hr a, sub_self]
+  have hss : ∀ i, s (.s i) = 0 := fun i => by
+    have h1 := congrArg (fun y => eucl y i) h
+    simp only [PolarPoint.eucl_toModel] at h1
+    rw [hs, Pi.sub_apply, h1, sub_self]
+  have hper : ∀ x : PolarPoint κ ι, v (x + s).toModel = v x.toModel := fun x => by
+    congr 1
+    refine ext_cone_eucl (fun a => ?_) (fun i => ?_)
+    · obtain ⟨n, hn⟩ := hθ a
+      have hsθ : s (.θ a) = n * (2 * Real.pi) := by rw [hs, Pi.sub_apply, hn]; ring
+      simp only [PolarPoint.cone_toModel, Pi.add_apply, hsr a, add_zero, polarMap, hsθ]
+      congr 1
+      push_cast
+      rw [add_mul, Complex.exp_add, mul_assoc, Complex.exp_int_mul_two_pi_mul_I, mul_one]
+    · simp [hss i]
+  rw [hc's]
+  exact (pd_add_of_periodic (V := fun c => v c.toModel) hper k c).symm
+
+theorem contDiffOn_frameD_m9 (β : κ → ConeAngle) (k : ConeVar κ ι) {n : ℕ}
+    {v : RealConeModel κ ι → ℝ} (hv : ContDiffOn ℝ (n + 1) v (regularModel κ ι)) :
+    ContDiffOn ℝ n (frameD β k v) (regularModel κ ι) := by
+  rw [isOpen_regularModel.contDiffOn_iff] at hv ⊢
+  intro y hy
+  have hV : ContDiffAt ℝ (n + 1) (fun c : PolarPoint κ ι => v c.toModel) (polarOf y) := by
+    have hv' : ContDiffAt ℝ (n + 1) v (polarOf y).toModel := by
+      rw [polarOf_toModel]
+      exact hv hy
+    exact hv'.comp _ PolarPoint.contDiff_toModel.contDiffAt
+  have hL : ContDiffAt ℝ n (polarLift (polarOf y)) y :=
+    contDiffAt_polarLift_m9 hy
+  have hpd : ContDiffAt ℝ n (pd k (fun c : PolarPoint κ ι => v c.toModel))
+      (polarLift (polarOf y) y) := by
+    rw [polarLift_polarOf]
+    exact contDiffAt_pd_m9 hV k
+  have hcomp : ContDiffAt ℝ n
+      (fun z => pd k (fun c : PolarPoint κ ι => v c.toModel) (polarLift (polarOf y) z)) y :=
+    hpd.comp y hL
+  have hpd_eq : ∀ z ∈ regularModel κ ι,
+      pd k (fun c : PolarPoint κ ι => v c.toModel) (polarOf z) =
+        pd k (fun c : PolarPoint κ ι => v c.toModel) (polarLift (polarOf y) z) := by
+    intro z hz
+    apply pd_toModel_eq_of_toModel_eq_m9 v
+      (fun a => polarOf_r_pos hz a) (fun a => by
+        change 0 < ‖z.cone a‖
+        exact norm_pos_iff.mpr (hz a)) ?_ k
+    rw [polarOf_toModel, polarLift_toModel]
+  cases k with
+  | r a =>
+      refine hcomp.congr_of_eventuallyEq ?_
+      filter_upwards [isOpen_regularModel.mem_nhds hy] with z hz
+      exact hpd_eq z hz
+  | s i =>
+      refine hcomp.congr_of_eventuallyEq ?_
+      filter_upwards [isOpen_regularModel.mem_nhds hy] with z hz
+      exact hpd_eq z hz
+  | θ a =>
+      have hnorm : ContDiffAt ℝ n (fun z : RealConeModel κ ι => ‖z.cone a‖) y :=
+        (swarm_contDiffAt_cone (a := a) (y := y) (n := n)).norm ℝ (hy a)
+      have hmul : ContDiffAt ℝ n (fun z : RealConeModel κ ι => (β a).beta * ‖z.cone a‖) y :=
+        contDiffAt_const.mul hnorm
+      have hcoeff : ContDiffAt ℝ n
+          (fun z : RealConeModel κ ι => ((β a).beta * ‖z.cone a‖)⁻¹) y := by
+        exact (contDiffAt_inv ℝ
+          (x := (β a).beta * ‖y.cone a‖)
+          (mul_ne_zero (β a).pos.ne' (norm_ne_zero_iff.mpr (hy a)))).comp y hmul
+      refine (hcoeff.mul hcomp).congr_of_eventuallyEq ?_
+      filter_upwards [isOpen_regularModel.mem_nhds hy] with z hz
+      change ((β a).beta * ‖z.cone a‖)⁻¹ *
+        pd (.θ a) (fun c : PolarPoint κ ι => v c.toModel) (polarOf z) = _
+      rw [hpd_eq z hz]
+
+/-- `frameD β k v y` is `Dv(y)` applied to a vector field that is smooth off the singular
 set (`pd_r_eq`, `radialVec`, `angularVec`). -/
 theorem contDiffOn_frameD (β : κ → ConeAngle) (k : ConeVar κ ι) {n : ℕ}
     {v : RealConeModel κ ι → ℝ} (hv : ContDiffOn ℝ (n + 1) v (regularModel κ ι)) :
-    ContDiffOn ℝ n (frameD β k v) (regularModel κ ι) := by
-  sorry
+    ContDiffOn ℝ n (frameD β k v) (regularModel κ ι) :=
+  contDiffOn_frameD_m9 β k hv
 
 /-- **Open.** The operators of `𝒟₂` in the frame. For `c` near `polarOf y` the value of
 `frameD β k v` at `c.toModel` is given by the same formula at `c`: `pd k` of `c ↦ v c.toModel` is
