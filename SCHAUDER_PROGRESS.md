@@ -26,13 +26,14 @@ Free of `sorry`, also in everything they use (`#print axioms`): `vertex_expansio
 - `ProductBochner.integral_lap_mul_lap`
 - `ProductBochner.integral_lap_mul_ss`
 - `ProductBochner.integral_ss_mul_ss`
+- `ProductBochner.exists_first_order_bound`
+- `ProductBochner.product_bochner`
 
 ## Open
 
 | File | Statement | Used for |
 |---|---|---|
 | `Euclid.lean` | `expansion_at_centre_empty`, `exists_local_rep_empty` | `exists_isRep_empty` |
-| `ProductBochner.lean` | `exists_first_order_bound` | `product_bochner` |
 | `HarmonicBound.lean` | `harmonicBound_far`, `harmonicBound_near` | `harmonic_bound` |
 | `HarmonicHolder.lean` | `harmonicHolder_far`, `harmonicHolder_near` | `harmonic_holder` |
 | `HessianBound.lean` | `hessianBound_vertex_smooth`, `hessianBound_vertex`, `hessianBound_far` | `hessian_bound` |

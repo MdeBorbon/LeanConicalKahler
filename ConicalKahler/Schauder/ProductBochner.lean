@@ -4,6 +4,7 @@ public import ConicalKahler.Schauder.ProductBochnerBase
 public import ConicalKahler.Schauder.ProductBochnerAux
 public import ConicalKahler.Schauder.ProductBochnerFrame
 public import ConicalKahler.Schauder.ProductBochnerCross
+public import ConicalKahler.Schauder.ProductBochnerFirstOrder
 public import ConicalKahler.Schauder.FlattenMap
 
 @[expose] public section
@@ -233,7 +234,7 @@ theorem integral_lap_sq (β : κ → ConeAngle) (hβ : ∀ a, (β a).beta < 1)
         (frameD β (.θ a) (frameD β (.θ a) v) y + ‖y.cone a‖⁻¹ * frameD β (.r a) v y) ^ 2) :=
   M8.integral_lap_sq_m8 β hβ hv ha
 
-/-- **Open.** The first-order terms of a cone factor with `β_a < 1/2`.
+/-- The first-order terms of a cone factor with `β_a < 1/2`.
 
 Boundedness: `∂_θ v` has mean zero on circles, so `|∂_θ v| ≤ 2π sup |∂_θ² v|`, and
 `r⁻¹ ∂_r v = Δ_{β_a} v - ∂_r² v - (β_a r)⁻² ∂_θ² v`. Integral: on the circle `t ↦ coneRot a t y`
@@ -246,8 +247,8 @@ theorem exists_first_order_bound (β : κ → ConeAngle) (hβ : ∀ a, (β a).be
         |‖y.cone a‖⁻¹ * frameD β (.θ a) v y| ≤ M) ∧
       ∫ y, ((‖y.cone a‖⁻¹ * frameD β (.r a) v y) ^ 2 + (‖y.cone a‖⁻¹ * frameD β (.θ a) v y) ^ 2) ≤
         C * ∫ y, (frameD β (.r a) (frameD β (.θ a) v) y ^ 2 +
-          (frameD β (.θ a) (frameD β (.θ a) v) y + ‖y.cone a‖⁻¹ * frameD β (.r a) v y) ^ 2) := by
-  sorry
+          (frameD β (.θ a) (frameD β (.θ a) v) y + ‖y.cone a‖⁻¹ * frameD β (.r a) v y) ^ 2) :=
+  exists_first_order_bound_m5 β hβ ha
 
 /-! The estimate follows from these identities. -/
 
