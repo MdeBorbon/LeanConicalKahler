@@ -21,6 +21,7 @@ Free of `sorry`, also in everything they use (`#print axioms`): `vertex_expansio
 - `Euclid.expansion_at_centre_empty`
 - `Euclid.exists_local_rep_empty`
 - `HarmonicBound.explicitH2_bounds`
+- `HarmonicBound.harmonicBound_near`
 - `ProductBochner.contDiffOn_frameD`
 - `ProductBochner.eval_eq_frameD`
 - `ProductBochner.integral_frameDiv_eq_zero`
@@ -35,7 +36,7 @@ Free of `sorry`, also in everything they use (`#print axioms`): `vertex_expansio
 
 | File | Statement | Used for |
 |---|---|---|
-| `HarmonicBound.lean` | `harmonicBound_far`, `harmonicBound_near` | `harmonic_bound` |
+| `HarmonicBound.lean` | `harmonicBound_far` | `harmonic_bound` |
 | `HarmonicHolder.lean` | `harmonicHolder_far`, `harmonicHolder_near` | `harmonic_holder` |
 | `HessianBound.lean` | `hessianBound_vertex_smooth`, `hessianBound_vertex`, `hessianBound_far` | `hessian_bound` |
 | `Main.lean` | `schauder_small_radii` | `theorem_1_1` |
