@@ -244,7 +244,7 @@ corrections to `ROADMAP.md` are made:
 | `r^{k/β} cos kθ`, `r^{k/β} sin kθ`, `r^{1/β} s cos θ` harmonic | `coneLaplacian_harmonicCos`, `coneLaplacian_harmonicSin`, `paperLaplacian_harmonicCos`, `paperLaplacian_mixedExample` |
 | for `β_a ≥ 1/2`, every `D ∈ 𝒟₂` annihilates the `Δ_{β_a}`-harmonic functions of `(r_a, θ_a)` | `D2Op.apply_factor_eq_zero` |
 | `∂²_r(r^{1/β} cos θ) = β⁻¹(β⁻¹−1) r^{1/β−2} cos θ`; `∂²_{rs}(r^{1/β} s cos θ) = β⁻¹ r^{1/β−1} cos θ` | `pd_r_pd_r_harmonicCos_one`, `rs_apply_mixedExample` |
-| `C r^γ cos θ` is `γ`-Hölder at the vertex and not `α`-Hölder near it for `α > γ` (cone distance) | `radialCosFn`, `abs_radialCosFn_le`, `HolderNearVertex`, `not_holderNearVertex_radialCosFn` |
+| `C r^γ cos θ` is globally `γ`-Hölder for the cone distance (`0 < γ ≤ 1`) and not `α`-Hölder near the vertex for `α > γ` | `radialCosFn`, `abs_radialCosFn_le`, `HolderNearVertex`, `radialCosFn_coneDist_holder`, `holderNearVertex_radialCosFn` (`Real/RadialHolder.lean`), `not_holderNearVertex_radialCosFn` |
 | **sharpness of the exponent bounds in `μ`** (p. 3 items 1–2) | `holderExponentBound`, `sharp_holderExponent` |
 | pure conical operators must be excluded for `β ≥ 1/2`, including `β = 1/2` | `not_holderNearVertex_pure_of_half_le` |
 
@@ -952,9 +952,9 @@ Proposition 3.4 (Milestone 13), and decay at the vertex with Lemmas 4.2, 4.3, 2.
      needed for Lemma 3.3 any more;
    - multiplicity one of the link eigenvalue `0` (connectedness of the link);
    - eigenvalues of `G` as a sequence, with an orthonormal basis of eigenfunctions.
-7. **Smaller items from Milestone 8.**
-   - Full `γ`-Hölder continuity of `r^γ cos θ` for the cone distance (only the estimate at the
-     vertex is proved).
+7. **Smaller items from Milestone 8.** Full `γ`-Hölder continuity of `r^γ cos θ` for the cone
+   distance is proved in `Real/RadialHolder.lean` (`radialCosFn_coneDist_holder`,
+   `holderNearVertex_radialCosFn`).
 
 ## Blockers
 
