@@ -4,6 +4,7 @@ public import ConicalKahler.Schauder.Regularity
 public import ConicalKahler.Schauder.HarmonicBound
 public import ConicalKahler.Schauder.ProductBochner
 public import ConicalKahler.Sobolev.Classical
+public import ConicalKahler.Schauder.HessianVertexSmooth
 
 /-!
 # The `L²` bound for the second derivatives
@@ -40,7 +41,7 @@ def HessianBoundAt (β : κ → ConeAngle) (e : RealConeIndex κ ι ≃ Fin d) (
     IntegrableOn (fun y => D.eval U y ^ 2) (ball p (c * R)) ∧
     ∫ y in ball p (c * R), D.eval U y ^ 2 ≤ C * (‖F‖ ^ 2 + R⁻¹ ^ 4 * ‖v.fst‖ ^ 2)
 
-/-- **Open.** Vertex points, right-hand side smooth and zero near the singular set.
+/-- Vertex points, right-hand side smooth and zero near the singular set.
 
 Let `η` be a smooth function of `‖y - p‖ ^ 2 / R ^ 2`, equal to `1` on `ball p (R / 4)` and supported
 in `ball p (R / 2)`. Apply `product_bochner` to `η U`: it is `C³` by `IsRep.contDiffOn_three`, and its
@@ -57,7 +58,7 @@ theorem hessianBound_vertex_smooth [NeZero d] (hd : 2 ≤ d) (β : κ → ConeAn
       (coneCoeff β e).IsWeakSolution F v → IsRep e v U → ∀ D : D2Op β ι,
       IntegrableOn (fun y => D.eval U y ^ 2) (ball p (R / 4)) ∧
       ∫ y in ball p (R / 4), D.eval U y ^ 2 ≤ C * (‖F‖ ^ 2 + R⁻¹ ^ 4 * ‖v.fst‖ ^ 2) := by
-  sorry
+  exact M7VertexSmooth.m7v_hessianBound_vertex_smooth hd β hβ e
 
 /-- **Open.** Vertex points, any `F ∈ L²`. Take test functions `f_j` on the regular part of the ball
 with `f_j → F` in `L²`, solve `-Δ z_j = F - f_j` with `z_j ∈ H01`, and apply
