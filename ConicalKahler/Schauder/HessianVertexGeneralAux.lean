@@ -354,19 +354,6 @@ theorem m10_isWeakSolution_sub_coneSolutionL_residual [NeZero d] (β : κ → Co
 
 end ConicalKahler.Sobolev.M10VertexApprox
 
-#print axioms ConicalKahler.Sobolev.M10VertexApprox.m10_tendsto_integral_cutMul_sub_sq
-#print axioms ConicalKahler.Sobolev.M10VertexApprox.m10_tendsto_toLp_cutMul
-#print axioms ConicalKahler.Sobolev.M10VertexApprox.m10CutMul_coordIso_eq_zero
-#print axioms ConicalKahler.Sobolev.M10VertexApprox.dense_m10RegularSmoothLp
-#print axioms ConicalKahler.Sobolev.M10VertexApprox.dense_m10ModelSmoothLp
-#print axioms ConicalKahler.Sobolev.M10VertexApprox.m10_cone_existsUnique_H01_ball
-#print axioms ConicalKahler.Sobolev.M10VertexApprox.m10ConeSolutionL_isWeakSolution
-#print axioms ConicalKahler.Sobolev.M10VertexApprox.m10ConeSolutionL_norm_le
-#print axioms ConicalKahler.Sobolev.M10VertexApprox.m10_norm_fst_le_of_mem_H01_ball
-#print axioms ConicalKahler.Sobolev.M10VertexApprox.m10_norm_sq_le_of_mem_H01_ball
-#print axioms ConicalKahler.Sobolev.M10VertexApprox.m10_exists_modelSmooth_approx_seq
-#print axioms ConicalKahler.Sobolev.M10VertexApprox.m10_tendsto_coneSolutionL_residual
-#print axioms ConicalKahler.Sobolev.M10VertexApprox.m10_isWeakSolution_sub_coneSolutionL_residual
 
 -- ===== M2Cutoff =====
 

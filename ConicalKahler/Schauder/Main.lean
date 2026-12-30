@@ -5,6 +5,7 @@ public import ConicalKahler.Schauder.Regularity
 public import ConicalKahler.Schauder.HarmonicHolder
 public import ConicalKahler.Schauder.HessianBound
 public import ConicalKahler.Schauder.EvalContinuous
+public import ConicalKahler.Schauder.SmallRadiiAssembly
 
 /-!
 # Theorem 1.1 of de Borbon–Edwards
@@ -212,7 +213,7 @@ theorem integral_eval_sq_half_ball [NeZero d] (hd : 2 ≤ d) (β : κ → ConeAn
         gcongr
     _ = t.card * (|C₀| * (V + R⁻¹ ^ 4)) * (A ^ 2 + ‖u.fst‖ ^ 2) := by ring
 
-/-- **Open.** Small Euclidean balls. Let `q` be a `quadFn` with `Δ q = 1` and `û = u - f(x) q`, so
+/-- Small Euclidean balls. Let `q` be a `quadFn` with `Δ q = 1` and `û = u - f(x) q`, so
 `-Δ û = f(x) - f`. Apply `telescope` to `û` on `ball x 1`, `harmonic_holder` to `h₀` and `G k`, and
 `hessian_bound` to `w m`; then `τ = D (f(x) q) + τ(h₀) - ∑_k τ_k`. See item 11 of the plan. -/
 theorem schauder_small_radii [NeZero d] (hd : 2 ≤ d) (β : κ → ConeAngle)
@@ -233,7 +234,7 @@ theorem schauder_small_radii [NeZero d] (hd : 2 ≤ d) (β : κ → ConeAngle)
             IntegrableOn (fun y => (D.eval U y - τ) ^ 2) (ball x ρ) ∧
             ∫ y in ball x ρ, (D.eval U y - τ) ^ 2 ≤
               (C * (|f x| + H + ‖u.fst‖) * ρ ^ α) ^ 2 * ρ ^ d := by
-  sorry
+  exact m9_schauder_small_radii hd β hβ e hμ1 hμ hα0 hαμ
 
 set_option maxHeartbeats 1000000 in
 /-- **Theorem 1.1** (de Borbon–Edwards), from the two lemmas above. -/
