@@ -1,6 +1,7 @@
 module
 
 public import ConicalKahler.Schauder.ProductBochnerBase
+public import ConicalKahler.Schauder.ProductBochnerAux
 public import ConicalKahler.Schauder.FlattenMap
 
 @[expose] public section
@@ -218,7 +219,7 @@ theorem integral_ss_mul_ss (β : κ → ConeAngle) (hβ : ∀ a, (β a).beta < 1
       ∫ y, (D2Op.ss i j : D2Op β ι).eval v y ^ 2 := by
   sorry
 
-/-- **Open.** One cone factor with `β_a < 1/2`. Identity (ii) of the plan: with `p = X_a v`,
+/-- One cone factor with `β_a < 1/2`. Identity (ii) of the plan: with `p = X_a v`,
 `q = Y_a v` the determinant `H_rr H_θθ - H_rθ²` is `frameDiv β g` with
 `g_{X_a} = p (Y_a q) + (p² + q²) / (2 r)` and `g_{Y_a} = -p (X_a q)`. The field is bounded by the first
 part of `exists_first_order_bound`. -/
@@ -227,8 +228,8 @@ theorem integral_lap_sq (β : κ → ConeAngle) (hβ : ∀ a, (β a).beta < 1)
     ∫ y, (D2Op.lap a : D2Op β ι).eval v y ^ 2 =
       ∫ y, (frameD β (.r a) (frameD β (.r a) v) y ^ 2 +
         2 * frameD β (.r a) (frameD β (.θ a) v) y ^ 2 +
-        (frameD β (.θ a) (frameD β (.θ a) v) y + ‖y.cone a‖⁻¹ * frameD β (.r a) v y) ^ 2) := by
-  sorry
+        (frameD β (.θ a) (frameD β (.θ a) v) y + ‖y.cone a‖⁻¹ * frameD β (.r a) v y) ^ 2) :=
+  M8.integral_lap_sq_m8 β hβ hv ha
 
 /-- **Open.** The first-order terms of a cone factor with `β_a < 1/2`.
 
