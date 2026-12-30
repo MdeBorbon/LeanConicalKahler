@@ -3,6 +3,7 @@ module
 public import ConicalKahler.Schauder.ProductBochnerBase
 public import ConicalKahler.Schauder.ProductBochnerAux
 public import ConicalKahler.Schauder.ProductBochnerFrame
+public import ConicalKahler.Schauder.ProductBochnerCross
 public import ConicalKahler.Schauder.FlattenMap
 
 @[expose] public section
@@ -193,7 +194,7 @@ theorem integral_frameDiv_eq_zero (β : κ → ConeAngle) {g : ConeVar κ ι →
     ∫ y, frameDiv β g y = 0 :=
   integral_frameDiv_eq_zero_m5 β hg hb hs hi
 
-/-- **Open.** Two cone factors `j = a`, `k = b`. Identity (i) of the plan: the difference of the
+/-- Two cone factors `j = a`, `k = b`. Identity (i) of the plan: the difference of the
 integrands is `frameDiv β g` with `g_Z = (L_k v) (Z v)` for the fields `Z` of `j` and
 `g_{Z'} = -∑_Z (Z v) (Z' Z v)` for the fields `Z'` of `k`. Then `integral_frameDiv_eq_zero`. -/
 theorem integral_lap_mul_lap (β : κ → ConeAngle) (hβ : ∀ a, (β a).beta < 1)
@@ -202,23 +203,23 @@ theorem integral_lap_mul_lap (β : κ → ConeAngle) (hβ : ∀ a, (β a).beta <
       ∫ y, ((D2Op.rr a b hab : D2Op β ι).eval v y ^ 2 +
         ((β a).beta⁻¹ * (D2Op.rθ b a hab.symm : D2Op β ι).eval v y) ^ 2 +
         ((β b).beta⁻¹ * (D2Op.rθ a b hab : D2Op β ι).eval v y) ^ 2 +
-        (((β a).beta * (β b).beta)⁻¹ * (D2Op.θθ a b hab : D2Op β ι).eval v y) ^ 2) := by
-  sorry
+        (((β a).beta * (β b).beta)⁻¹ * (D2Op.θθ a b hab : D2Op β ι).eval v y) ^ 2) :=
+  integral_lap_mul_lap_m5 β hβ hv hab
 
-/-- **Open.** A cone factor and a Euclidean direction, as `integral_lap_mul_lap`. -/
+/-- A cone factor and a Euclidean direction, as `integral_lap_mul_lap`. -/
 theorem integral_lap_mul_ss (β : κ → ConeAngle) (hβ : ∀ a, (β a).beta < 1)
     {v : RealConeModel κ ι → ℝ} (hv : BochnerFn β v) (a : κ) (i : ι) :
     ∫ y, (D2Op.lap a : D2Op β ι).eval v y * (D2Op.ss i i : D2Op β ι).eval v y =
       ∫ y, ((D2Op.rs a i : D2Op β ι).eval v y ^ 2 +
-        ((β a).beta⁻¹ * (D2Op.θs a i : D2Op β ι).eval v y) ^ 2) := by
-  sorry
+        ((β a).beta⁻¹ * (D2Op.θs a i : D2Op β ι).eval v y) ^ 2) :=
+  integral_lap_mul_ss_m5 β hβ hv a i
 
-/-- **Open.** Two Euclidean directions, as `integral_lap_mul_lap`. -/
+/-- Two Euclidean directions, as `integral_lap_mul_lap`. -/
 theorem integral_ss_mul_ss (β : κ → ConeAngle) (hβ : ∀ a, (β a).beta < 1)
     {v : RealConeModel κ ι → ℝ} (hv : BochnerFn β v) {i j : ι} (hij : i ≠ j) :
     ∫ y, (D2Op.ss i i : D2Op β ι).eval v y * (D2Op.ss j j : D2Op β ι).eval v y =
-      ∫ y, (D2Op.ss i j : D2Op β ι).eval v y ^ 2 := by
-  sorry
+      ∫ y, (D2Op.ss i j : D2Op β ι).eval v y ^ 2 :=
+  integral_ss_mul_ss_m5 β hβ hv hij
 
 /-- One cone factor with `β_a < 1/2`. Identity (ii) of the plan: with `p = X_a v`,
 `q = Y_a v` the determinant `H_rr H_θθ - H_rθ²` is `frameDiv β g` with
