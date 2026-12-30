@@ -3,6 +3,7 @@ module
 public import ConicalKahler.Schauder.VertexAt
 public import ConicalKahler.Schauder.FlattenTransport
 public import ConicalKahler.Schauder.Regularity
+public import ConicalKahler.Schauder.ExplicitH2Bounds
 
 /-!
 # Pointwise bounds for harmonic functions
@@ -60,7 +61,7 @@ theorem norm_sub_vertexOf_le {p : RealConeModel κ ι} {ϱ : ℝ} (hϱ : 0 ≤ �
         · have : (1 : ℝ) ≤ Fintype.card κ := by exact_mod_cast h0
           nlinarith
 
-/-- **Open.** Bounds for the explicit harmonic functions of degree `≤ 2`, item (1b) of the plan.
+/-- Bounds for the explicit harmonic functions of degree `≤ 2`, item (1b) of the plan.
 The space is finite-dimensional, so the bounds hold on the unit ball (as in `corollary_3_5`; for `κ`
 empty see `m5_explicitH2_scaled_bounds_empty`); then use dilations (`comp_smul_mem_explicitH2`). -/
 theorem explicitH2_bounds [NeZero d] (β : κ → ConeAngle) (hβ : ∀ a, (β a).beta < 1)
@@ -78,8 +79,8 @@ theorem explicitH2_bounds [NeZero d] (β : κ → ConeAngle) (hβ : ∀ a, (β a
         |fderiv ℝ P y (EuclideanSpace.single (Sum.inr i) 1) -
             fderiv ℝ P y' (EuclideanSpace.single (Sum.inr i) 1)| ≤
           C * R⁻¹ ^ 2 * ‖y - y'‖ *
-            √(scaledNormSq (fun x => P ((coordIso e).symm x)) (ball (0 : 𝔼) R) R)) := by
-  sorry
+            √(scaledNormSq (fun x => P ((coordIso e).symm x)) (ball (0 : 𝔼) R) R)) :=
+  M10.explicitH2_bounds_m10 β hβ e
 
 /-- **Open.** Far from the singular set of the factor `b`. Rotate so that `p.cone b > 0`
 (`cone_isWeakSolution_rot`, `swarm_isRep_coneRot_pullback`), flatten `b` (`flatten_ball`,

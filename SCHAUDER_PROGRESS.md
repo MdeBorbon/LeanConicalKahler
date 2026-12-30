@@ -17,6 +17,7 @@ Free of `sorry`, also in everything they use (`#print axioms`): `vertex_expansio
 ## Proved from the reduced list
 
 - `FlattenTransport.fderiv_swarmPhi_facts`
+- `HarmonicBound.explicitH2_bounds`
 - `ProductBochner.contDiffOn_frameD`
 - `ProductBochner.eval_eq_frameD`
 - `ProductBochner.integral_frameDiv_eq_zero`
@@ -32,7 +33,7 @@ Free of `sorry`, also in everything they use (`#print axioms`): `vertex_expansio
 | `FlattenTransport.lean` | `transport_isWeakSolution` | `flatten_transport` |
 | `Euclid.lean` | `expansion_at_centre_empty`, `exists_local_rep_empty` | `exists_isRep_empty` |
 | `ProductBochner.lean` | `exists_first_order_bound` | `product_bochner` |
-| `HarmonicBound.lean` | `explicitH2_bounds`, `harmonicBound_far`, `harmonicBound_near` | `harmonic_bound` |
+| `HarmonicBound.lean` | `harmonicBound_far`, `harmonicBound_near` | `harmonic_bound` |
 | `HarmonicHolder.lean` | `harmonicHolder_far`, `harmonicHolder_near` | `harmonic_holder` |
 | `HessianBound.lean` | `hessianBound_vertex_smooth`, `hessianBound_vertex`, `hessianBound_far` | `hessian_bound` |
 | `Main.lean` | `schauder_small_radii` | `theorem_1_1` |
