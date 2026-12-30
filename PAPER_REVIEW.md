@@ -398,8 +398,10 @@ link to be connected (multiplicity one of the eigenvalue `0`). This holds here b
 
 **Lean status (Milestone 12).** Lemma 3.1 is proved without the strict inequality
 (`link_spectral`): a Hilbert basis of `L²(S)` of eigenfunctions, `λ_i ≥ 0`, finitely many below any
-bound, and constants have `λ = 0` (`linkEigen_const`). Multiplicity one of `λ = 0` is not proved,
-and Lemma 3.3 does not need it.
+bound, and constants have `λ = 0` (`linkEigen_const`). Multiplicity one of `λ = 0` is now proved
+in `ConicalKahler/Sobolev/LinkEigenZero.lean` (`linkEigen_zero_ae_eq_const`,
+`linkZeroSpace_eq_span_one`, `linkEigen_zero_eq_smul_const`, and the cone versions); this resolves
+the S6 remark without being needed by Lemma 3.3.
 
 ### S8. Lemmas 2.7, 4.2, 4.3: indices and strictness (Verified (text), repaired in Lean)
 

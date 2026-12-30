@@ -578,8 +578,9 @@ constant (du Bois-Reymond). The second root `r^{2−d−δ}` never appears, beca
 - **Orthogonality and `L²` convergence of the Fourier modes in `θ_a`** (Milestone 11) are not
   proved. They are no longer needed for Lemma 3.3, which is proved by expanding in link
   eigenfunctions directly.
-- **Multiplicity one of `λ = 0`** (connectedness of the link, `PAPER_REVIEW.md` S6) is not proved.
-  Lemma 3.3 does not need it.
+- **Multiplicity one of `λ = 0`** is proved in `Sobolev/LinkEigenZero.lean`
+  (`linkEigen_zero_ae_eq_const`, `linkZeroSpace_eq_span_one`, `linkEigen_zero_eq_smul_const`, and
+  the cone versions `cone_linkEigen_zero_ae_eq_const`, `cone_linkEigen_zero_eq_smul_const`).
 - **Proposition 3.4 (completeness of `𝓗_{≤2+α}`) is not proved** (proved in Milestone 13, without the join separation of variables). Lemma 3.3 reduces it to the
   identification of the link eigenfunctions with `λ ≤ (2 + μ)(2 + μ + d − 2)`. That needs the
   separation of variables on the join `S¹_{β_1} * ⋯ * S^{k−1}`, which is not formalised.
@@ -950,7 +951,6 @@ Proposition 3.4 (Milestone 13), and decay at the vertex with Lemmas 4.2, 4.3, 2.
    - interior regularity of weak solutions off `S` (Weyl lemma / Schauder for weak solutions);
    - orthogonality and `L²` convergence of the Fourier modes in `θ_a` (Parseval for `u`); not
      needed for Lemma 3.3 any more;
-   - multiplicity one of the link eigenvalue `0` (connectedness of the link);
    - eigenvalues of `G` as a sequence, with an orthonormal basis of eigenfunctions.
 7. **Smaller items from Milestone 8.** Full `γ`-Hölder continuity of `r^γ cos θ` for the cone
    distance is proved in `Real/RadialHolder.lean` (`radialCosFn_coneDist_holder`,
