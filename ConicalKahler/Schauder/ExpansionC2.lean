@@ -1,6 +1,7 @@
 module
 
 public import ConicalKahler.Schauder.Statement
+public import ConicalKahler.Schauder.ExpansionC2Aux
 
 @[expose] public section
 
@@ -28,6 +29,7 @@ theorem contDiffOn_of_expansion [NeZero d] {α : ℝ} (hα0 : 0 < α) :
         √(scaledNormSq (fun x => u x - (a y + L y (x - y) + Q y (x - y) (x - y) / 2)) (ball y r) r) ≤
           A * r ^ (2 + α)) →
       u =ᵐ[volume.restrict Ω] a ∧ (∀ y ∈ Ω, HasFDerivAt a (L y) y ∧ HasFDerivAt L (Q y) y) ∧
-      ∀ y ∈ Ω, ∀ y' ∈ Ω, ‖y - y'‖ ≤ r₀ / 2 → ‖Q y - Q y'‖ ≤ C * A * ‖y - y'‖ ^ α := by sorry
+      ∀ y ∈ Ω, ∀ y' ∈ Ω, ‖y - y'‖ ≤ r₀ / 2 → ‖Q y - Q y'‖ ≤ C * A * ‖y - y'‖ ^ α :=
+  contDiffOn_of_expansion_m1 (d := d) hα0
 
 end ConicalKahler.Sobolev
