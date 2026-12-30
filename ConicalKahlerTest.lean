@@ -15,3 +15,4 @@ public import ConicalKahlerTest.WeakHarmonic
 public import ConicalKahlerTest.LinkExpansion
 public import ConicalKahlerTest.Completeness
 public import ConicalKahlerTest.VertexDecay
+public import ConicalKahlerTest.Schauder

@@ -1,14 +1,15 @@
 # STATUS
 
-Last updated: 2026-11-06.
+Last updated: 2026-12-30.
 
 Pins: Lean `v4.34.1`, Mathlib `v4.34.1` (`d13f23b7`), `calabiyau` at
 `91b1ddf000c7028bc42ae6102eba0e2042eb37ff`. Upstream is used unmodified.
 
-Every completed result below is kernel-checked. `scripts/AxiomAudit.lean` confirms that all 2365
+Every completed result below is kernel-checked. `scripts/AxiomAudit.lean` confirms that all 4443
 `ConicalKahler.*` declarations (library and tests) depend only on `propext`, `Classical.choice` and
 `Quot.sound`.
-The sources contain no `sorry`, `admit`, `axiom` or `opaque`, and the build has no warnings.
+The sources contain no `sorry`, `admit`, `axiom` or `opaque`, and `lake build` succeeds (some
+linter warnings remain in the Schauder files).
 
 ## Milestone 1: local model (spec items 2–4): COMPLETE
 
@@ -166,7 +167,7 @@ The shear counterexample embeds through `isConeAlong_iff_isSNCConeAlong`.
 
 ## Milestone 7: the Laplacian and elementary harmonic analysis of the models (third review): COMPLETE
 
-All entries are kernel-checked. The Schauder theory itself is **not** started; see `ROADMAP.md`.
+All entries are kernel-checked. (At this milestone the Schauder theory itself was not started; it is now complete — see Milestone 15 and `ROADMAP.md`.)
 
 | Statement | Lean declaration | File |
 |---|---|---|
@@ -302,8 +303,9 @@ The target theorem is unchanged.
 - The Laplacian normalisation in real coordinates is stated for one cone (`ℂ¹`). For products it
   follows from `laplaceBeltrami_modelConeFormOn_split`, but it is not restated in real
   coordinates. `fderiv` of `ConeWeights.realChart` is proved componentwise only.
-- No Sobolev spaces, weak solutions or Schauder estimates yet. The classification of homogeneous
-  harmonic functions is not attempted.
+- At this milestone there were no Sobolev spaces, weak solutions or Schauder estimates yet,
+  and the classification of homogeneous harmonic functions was not attempted (all supplied later;
+  see Milestones 9–15).
 
 ## Milestone 9: Sobolev spaces and weak solutions on the real cone models (fifth review): COMPLETE
 
@@ -347,7 +349,8 @@ coordinates, `∫ ⟨g⁻¹ ∇u, ∇φ⟩ dx = ∫ f φ dx`: the constant `∏ 
 - The Friedrichs constant `2R` is not optimal. The mean-value Poincaré inequality on balls is not
   restated here (upstream has it on the unit ball).
 - Rellich compactness, harmonic approximation (Lemma 2.4), regularity and the Hessian estimate
-  (Prop. 2.5) are not started. (Rellich and Lemma 2.4 are done in Milestone 10.)
+  (Prop. 2.5) were not started at this point. (Rellich and Lemma 2.4 are done in Milestone 10;
+  regularity and the Hessian bound `hessian_bound` are done in Milestone 15.)
 
 ## Milestone 10: compactness, harmonic approximation, scaling, spectral theory (sixth review): COMPLETE
 
@@ -660,7 +663,8 @@ Supporting changes in `Sobolev/HarmonicExpansion`:
 - **Fourier modes.** Orthogonality and `L²` convergence of the Fourier modes in `θ_a` are still not
   proved; they are not needed.
 - **Not done in this milestone.** Proposition 2.5 (the `L²` Hessian bound), the Campanato
-  iteration, and Theorem 1.1.
+  iteration, and Theorem 1.1. (Theorem 1.1 is proved in Milestone 15 by a different route;
+  Proposition 2.5 for the intrinsic Hessian and the Campanato iteration are not used there.)
 
 ## Milestone 14: decay at the vertex (Lemmas 4.2, 4.3, 2.7): COMPLETE
 
@@ -695,6 +699,45 @@ All entries are kernel-checked. Files `Sobolev/VertexDecay`, `Sobolev/Campanato`
   - Lemma 2.6 (Campanato ⇒ Hölder);
   - Prop. 5.1 and the iteration;
   - Prop. 2.5.
+  (Milestone 15 proves Theorem 1.1 without these four items.)
+
+## Milestone 15: Schauder estimates on products of cones (Theorem 1.1): COMPLETE
+
+All 21 reduced statements are proved and integrated. `ConicalKahler/Schauder/Statement.lean` is
+unchanged; no `sorry` remains in the repository. The main theorem is
+
+```lean
+ConicalKahler.Sobolev.theorem_1_1 :
+  SchauderEstimate β e α
+```
+
+and depends only on `propext`, `Classical.choice`, `Quot.sound`. `lake build` succeeds and
+`scripts/AxiomAudit.lean` passes for 4443 declarations. The proof follows the alternative route of
+`PAPER_REVIEW.md` §C′, not the paper's §5: Proposition 2.5 is replaced by `hessian_bound`, and the
+Campanato iteration of §5 is replaced by `schauder_small_radii` + `integral_eval_sq_half_ball`
+(see `PAPER_REVIEW.md` §C′; S1 is resolved as an obstacle to Theorem 1.1, while the
+intrinsic-Hessian statement of Prop. 2.5 is not claimed).
+
+| Module (`ConicalKahler/Schauder/`) | Main declarations |
+|---|---|
+| `Statement`, `VertexAt`, `ExpansionC2`, `ExpansionC2Aux`, `Euclid`, `Glue`, `FlattenMap`, `Regularity`, `EvalContinuous` | `vertex_expansion`, `contDiffOn_of_expansion`, `exists_local_rep_empty`, `exists_isRep`, `IsRep.contDiffOn_three` |
+| `Flatten`, `FlattenTransport`, `FlattenDeriv`, `FlattenTransportGeneral` | `flatten_transport`, `flatten_ball`, `eval_flatten`, `transport_isWeakSolution`, `fderiv_swarmPhi_facts` |
+| `HarmonicBound`, `ExplicitH2Bounds` | `explicitH2_bounds`, `harmonicBound_far`, `harmonicBound_near`, `harmonic_bound` |
+| `HarmonicHolder` | `harmonicHolder_far`, `harmonicHolder_near`, `harmonic_holder` |
+| `ProductBochnerBase/Aux/Frame/Cross/FirstOrder`, `ProductBochner` | `product_bochner` and the Bochner identities on products of cones |
+| `HessianBound`, `HessianVertexBase/Cutoff/Bochner/Smooth`, `HessianVertexGeneralAux` | `hessianBound_vertex_smooth`, `hessianBound_vertex`, `hessianBound_far`, `hessian_bound` |
+| `SmallRadiiAssembly`, `Main` | `schauder_small_radii`, `theorem_1_1` |
+
+Additional facts recorded in Milestone 15:
+- `ConicalKahlerTest/Schauder.lean` instantiates `theorem_1_1` on `C(S¹_{4π/3}) × ℝ` with
+  `μ = 1/2` and `α = 1/4`.
+- The estimate is stated for `0 < ρ ≤ 1/2` (`SchauderEstimate`). Estimate (1.2) cannot hold for all
+  `0 < ρ < 1` with a uniform constant: on `C(S¹_{2πβ}) × ℝ` take `u = R^N P_N(s/R)`,
+  `D = ∂_s²`, `x → (0,1)`, `ρ → 1` and `N → ∞` (`PAPER_REVIEW.md` §C′).
+- Not done here: the intrinsic-Hessian statement of Proposition 2.5; and the follow-up obligations
+  (a) `D U` is `α`-Hölder on `ball 0 1 ∩ reg` for the cone distance with the full Hölder norm of
+  `f` on the right-hand side, (b) `coneDist`/`ConeProduct` are the length distances of `g`,
+  (c) the remaining obligations listed below.
 
 ## Decisions affecting definitions
 
@@ -892,9 +935,12 @@ Proposition 3.4 (Milestone 13), and decay at the vertex with Lemmas 4.2, 4.3, 2.
    (Milestone 11); polar coordinates, the link Sobolev space and Lemma 3.1, homogeneous harmonic
    functions, vertex removability and Lemma 3.3 (Milestone 12); the completeness of `𝓗_{≤2+α}`
    (Prop. 3.4) and Corollary 3.5 for `𝓗_{≤2}` (Milestone 13); decay at the vertex, Lemmas 4.2,
-   4.3 and 2.7 (Milestone 14). Next: the `L²` Hessian bound (Prop. 2.5, by the localised Bochner
-   argument, `PAPER_REVIEW.md` §C), Lemmas 4.1 and 2.6, and the iteration of §5.
-   Smaller items:
+   4.3 and 2.7 (Milestone 14); **Theorem 1.1** (`theorem_1_1`) via the alternative proof
+   (`PAPER_REVIEW.md` §C′): vertex expansion, regularity, flattening, `harmonic_bound`,
+   `harmonic_holder`, `product_bochner`, `hessian_bound`, `schauder_small_radii` and
+   `integral_eval_sq_half_ball` (Milestone 15). Not used and not formalised: Proposition 2.5 for
+   the intrinsic Hessian, Lemmas 4.1 and 2.6, Prop. 5.1 and the iteration of §5.
+   Smaller items (still open):
    - interior regularity of weak solutions off `S` (Weyl lemma / Schauder for weak solutions);
    - orthogonality and `L²` convergence of the Fourier modes in `θ_a` (Parseval for `u`); not
      needed for Lemma 3.3 any more;

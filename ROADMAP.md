@@ -101,6 +101,12 @@ against `dV_g = (∏ β_a) · Lebesgue` in the paper's coordinates. The pointwis
   **not** use the flat developing coordinates `ρ e^{iβθ}` (`coneRadialChange`) for function
   spaces. They are not single-valued on the cone.
 
+**Proved (Milestone 15).** The theorem is formalised as `ConicalKahler.Sobolev.theorem_1_1`
+(statement `SchauderEstimate` in `ConicalKahler/Schauder/Statement.lean`), by a proof that does
+not use Proposition 2.5 or the §5 iteration; see `PAPER_REVIEW.md` §C′. The estimate is stated for
+`0 < ρ ≤ 1/2`: (1.2) cannot hold uniformly for all `0 < ρ < 1` (counterexample recorded in
+`PAPER_REVIEW.md` §C′).
+
 ---
 
 ## 3. Ingredients of the proof and their status
@@ -151,24 +157,24 @@ omitted) and `[C]` (cited from the literature).
 | Rellich: `W^{1,2}_0(Ω) ↪ L²(Ω)` compact | **Done** (Milestone 10): `rellich_H01`, `isCompactOperator_H01_fst` (bridge `memW01p_of_mem_H01`) | upstream `rellich_kondrachov_W01p_seq` (reused) |
 | norm equivalence (§2.1): Euclidean and intrinsic `W^{1,2}` | **Done**: `intrinsicNormSq_bounds` | |
 | Lemma 2.4, harmonic approximation | **Done** (Milestone 10). Direct proof with explicit `δ = λε/(4R²+1)`, uniform in the centre: `harmonic_approximation`, `cone_harmonic_approximation` (cone balls). The paper's compactness argument: `exists_tendsto_of_approx_solutions` (strong `W^{1,2}` convergence), `harmonic_approximation_of_compactness` | |
-| scaled estimates of §2.5.1 | **Partly done**: scaling of weak solutions, of the energy and of scaled norms; scaled Caccioppoli `exists_caccioppoli_ball_scaled` (Euclidean balls, any centre). The scaled Hessian estimate needs Prop. 2.5 | |
+| scaled estimates of §2.5.1 | **Done**: scaling of weak solutions, of the energy and of scaled norms; scaled Caccioppoli `exists_caccioppoli_ball_scaled` (Euclidean balls, any centre). The uniform `L²` Hessian bound is `hessian_bound` (Milestone 15), proved without Prop. 2.5 | |
 | spectral theorem for the Dirichlet problem on bounded domains (needed for Prop. 2.5) | **Done** (Milestone 10): `CoeffField.dirichletG` compact, symmetric, positive, injective; `dirichletG_eigenspaces_dense`, `finiteDimensional_eigenspace_dirichletG`, `dirichletG_eigen` | Mathlib `orthogonalComplement_iSup_eigenspaces_eq_bot` |
 | classical solutions off `S` in `W^{1,2}` are weak solutions, and conversely for `C²` weak solutions; `S` is removable for `W^{1,2}` | **Done** (Milestone 11): `cone_isWeakSolution_of_classical`, `cone_classical_of_isWeakSolution`, `mem_W12_of_regular` | `dense_testSubmodule_regular` (reused) |
 | rotation symmetry: weak solutions, the Dirichlet problem and the operator `G` commute with the rotations of each cone factor | **Done** (Milestone 11): `cone_isWeakSolution_rot`, `cone_dirichlet_rot_invariant`, `dirichletG_isoLp` | |
 | Lemma 3.1, spectral theorem on the link | **Done** (Milestone 12) for every conical coefficient field: `link_spectral`, `cone_link_spectral`. Rellich on the link via a shell (`isCompactOperator_linkFst`), density by Stone–Weierstrass (`denseRange_linkFst`), abstract form spectral theorem (`exists_hilbertBasis_eigenvectors`). Without `λ₀ < λ₁` (`PAPER_REVIEW.md` S6) | Mathlib `homeomorphUnitSphereProd`, `orthogonalComplement_iSup_eigenspaces_eq_bot` |
 | Lemma 3.2, maximum principle (used only in Lemma 3.3) | **Replaced** by energy uniqueness (Milestone 11): `eq_zero_of_isWeakSolution_zero_of_mem_H01` | `PAPER_REVIEW.md` S2 |
 | Lemma 3.3, expansion of `W^{1,2}` harmonic functions (suspected gap: continuity up to the boundary, `PAPER_REVIEW.md` S2) | **Done** (Milestone 12): `expansion`, `cone_expansion` (`d ≥ 2`, `L²(B_1)` convergence, orthogonal weakly harmonic terms). Proof by the Wronskian identity with radial test functions and Parseval on spheres; no maximum principle (S2 resolved). Supporting: `homogeneous_harmonic`, `isWeakSolution_of_punctured`, `wronskian`, `rayCoeff_eq` | `PAPER_REVIEW.md` S2 |
-| **Prop. 2.5**, interior `L²` Hessian bound; uses the cited Lipschitz bound for Dirichlet eigenfunctions [Mon17], [BKMR18, Prop. 5.4] | Planned. **The heaviest analytic input**, and the only deep external regularity result on the main line. The arXiv proof omits an outer boundary term, so its equalities are false (confirmed, `PAPER_REVIEW.md` V9). `W^{2,2}` must be intrinsic (V10). **Audit / possible repair, not proved:** `research_notes/PROPOSITION_2_5_AUDIT.md` and `PAPER_REVIEW.md` §C (localised Bochner argument) | |
-| local `C^{2,α}` regularity off the singular set | Planned | upstream `interiorSchauderEstimate_all` (interior Schauder on `ℂⁿ`) |
+| **Prop. 2.5**, interior `L²` Hessian bound; uses the cited Lipschitz bound for Dirichlet eigenfunctions [Mon17], [BKMR18, Prop. 5.4] | **Replaced** (Milestone 15) as an input to Theorem 1.1 by `hessian_bound` (`ConicalKahler/Schauder/HessianBound.lean`): for all `D ∈ 𝒟₂`, `∫_{B(p,cR)} |D U|² ≤ C(‖F‖² + R⁻⁴‖v‖²)`, by induction on the number of cone factors (vertex via `product_bochner` and a radial cut-off, far via flattening, general `L²` data by approximation and `H¹₀` residual solutions). The arXiv proof of Prop. 2.5 is not used (its equalities are false, `PAPER_REVIEW.md` V9); the intrinsic-Hessian statement of Prop. 2.5 is not formalised (`W^{2,2}` is intrinsic, V10). See `PAPER_REVIEW.md` C′ | |
+| local `C^{2,α}` regularity off the singular set | **Done** (Milestone 15): `exists_isRep`, `IsRep.contDiffOn_three` (`ConicalKahler/Schauder/Regularity.lean`), by induction using rotation and flattening; no literature regularity input | |
 
 ### 3.4 Campanato theory and the iteration
 
 | Ingredient | Status | Possible source |
 |---|---|---|
-| Lemma 2.6, Campanato ⇒ Hölder (uses doubling of `g`-balls) | Planned | EllipticPDE `Campanato.Haar.campanato_holderOnWith` (Euclidean balls). It needs transport to `d_g`-balls. |
+| Lemma 2.6, Campanato ⇒ Hölder (uses doubling of `g`-balls) | Not needed by the Milestone 15 proof of Theorem 1.1 (Campanato form only); remains unformalised | EllipticPDE `Campanato.Haar.campanato_holderOnWith` (Euclidean balls). It needs transport to `d_g`-balls. |
 | Lemma 2.7, summing increments over geometric scales | **Proved** (Milestone 14) for abstract ball families: `sum_increments`; Euclidean balls `ballFamily_euclidean` | |
 | Lemma 4.3, monotonicity near the vertex | **Proved** (Milestone 14): `cone_decay_near_vertex`, for arbitrary `U ⊆ B_{q+ε}`, `Ω ⊇ B_{1−ε}` | |
-| Prop. 5.1, key step; iteration of §5 | Planned | |
+| Prop. 5.1, key step; iteration of §5 | **Replaced** (Milestone 15): `schauder_small_radii` (`ConicalKahler/Schauder/Main.lean`) uses `telescope`, `hessian_bound`, `harmonic_holder` and `integral_eval_sq_half_ball`; `theorem_1_1` is proved without Prop. 5.1 | |
 
 ---
 
@@ -257,12 +263,18 @@ No incompatible dependency has been added.
    - Lemma 4.2 (monotonicity at the vertex).
    - Lemma 2.7 (summing increments over geometric scales).
    - These are the vertex-centred inputs of the Campanato iteration. They do not need Prop. 2.5.
-7. **The `L²` Hessian bound** (Prop. 2.5) (recommended Milestone 15), for the **intrinsic** Hessian, by the localised Bochner
-   argument (`PAPER_REVIEW.md` §C, `research_notes/PROPOSITION_2_5_AUDIT.md`). This is not the
-   arXiv proof, which has a false step (V9). Decide between formalising or assuming the Lipschitz
-   bound for eigenfunctions. State the passage to the operators of `𝒟₂` explicitly (two pure
-   conical operators need first-order control).
-8. **Campanato iteration** (Lemmas 2.6, 2.7, 4.1, 4.3, Prop. 5.1, §5).
+7. **The `L²` Hessian bound and Theorem 1.1** (Milestone 15, **done**): `hessian_bound` replaces
+   Prop. 2.5 for the coordinate operators `𝒟₂`, and `schauder_small_radii` together with
+   `integral_eval_sq_half_ball` proves `theorem_1_1`. The proof uses `product_bochner`,
+   `harmonic_bound`/`harmonic_holder`, `telescope`, flattening and vertex expansion; it does not
+   use Prop. 2.5 or the literature regularity results of §5. The intrinsic-Hessian statement of
+   Prop. 2.5, the localised Bochner argument of `PAPER_REVIEW.md` §C, and the `β < 1/2` pure
+   conical first-order control remain outside this proof.
+8. **Outstanding after Theorem 1.1**: (a) `D U` is `α`-Hölder on `ball 0 1 ∩ reg` for the cone
+   distance, with the full Hölder norm of `f` on the right-hand side; (b) `coneDist` and
+   `ConeProduct` are the length distances of `g`; (c) the remaining obligations in `STATUS.md`
+   (e.g. Fourier-mode Parseval, multiplicity one of the link eigenvalue `0`, geodesic-ball
+   Caccioppoli ratio `2`, and the items listed under “Decisions affecting definitions”).
 9. **The cone distance as a length distance**, wherever the proof needs geodesic properties of
    `d_g` beyond the formulas proved so far.
 

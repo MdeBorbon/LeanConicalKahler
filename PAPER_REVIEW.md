@@ -308,6 +308,11 @@ The confirmed errors are V9 and V10. The following are gaps, not errors.
   that are not even in each cone factor generally do not. For example `Δ_g x = (1 − 1/β²) cos θ / r`
   (V10). So off-centre balls need their own construction.
 
+**Resolved for Theorem 1.1 (Milestone 15, kernel-checked).** The formalisation proves Theorem 1.1
+without Proposition 2.5, by replacing it with the uniform `L²` Hessian estimate `hessian_bound`
+for the coordinate operators `D2Op`; see section C′. The intrinsic-Hessian statement of
+Proposition 2.5 itself is not claimed.
+
 ### S2. Lemma 3.3 (expansion of harmonic functions) (resolved in Lean, Milestone 12)
 
 The proof applies the maximum principle (Lemma 3.2), which needs continuity up to the boundary
@@ -465,6 +470,66 @@ The audit and this review agree: the evidence suggests that the interior Hessian
 recovered, but a complete repair has **not** been established.
 
 ---
+
+## C′. Theorem 1.1 proved, and S1 resolved (Milestone 15, kernel-checked)
+
+The repository proves Theorem 1.1 as `ConicalKahler.Sobolev.theorem_1_1`
+(statement `SchauderEstimate` in `ConicalKahler/Schauder/Statement.lean`, which is frozen and
+unchanged): for `0 < μ ≤ 1` with `μ ≤ holderExponentBound β_a` for every cone factor and
+`0 < α < μ`, there is `C = C(α, β, d)` such that for every weak solution `Δu = f` of a Hölder
+`f` on `B(0,2)`, every `x ∈ B(0,1)` and every `D ∈ 𝒟₂`, an `α`-Hölder constant `τ` satisfies the
+Campanato estimate on every cone ball `B(x,ρ)` with `0 < ρ ≤ 1/2`. The only axioms used are
+`propext`, `Classical.choice`, `Quot.sound`, and no `sorry` remains.
+
+The proof uses none of the literature regularity inputs of §5 of the paper and avoids
+Proposition 2.5 altogether. Its ingredients, all in `ConicalKahler/Schauder/`, are:
+
+1. **Vertex expansion and regularity.** `vertex_expansion` with `contDiffOn_of_expansion`
+   (`Euclid.lean`, `ExpansionC2.lean`) gives the local second-order expansion at a vertex;
+   `explicitH2_bounds` bounds the value, gradient and `D2Op` derivatives of the degree-`≤2`
+   explicit harmonic polynomials on every scale. `exists_isRep` and `IsRep.contDiffOn_three`
+   (`Regularity.lean`) are proved by induction on the number of cone factors, using rotation and
+   flattening (`Flatten.lean`, `FlattenMap.lean`); this replaces interior regularity off the
+   singular set. `exists_local_rep_empty` (`Euclid.lean`) closes the vertex-free base case.
+2. **Pointwise harmonic bounds.** `harmonic_bound` (`HarmonicBound.lean`) and
+   `harmonic_holder` (`HarmonicHolder.lean`) are proved by induction on the number of factors.
+   Far from the singular set one flattens one cone factor (`flatten_transport`, `eval_flatten`)
+   and applies the induction hypothesis. Near the singular set one chooses a maximal factor,
+   subtracts its degree-`≤2` vertex expansion, and controls the remainder by the far bound and the
+   explicit polynomials by `explicitH2_bounds`; the intermediate radii are rescaled. The same
+   decomposition with exponent `μ` proves the Hölder estimate.
+3. **Bochner identity without a boundary term.** `product_bochner` (`ProductBochner.lean`, with
+   `ProductBochnerAux/Frame/Cross/FirstOrder.lean`) proves the product-cone Bochner inequality on
+   the regular set, integrating the pointwise identities against compactly supported divergence
+   fields (`integral_divergence_eq_zero`, `circle_inequality`). There is no outer boundary term
+   and no eigenfunction expansion, so V9 is not used.
+4. **The uniform `L²` Hessian bound.** `hessian_bound` (`HessianBound.lean`, supported by
+   `HessianVertex*.lean` and `HessianVertexGeneralAux.lean`) states: for every `p`, `R > 0`,
+   weak solution `v` on `B(p,R)` and every `D ∈ 𝒟₂`, `D.eval U` is square-integrable on
+   `ball p (c R)` and its integral is bounded by `C(‖F‖² + R⁻⁴‖v.fst‖²)`. For smooth `F`
+   vanishing near the singular set at a vertex point, one applies `product_bochner` to `η U`
+   with a radial cut-off `η`; `IsRep.contDiffOn_three`, `harmonic_bound` on fixed-radius balls
+   near the singular set and compactness away from it bound the right-hand side, while
+   `exists_caccioppoli_ball_scaled` bounds the gradient term. The general `L²` right-hand side
+   follows by smooth approximation, `H¹₀` solutions of the residual and passage to the limit.
+   The induction on the number of factors uses flattening in the far case and the vertex point
+   with `HessianBoundAt.of_subball` in the near case.
+5. **Small radii and Theorem 1.1.** `schauder_small_radii` (`Main.lean`, with the provider
+   assembly `SmallRadiiAssembly.lean`) subtracts the quadratic correction `q` with `Δ q = 1`,
+   applies `telescope` on a unit ball, bounds the `H¹₀` pieces `w_k` by `hessian_bound` and the
+   harmonic pieces `h₀, G_k` by `harmonic_holder`, sums the dyadic geometric series, and then
+   covers the remaining radii up to `1/2` by a fixed finite net (`integral_eval_sq_half_ball`).
+   The test `ConicalKahlerTest/Schauder.lean` instantiates `theorem_1_1` on
+   `C(S¹_{4π/3}) × ℝ` with `μ = 1/2` and `α = 1/4`.
+
+Thus S1 is resolved in the sense needed for Theorem 1.1: the gap concerns Proposition 2.5,
+which the formal proof bypasses. The intrinsic-Hessian statement of Proposition 2.5 is not
+proved here.
+
+**The restriction `0 < ρ ≤ 1/2`.** Estimate (1.2) cannot hold for all `0 < ρ < 1` with a
+uniform constant: on `C(S¹_{2πβ}) × ℝ` take `u = R^N P_N(s/R)`, `D = ∂_s²`, `x → (0,1)`,
+`ρ → 1` and `N → ∞`. The formalisation therefore states the estimate for `0 < ρ ≤ 1/2`
+(`SchauderEstimate`), which is all the local conclusion needs.
 
 ## D. Remarks (imprecisions that do not affect correctness)
 

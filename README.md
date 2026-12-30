@@ -284,6 +284,52 @@ These results hold for every **conical** coefficient field on `ℝ^d` (`A(tx) = 
   and vertex monotonicity on every `B_R`.
 - **Lemma 2.7** for abstract ball families (`sum_increments`), instantiated for Euclidean balls.
 
+### Schauder estimates on products of cones (Theorem 1.1)
+
+The main theorem of M. de Borbon and G. Edwards, *Schauder estimates on products of cones*, is
+proved as `ConicalKahler.Sobolev.theorem_1_1` (statement `SchauderEstimate` in
+`ConicalKahler/Schauder/Statement.lean`):
+
+```lean
+ConicalKahler.Sobolev.theorem_1_1 :
+  ∀ {κ ι : Type} [Fintype κ] [Fintype ι] [DecidableEq κ] [DecidableEq ι] {d : ℕ} [NeZero d],
+  2 ≤ d → ∀ (β : κ → ConeAngle), (∀ a, (β a).beta < 1) →
+  ∀ (e : RealConeIndex κ ι ≃ Fin d) {μ α : ℝ},
+  μ ≤ 1 → (∀ a, μ ≤ holderExponentBound (β a).beta) → 0 < α → α < μ →
+  SchauderEstimate β e α
+```
+
+The estimate holds on every cone ball `B(x,ρ)` with `0 < ρ ≤ 1/2` for every
+`D ∈ 𝒟₂`, in the Campanato form with the cone distance; the constants depend only on `β`, `d`,
+`μ`, `α`. (Estimate (1.2) of the paper cannot hold uniformly for all `0 < ρ < 1`; the
+counterexample is recorded in `PAPER_REVIEW.md` §C′.)
+
+The proof is in `ConicalKahler/Schauder/` and uses none of the literature regularity inputs of
+§5 of the paper. Its main steps are:
+- **Vertex expansion and regularity**: `vertex_expansion`, `contDiffOn_of_expansion`,
+  `explicitH2_bounds`; `exists_isRep` and `IsRep.contDiffOn_three` by induction on the number of
+  cone factors (`Euclid.lean`, `Regularity.lean`), using rotations and flattening
+  (`flatten_transport`, `flatten_ball`, `eval_flatten`).
+- **Pointwise bounds**: `harmonic_bound` and `harmonic_holder` (`HarmonicBound.lean`,
+  `HarmonicHolder.lean`), by induction: far from the singular set flatten a cone factor; near it
+  subtract the degree-`≤2` vertex expansion and use `explicitH2_bounds`.
+- **Bochner on products of cones**: `product_bochner` (`ProductBochner.lean`), a boundary-free
+  Bochner inequality on the regular set (`integral_divergence_eq_zero`, `circle_inequality`).
+- **Uniform `L²` Hessian bound**: `hessian_bound` (`HessianBound.lean`), for every `D ∈ 𝒟₂` and
+  centre `p`, `∫_{B(p,cR)} |D U|² ≤ C(‖F‖² + R⁻⁴‖v‖²)`. At a vertex it applies
+  `product_bochner` to a radial cut-off of `U`; the general `L²` right-hand side passes by smooth
+  approximation and `H¹₀` residual solutions. Far and near points use flattening and
+  `HessianBoundAt.of_subball`.
+- **Small radii and Theorem 1.1**: `schauder_small_radii` and `integral_eval_sq_half_ball`
+  (`Main.lean`, `SmallRadiiAssembly.lean`) use `telescope` after subtracting a quadratic
+  correction, `hessian_bound` for the `H¹₀` pieces, `harmonic_holder` for the harmonic pieces, and
+  a fixed finite net for the remaining radii up to `1/2`.
+
+`ConicalKahlerTest/Schauder.lean` instantiates `theorem_1_1` on `C(S¹_{4π/3}) × ℝ` with
+`μ = 1/2` and `α = 1/4`. `scripts/AxiomAudit.lean` verifies that all 4443 `ConicalKahler.*`
+declarations depend only on `propext`, `Classical.choice` and `Quot.sound`. Issues of the paper
+and the new proof are described in `PAPER_REVIEW.md` (§C′).
+
 ## Normalisation conventions
 
 We use the upstream conventions without change.
@@ -393,6 +439,13 @@ We use the upstream conventions without change.
 | `ConicalKahlerTest/VertexDecay.lean` | decay at the vertex, Lemma 4.3 and Lemma 2.7 on `C(S¹_{4π/3}) × ℝ` |
 | `ConicalKahlerTest/Completeness.lean` | Fischer identity, density, Proposition 3.4 with `μ = 1/2`, the expansion with the gap, Corollary 3.5 on `C(S¹_{4π/3}) × ℝ` |
 | `ConicalKahlerTest/PaperChecks.lean` | Lean checks of the verified items of `PAPER_REVIEW.md` |
+| `ConicalKahlerTest/Schauder.lean` | Theorem 1.1 on `C(S¹_{4π/3}) × ℝ` with `μ = 1/2`, `α = 1/4` |
+| `ConicalKahler/Schauder/Statement.lean`, `Main.lean` | frozen statement `SchauderEstimate`; `schauder_small_radii` and `theorem_1_1` |
+| `ConicalKahler/Schauder/{VertexAt,ExpansionC2,ExpansionC2Aux,Euclid,Glue,FlattenMap,Regularity,EvalContinuous}.lean` | vertex expansion, `C²` from expansion, local representatives, `exists_isRep`, `IsRep.contDiffOn_three` |
+| `ConicalKahler/Schauder/{Flatten,FlattenTransport,FlattenDeriv,FlattenTransportGeneral}.lean` | flattening map, transport of weak solutions, `eval_flatten` |
+| `ConicalKahler/Schauder/{HarmonicBound,HarmonicHolder,ExplicitH2Bounds}.lean` | `harmonic_bound`, `harmonic_holder`, explicit degree-`≤2` bounds |
+| `ConicalKahler/Schauder/ProductBochner*.lean` | Bochner identities on products of cones |
+| `ConicalKahler/Schauder/{HessianBound,HessianVertex*,SmallRadiiAssembly}.lean` | vertex/far/near `hessian_bound`, small-radii assembly |
 | `scripts/AxiomAudit.lean` | fails unless every declaration uses only the standard axioms |
 
 ## Building
