@@ -17,6 +17,8 @@ Free of `sorry`, also in everything they use (`#print axioms`): `vertex_expansio
 ## Proved from the reduced list
 
 - `ProductBochner.contDiffOn_frameD`
+- `ProductBochner.eval_eq_frameD`
+- `ProductBochner.integral_frameDiv_eq_zero`
 - `ProductBochner.integral_lap_sq`
 
 ## Open
@@ -25,7 +27,6 @@ Free of `sorry`, also in everything they use (`#print axioms`): `vertex_expansio
 |---|---|---|
 | `FlattenTransport.lean` | `transport_isWeakSolution`, `fderiv_swarmPhi_facts` | `flatten_transport` |
 | `Euclid.lean` | `expansion_at_centre_empty`, `exists_local_rep_empty` | `exists_isRep_empty` |
-| `ProductBochner.lean` | `eval_eq_frameD`, `integral_frameDiv_eq_zero` | the identities below |
 | `ProductBochner.lean` | `integral_lap_mul_lap`, `integral_lap_mul_ss`, `integral_ss_mul_ss`, `exists_first_order_bound` | `product_bochner` |
 | `HarmonicBound.lean` | `explicitH2_bounds`, `harmonicBound_far`, `harmonicBound_near` | `harmonic_bound` |
 | `HarmonicHolder.lean` | `harmonicHolder_far`, `harmonicHolder_near` | `harmonic_holder` |

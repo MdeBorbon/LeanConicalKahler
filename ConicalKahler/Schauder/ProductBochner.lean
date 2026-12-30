@@ -2,6 +2,7 @@ module
 
 public import ConicalKahler.Schauder.ProductBochnerBase
 public import ConicalKahler.Schauder.ProductBochnerAux
+public import ConicalKahler.Schauder.ProductBochnerFrame
 public import ConicalKahler.Schauder.FlattenMap
 
 @[expose] public section
@@ -158,7 +159,7 @@ theorem contDiffOn_frameD (β : κ → ConeAngle) (k : ConeVar κ ι) {n : ℕ}
     ContDiffOn ℝ n (frameD β k v) (regularModel κ ι) :=
   contDiffOn_frameD_m9 β k hv
 
-/-- **Open.** The operators of `𝒟₂` in the frame. For `c` near `polarOf y` the value of
+/-- The operators of `𝒟₂` in the frame. For `c` near `polarOf y` the value of
 `frameD β k v` at `c.toModel` is given by the same formula at `c`: `pd k` of `c ↦ v c.toModel` is
 `2π`-periodic in the angles (`pd_add_of_periodic`). -/
 theorem eval_eq_frameD (β : κ → ConeAngle) {v : RealConeModel κ ι → ℝ}
@@ -179,18 +180,18 @@ theorem eval_eq_frameD (β : κ → ConeAngle) {v : RealConeModel κ ι → ℝ}
     (∀ a h, (D2Op.θθPure a h : D2Op β ι).eval v y =
       (β a).beta ^ 2 * frameD β (.θ a) (frameD β (.θ a) v) y) ∧
     (∀ a h, (D2Op.rθPure a h : D2Op β ι).eval v y =
-      (β a).beta * (frameD β (.r a) (frameD β (.θ a) v) y + ‖y.cone a‖⁻¹ * frameD β (.θ a) v y)) := by
-  sorry
+      (β a).beta * (frameD β (.r a) (frameD β (.θ a) v) y + ‖y.cone a‖⁻¹ * frameD β (.θ a) v y)) :=
+  eval_eq_frameD_m5 β hv hy
 
-/-- **Open.** On the regular part `frameDiv β g` is the divergence of the vector field
+/-- On the regular part `frameDiv β g` is the divergence of the vector field
 `∑_k g_k E_k`, where `E_k` are the frame fields (the angular one is `β_a⁻¹` times the Euclidean unit
 vector). Then use `integral_divergence_eq_zero`. -/
 theorem integral_frameDiv_eq_zero (β : κ → ConeAngle) {g : ConeVar κ ι → RealConeModel κ ι → ℝ}
     (hg : ∀ k, ContDiffOn ℝ 1 (g k) (regularModel κ ι))
     (hb : ∃ M : ℝ, ∀ k, ∀ y ∈ regularModel κ ι, |g k y| ≤ M)
     (hs : ∃ R : ℝ, ∀ k y, R < ‖y‖ → g k y = 0) (hi : Integrable (frameDiv β g)) :
-    ∫ y, frameDiv β g y = 0 := by
-  sorry
+    ∫ y, frameDiv β g y = 0 :=
+  integral_frameDiv_eq_zero_m5 β hg hb hs hi
 
 /-- **Open.** Two cone factors `j = a`, `k = b`. Identity (i) of the plan: the difference of the
 integrands is `frameDiv β g` with `g_Z = (L_k v) (Z v)` for the fields `Z` of `j` and
