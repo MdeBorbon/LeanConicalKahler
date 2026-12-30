@@ -2,6 +2,7 @@ module
 
 public import ConicalKahler.Schauder.FlattenMap
 public import ConicalKahler.Schauder.FlattenDeriv
+public import ConicalKahler.Schauder.FlattenTransportGeneral
 
 /-!
 # Weak solutions under flattening
@@ -29,7 +30,7 @@ local notation "𝔼" => EuclideanSpace ℝ (Fin d)
 
 /-! ### `flatten_transport` -/
 
-/-- **Open.** Weak solutions under a diffeomorphism `Φ : Ω → Ω'` with constant Jacobian `J`.
+/-- Weak solutions under a diffeomorphism `Φ : Ω → Ω'` with constant Jacobian `J`.
 
 Put `F' = F ∘ Ψ` and `v' = (u ∘ Ψ, (DΨ)ᵀ (∇u ∘ Ψ))`. The change of variables is
 `MeasureTheory.integral_image_eq_integral_abs_det_fderiv_smul`. `φ ↦ φ ∘ Φ`, extended by `0`, maps
@@ -49,8 +50,8 @@ theorem transport_isWeakSolution [NeZero d] {c c' : CoeffField 𝔼 volume} {Ω 
     ∃ (F' : Lp ℝ 2 (volume.restrict Ω')) (v' : L2Pair volume Ω'), c'.IsWeakSolution F' v' ∧
       (∀ᵐ x ∂volume.restrict Ω, F' (Φ x) = F x) ∧
       (∀ᵐ x ∂volume.restrict Ω, v'.fst (Φ x) = v.fst x) ∧
-      ‖F'‖ ^ 2 = J * ‖F‖ ^ 2 ∧ ‖v'.fst‖ ^ 2 = J * ‖v.fst‖ ^ 2 := by
-  sorry
+      ‖F'‖ ^ 2 = J * ‖F‖ ^ 2 ∧ ‖v'.fst‖ ^ 2 = J * ‖v.fst‖ ^ 2 :=
+  transport_isWeakSolution_m3 hΩ hΩ' hΦ hΨ hΦm hΨm hl hr hJ hdet hM hM' hA hv
 
 /-- The derivative of the flattening map. At `w ≠ 0` with `u = w / ‖w‖` the derivative of
 `develop t` sends `u` to `develop t u` and `I * u` to `t • (I * develop t u)`; the other directions
