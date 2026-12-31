@@ -197,7 +197,9 @@ are globally defined, unlike the flat developing coordinates `r e^{iβθ}`
 - **The spectral theorem for the Dirichlet problem**: the solution operator is compact, symmetric,
   positive and injective, and its eigenspaces span `L²(Ω)` (`CoeffField.dirichletG_eigenspaces_dense`);
   it has an `ℕ`-indexed Hilbert basis of eigenvectors with eigenvalues `μ_n → 0`
-  (`CoeffField.exists_nat_dirichletG_eigenbasis`, `SpectralSequence.lean`).
+  (`CoeffField.exists_nat_dirichletG_eigenbasis`, `SpectralSequence.lean`), and the sequence can
+  be rearranged to be antitone with finite upper level sets
+  (`CoeffField.exists_sorted_dirichletG_eigenbasis`, `SortedSpectralSequence.lean`).
 
 ### Weak harmonic functions on the models
 
@@ -395,6 +397,7 @@ We use the upstream conventions without change.
 | `ConicalKahler/Laplacian/Model.lean` | `laplaceBeltrami`; Laplacian of products of cones; harmonic functions |
 | `ConicalKahler/Laplacian/ProductNormalization.lean` | `laplaceBeltrami = ½ paperLaplacian` for the full product in real coordinates |
 | `ConicalKahler/Laplacian/IntrinsicHessian.lean` | polar/orthonormal-frame intrinsic Hessian: Christoffel symbols, symmetry, trace = `paperLaplacian`, formulas (4.1)–(4.2) for `Re y_a` |
+| `ConicalKahler/Laplacian/IntrinsicHessianOps.lean` | dictionary `𝒟₂` ↔ orthonormal-frame intrinsic Hessian components, mixed terms, `C²` symmetric order, §S1 identities |
 | `ConicalKahler/Laplacian/ConeHarmonic.lean` | `ρ^{k/β} cos kθ`, `ρ^{k/β} sin kθ`: harmonicity, homogeneity, derivative bounds |
 | `ConicalKahler/Real/ConeFactor.lean` | one cone factor in the paper's real coordinates: metric, Gram determinant, `realConeChart` bridge |
 | `ConicalKahler/Real/ConeDistance.lean` | hinges, the cone distance, `ConeTwo` metric space, Euclidean comparison |
@@ -424,6 +427,7 @@ We use the upstream conventions without change.
 | `ConicalKahler/Sobolev/ConeBallCaccioppoli.lean` | ratio-2 Caccioppoli on geodesic balls via `d_g`-Lipschitz cut-offs |
 | `ConicalKahler/Sobolev/Spectral.lean` | Dirichlet solution operator, spectral theorem |
 | `ConicalKahler/Real/D2Linear.lean` | locality and linearity of `pd` and `𝒟₂`; quadratic monomials |
+| `ConicalKahler/Real/BadScales.lean` | counting core of Lemma 4.1: finitely many bad scales with an explicit uniform bound |
 | `ConicalKahler/Sobolev/Classical.lean` | integration by parts off `S`, removability of `S`, classical ⇔ weak solutions, energy uniqueness |
 | `ConicalKahler/Sobolev/ExplicitHarmonic.lean` | `IsClassicalHarmonic`; the explicit harmonic functions are weakly harmonic |
 | `ConicalKahler/Sobolev/Corollary35.lean` | the paper's list of `𝓗_{≤2}`, Corollary 3.5 for its span |
@@ -433,6 +437,7 @@ We use the upstream conventions without change.
 | `ConicalKahler/Sobolev/Polar.lean` | polar coordinates on `ℝ^d`, the radial projection, homogeneous extensions |
 | `ConicalKahler/Sobolev/FormSpectral.lean` | spectral theorem for coercive symmetric forms with compact dense embedding |
 | `ConicalKahler/Sobolev/SpectralSequence.lean` | `ℕ`-indexed eigenbasis and eigenvalue sequence for compact symmetric operators and `dirichletG` |
+| `ConicalKahler/Sobolev/SortedSpectralSequence.lean` | antitone rearrangement of the Dirichlet eigenvalue sequence, finite upper level sets |
 | `ConicalKahler/Sobolev/Link.lean` | conical coefficient fields, the link Sobolev space, the link form, Rellich on the link |
 | `ConicalKahler/Sobolev/LinkSpectral.lean` | tangential gradients, density, link eigenfunctions, Lemma 3.1 |
 | `ConicalKahler/Sobolev/LinkEigenZero.lean` | multiplicity one of link eigenvalue `0` |

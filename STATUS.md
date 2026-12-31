@@ -723,7 +723,9 @@ All entries are kernel-checked. Files `Sobolev/VertexDecay`, `Sobolev/Campanato`
   (2.1); they are now proved in `Schauder/ConeCampanato.lean` (`m2_coneProduct_volume_bounds`,
   `m2_coneProduct_ballFamily`, `m2_coneProduct_volume_doubling_real`).
 - **Not done in this milestone:**
-  - Lemma 4.1 (finitely many bad scales);
+  - Lemma 4.1 (finitely many bad scales) — the counting core is now proved in
+    `Real/BadScales.lean` (`badScales_finite`, `badScales_ncard_le`, `exists_goodScale`);
+    the geometric closeness to a model ball is not;
   - Prop. 5.1 and the iteration;
   - Prop. 2.5.
   Lemma 2.6 (Campanato ⇒ Hölder for cone balls) is proved in `Schauder/ConeCampanato.lean`.
@@ -773,6 +775,8 @@ Additional facts recorded in Milestone 15:
   `ConicalKahler/Laplacian/IntrinsicHessian.lean`: polar and orthonormal-frame definitions,
   symmetry, trace = `paperLaplacian`, formulas (4.1) for `Re(y_a)`, unboundedness near the
   vertex, radial Hessian components, and the divergent `L²` integral (4.2) for `β ≠ 1`.
+  The full `𝒟₂` ↔ orthonormal-frame Hessian dictionary, including mixed terms and the §S1
+  identities, is proved in `ConicalKahler/Laplacian/IntrinsicHessianOps.lean`.
 - Still not done: the intrinsic-Hessian statement of Proposition 2.5; follow-up (c) the remaining
   obligations listed below.
 
@@ -986,8 +990,8 @@ Proposition 3.4 (Milestone 13), and decay at the vertex with Lemmas 4.2, 4.3, 2.
    `integral_eval_sq_half_ball` (Milestone 15). Not used and not formalised in Milestone 15:
    Proposition 2.5 for the intrinsic Hessian, Lemma 4.1, Prop. 5.1 and the iteration of §5
    (Lemma 2.6 is proved in `Schauder/ConeCampanato.lean`, item 11).
-   Smaller item (still open):
-   - sortedness/monotonicity of the eigenvalue sequence.
+   The eigenvalue sequence can be rearranged into an antitone sequence with finite upper
+   level sets (`CoeffField.exists_sorted_dirichletG_eigenbasis`, `Sobolev/SortedSpectralSequence.lean`).
 7. **Smaller items from Milestone 8.** Full `γ`-Hölder continuity of `r^γ cos θ` for the cone
    distance is proved in `Real/RadialHolder.lean` (`radialCosFn_coneDist_holder`,
    `holderNearVertex_radialCosFn`).
@@ -996,6 +1000,8 @@ Proposition 3.4 (Milestone 13), and decay at the vertex with Lemmas 4.2, 4.3, 2.
 9. **Eigenvalue sequence of `G`.** An `ℕ`-indexed Hilbert basis of eigenvectors with positive
    eigenvalues `μ_n → 0` (Dirichlet eigenvalues `μ_n⁻¹ → ∞`) and finite nonzero multiplicities is
    proved in `Sobolev/SpectralSequence.lean` (`CoeffField.exists_nat_dirichletG_eigenbasis`).
+   The sequence has an antitone rearrangement with finite upper level sets
+   (`CoeffField.exists_sorted_dirichletG_eigenbasis`, `Sobolev/SortedSpectralSequence.lean`).
 10. **Interior regularity off `S`.** Weak solutions with `C^∞` right-hand side and cone angles
     `β_a ≤ 1` are `C^∞` on the open regular part: `Schauder/InteriorSmooth.lean`
     (`exists_isRep_contDiffOn_infty`, `IsRep.contDiffOn_infty`, and the weakly harmonic case

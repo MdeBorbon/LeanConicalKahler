@@ -30,6 +30,7 @@ public import ConicalKahler.Laplacian.ConeHarmonic
 public import ConicalKahler.Laplacian.Model
 public import ConicalKahler.Laplacian.ProductNormalization
 public import ConicalKahler.Laplacian.IntrinsicHessian
+public import ConicalKahler.Laplacian.IntrinsicHessianOps
 public import ConicalKahler.Real.ConeFactor
 public import ConicalKahler.Real.ConeDistance
 public import ConicalKahler.Real.Product
@@ -43,6 +44,7 @@ public import ConicalKahler.Real.Bridge
 public import ConicalKahler.Real.BridgeWhole
 public import ConicalKahler.Real.Normalisation
 public import ConicalKahler.Real.D2Linear
+public import ConicalKahler.Real.BadScales
 public import ConicalKahler.Sobolev.H1
 public import ConicalKahler.Sobolev.Elliptic
 public import ConicalKahler.Sobolev.Caccioppoli
@@ -67,6 +69,7 @@ public import ConicalKahler.Sobolev.FourierParseval
 public import ConicalKahler.Sobolev.Polar
 public import ConicalKahler.Sobolev.FormSpectral
 public import ConicalKahler.Sobolev.SpectralSequence
+public import ConicalKahler.Sobolev.SortedSpectralSequence
 public import ConicalKahler.Sobolev.Link
 public import ConicalKahler.Sobolev.LinkSpectral
 public import ConicalKahler.Sobolev.Homogeneous
