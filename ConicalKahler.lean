@@ -55,6 +55,7 @@ public import ConicalKahler.Sobolev.ConeLaplacian
 public import ConicalKahler.Sobolev.Capacity
 public import ConicalKahler.Sobolev.LogCutoffEnergy
 public import ConicalKahler.Sobolev.LogCutoffLaplacian
+public import ConicalKahler.Sobolev.LogCutoffLaplacianFinset
 public import ConicalKahler.Sobolev.Restrict
 public import ConicalKahler.Sobolev.Rellich
 public import ConicalKahler.Sobolev.Intrinsic
