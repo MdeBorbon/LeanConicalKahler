@@ -388,6 +388,7 @@ We use the upstream conventions without change.
 | `ConicalKahler/Cone/ChartInvariance.lean` | smooth-divisor chart invariance for `0 < β ≤ 1` (one-label case) |
 | `ConicalKahler/Cone/AngleRestriction.lean` | the shear test: failure for `β > 1`, success for `β ≤ 1` |
 | `ConicalKahler/Cone/AdmissibleChange.lean` | cone-admissible changes of adapted charts (`β > 1`): equivalence relation, restriction, `ConeComparableIn` invariance, `β ≤ 1` reduction, shear not admissible |
+| `ConicalKahler/Cone/SNCAdmissibleChange.lean` | SNC cone-admissible chart changes, SNC restriction/transport, open-subset SNC cone condition |
 | `ConicalKahler/Cone/Kahler.lean` | `ConeKahlerForm`, Kähler–Einstein equation on `X \ D` |
 | `ConicalKahler/Cone/Restriction.lean` | restriction/transport: Ricci-form naturality, Kähler–Einstein restriction, open-subset cone condition `IsConeAlongOn`, `ConeKahlerFormOn` |
 | `ConicalKahler/Cone/FlatCone.lean` | polar coordinates, radial change, isometry with the flat cone, holonomy, lengths |

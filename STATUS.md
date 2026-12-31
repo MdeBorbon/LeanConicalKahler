@@ -972,8 +972,11 @@ Proposition 3.4 (Milestone 13), and decay at the vertex with Lemmas 4.2, 4.3, 2.
    With a single `β_i > 1` it fails for arbitrary charts (shear counterexample). For smooth
    divisors the interface `ConeAdmissibleChange` is formalised in `Cone/AdmissibleChange.lean`
    (equivalence relation, restriction closure, `ConeComparableIn` invariance, reduction to
-   `forall_chart_of_le_one` for `β ≤ 1`, and non-admissibility of the shear); the SNC version
-   and whole-atlas assembly remain open.
+   `forall_chart_of_le_one` for `β ≤ 1`, and non-admissibility of the shear). The SNC version
+   is formalised in `Cone/SNCAdmissibleChange.lean` (`SNCAdmissibleChange` with label matching,
+   transport of `SNCConeComparableIn`, reduction to Milestone 6 for all angles `≤ 1`, smooth
+   reduction and shear non-admissibility, and the open-subset SNC cone condition). Whole-atlas
+   assembly remains open.
 3. **Stronger regularity** (spec §3.5): `IsAsymptoticCone`, weighted Hölder, conormal and
    polyhomogeneous interfaces. None of these is implied by `IsConeAlong`. Milestone 3 gives a form
    with `IsConeAlong` that is not Ricci-flat. The plan for the Schauder estimates of de

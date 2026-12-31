@@ -12,6 +12,7 @@ public import ConicalKahler.Cone.ChartMetric
 public import ConicalKahler.Cone.Comparison
 public import ConicalKahler.Cone.AngleRestriction
 public import ConicalKahler.Cone.AdmissibleChange
+public import ConicalKahler.Cone.SNCAdmissibleChange
 public import ConicalKahler.Cone.Kahler
 public import ConicalKahler.Cone.Restriction
 public import ConicalKahler.Analysis.HyperplaneMaps
