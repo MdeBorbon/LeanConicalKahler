@@ -605,8 +605,12 @@ constant (du Bois-Reymond). The second root `r^{2−d−δ}` never appears, beca
 - **Explicit link eigenfunctions** are proved in `Sobolev/LinkEigenExplicit.lean`:
   `linkEigen_singleCone_cos`, `linkEigen_singleCone_sin` give the angular modes `cos kθ`, `sin kθ`
   on a single 2D cone with eigenvalue `(k/β)²` (`β ≤ k`), and `linkEigen_euclCoord` gives the
-  Euclidean coordinate `s_i` with eigenvalue `d − 1`. Explicit join Jacobi bases and
-  multiplicities remain not formalised.
+  Euclidean coordinate `s_i` with eigenvalue `d − 1`. `Sobolev/LinkEigenspace.lean` proves that
+  every fixed-eigenvalue link eigenspace is finite-dimensional, and that on a product cone with
+  `β_a ≤ 1` the component space for eigenvalue `D(D+d−2)` is exactly the span of the explicit
+  `harmConeLink β e D` (`cone_linkEigenComponentSpace_eq_span_harmConeLink`,
+  `finiteDimensional_span_harmConeLink`, `IsLinkEigen.fst_mem_span_harmConeLink`). Explicit join
+  Jacobi bases and explicit multiplicity counts remain not formalised.
 - **Proposition 3.4 (completeness of `𝓗_{≤2+α}`) is not proved** (proved in Milestone 13, without the join separation of variables). Lemma 3.3 reduces it to the
   identification of the link eigenfunctions with `λ ≤ (2 + μ)(2 + μ + d − 2)`. That needs the
   separation of variables on the join `S¹_{β_1} * ⋯ * S^{k−1}`, which is not formalised.
@@ -972,7 +976,12 @@ Proposition 3.4 (Milestone 13), and decay at the vertex with Lemmas 4.2, 4.3, 2.
 3. **Stronger regularity** (spec §3.5): `IsAsymptoticCone`, weighted Hölder, conormal and
    polyhomogeneous interfaces. None of these is implied by `IsConeAlong`. Milestone 3 gives a form
    with `IsConeAlong` that is not Ricci-flat. The plan for the Schauder estimates of de
-   Borbon–Edwards, including the function spaces they use, is in `ROADMAP.md` §5.
+   Borbon–Edwards, including the function spaces they use, is in `ROADMAP.md` §5. Now partly
+   formalised in `Cone/Asymptotic.lean`: the uniform fixed-chart predicate `ConeAsymptoticIn`
+   and existential `IsAsymptoticCone`, `IsAsymptoticCone → IsConeAlong`, asymptoticity of the
+   model and of `perturbedConeForm`, and an identity-chart `IsConeAlong` non-asymptotic example
+   (`2 • model`). Still open: chart invariance/normalisation, global strictness, weighted Hölder,
+   conormal and polyhomogeneous interfaces.
 4. **The cone distance as a length distance.** Milestone 8 constructs the cone (with its vertex)
    as a metric space in the paper's real coordinates (`ConeTwo`, `ConeProduct`), with a formally
    defined distance. The distance is the infimum of `g`-lengths of `C¹` (respectively
@@ -1030,7 +1039,10 @@ Proposition 3.4 (Milestone 13), and decay at the vertex with Lemmas 4.2, 4.3, 2.
     `m2_coneProduct_campanato_holder`, `m2_coneProduct_campanato_holder_le_one`,
     `m2_coneProduct_campanato_holder_ball`, `m2_coneTwo_campanato_holder`), together with
     cone-ball Ahlfors bounds, real doubling and a `BallFamily` instance
-    (`m2_coneProduct_ballFamily`). No a.e. equality `g' = g` or §5 iteration is claimed.
+    (`m2_coneProduct_ballFamily`). The a.e. identification `g' =ᵐ[volume.restrict (ball 0 1)] g` is
+    proved by Euclidean Lebesgue differentiation in `Schauder/ConeCampanatoAE.lean`
+    (`m7_campanato_holder_of_comparable_ae`, `m7_coneProduct_campanato_holder_ae`); no §5
+    iteration or weighted-volume version is claimed.
 
 ## Blockers
 

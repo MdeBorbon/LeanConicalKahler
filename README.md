@@ -394,6 +394,7 @@ We use the upstream conventions without change.
 | `ConicalKahler/Analysis/RadialCalculus.lean` | rules for computing `g' + s g''` |
 | `ConicalKahler/Cone/Separable.lean` | Kähler forms `i∂∂̄ ∑ g_j(|z_j|²)` and their Ricci forms |
 | `ConicalKahler/Cone/QuasiIsometricExample.lean` | a quasi-isometric cone metric that is not Ricci-flat |
+| `ConicalKahler/Cone/Asymptotic.lean` | uniform asymptotic cone condition `IsAsymptoticCone`; model and perturbed form asymptotic; identity-chart strictness example |
 | `ConicalKahler/Manifold/HolomorphicChart.lean` | `HolChart`: holomorphic charts outside the selected atlas |
 | `ConicalKahler/Cone/SelectedChart.lean` | agreement with upstream `metricInChart`; transformation law |
 | `ConicalKahler/Divisors/SNC.lean` | `SNCChart`, `SNCDivisor`, components, local weights, coordinate SNC |
@@ -453,6 +454,7 @@ We use the upstream conventions without change.
 | `ConicalKahler/Sobolev/Homogeneous.lean` | radial averages, tangentiality, product rule, `ρ^δ φ` weakly harmonic off the vertex |
 | `ConicalKahler/Sobolev/HomogeneousLinkEigen.lean` | converse: homogeneous weak harmonic functions on `B₁` give link eigenfunctions |
 | `ConicalKahler/Sobolev/LinkEigenExplicit.lean` | punctured converse and explicit link eigenfunctions (`cos kθ`, `sin kθ`, Euclidean coordinate) |
+| `ConicalKahler/Sobolev/LinkEigenspace.lean` | finite-dimensional link eigenspaces; eigenspace at `D(D+d−2)` spanned by `harmConeLink` |
 | `ConicalKahler/Sobolev/Expansion.lean` | vertex removability, `ρ^δ φ` on balls, Wronskian identity, radial test functions, key identity |
 | `ConicalKahler/Sobolev/HarmonicExpansion.lean` | ray coefficients, radial ODE, Parseval on spheres, Lemma 3.3 |
 | `ConicalKahler/Sobolev/ConeLink.lean` | the cone Laplacian is conical; Lemmas 3.1 and 3.3 for products of cones |
@@ -462,6 +464,7 @@ We use the upstream conventions without change.
 | `ConicalKahler/Sobolev/Completeness.lean` | orthogonality of degrees, completeness, Proposition 3.4, Corollary 3.5 for `𝓗_{≤2}` |
 | `ConicalKahler/Sobolev/Campanato.lean` | `L²` norms on sets, scaled norms, ball families, Lemma 2.7 |
 | `ConicalKahler/Schauder/ConeCampanato.lean` | Campanato–Morrey for cone balls (Lemma 2.6), cone-ball volume bounds, `BallFamily` |
+| `ConicalKahler/Schauder/ConeCampanatoAE.lean` | a.e. identification `g' = g` of the Campanato representative on the unit ball |
 | `ConicalKahler/Sobolev/VertexDecay.lean` | Parseval on balls, Lemma 4.2, the projection onto `𝓗_{≤2}`, scaling, Lemma 4.3 |
 | `ConicalKahlerTest/Model.lean` | the specification's concrete tests (`n = 1`, `β = 1`, `n = 2`, SNC) |
 | `ConicalKahlerTest/Divisor.lean` | divisor and cone-condition tests; `z₀ ↦ z₀²` is not an adapted chart |

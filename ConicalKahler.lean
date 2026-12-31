@@ -20,6 +20,7 @@ public import ConicalKahler.Analysis.RadialCalculus
 public import ConicalKahler.Cone.FlatCone
 public import ConicalKahler.Cone.Separable
 public import ConicalKahler.Cone.QuasiIsometricExample
+public import ConicalKahler.Cone.Asymptotic
 public import ConicalKahler.Manifold.HolomorphicChart
 public import ConicalKahler.Cone.SelectedChart
 public import ConicalKahler.Divisors.SNC
@@ -86,6 +87,7 @@ public import ConicalKahler.Sobolev.ConePolyFn
 public import ConicalKahler.Sobolev.ConePolyDense
 public import ConicalKahler.Sobolev.Completeness
 public import ConicalKahler.Sobolev.HomogeneousLinkEigen
+public import ConicalKahler.Sobolev.LinkEigenspace
 public import ConicalKahler.Sobolev.LinkEigenExplicit
 public import ConicalKahler.Sobolev.LinkEigenZero
 public import ConicalKahler.Sobolev.Campanato
@@ -113,6 +115,7 @@ public import ConicalKahler.Schauder.HessianVertexSmooth
 public import ConicalKahler.Schauder.Main
 public import ConicalKahler.Schauder.HolderEstimate
 public import ConicalKahler.Schauder.ConeCampanato
+public import ConicalKahler.Schauder.ConeCampanatoAE
 public import ConicalKahler.Schauder.ProductBochner
 public import ConicalKahler.Schauder.ProductBochnerAux
 public import ConicalKahler.Schauder.ProductBochnerBase
