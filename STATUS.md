@@ -218,6 +218,7 @@ corrections to `ROADMAP.md` are made:
 | formula in the paper's polar coordinates with `θ ∈ ℝ/2πℤ` | `angle_polarMap_eq_abs_toReal`, `coneDist_polarMap` |
 | locally the flat distance in developing coordinates | `coneDist_polarMap_eq_developing` |
 | distance to the vertex is `r`; along rays `|t − s||p|`; dilations and rotations; `β = 1` is Euclidean | `coneDist_vertex`, `coneDist_radial`, `coneDist_mul_left`, `coneDist_one` |
+| **radial segments are minimizing**: their `paperConeMetric` length equals `coneDist`, and every admissible competitor is at least as long | `curveLength_radialSegment`, `admissible_radialSegment`, `curveLength_radialSegment_le`, `curveLength_radialRay` (`Real/RadialMinimizing.lean`) |
 | Euclidean comparison: `β|p−q| ≤ d ≤ |p−q|` (`β ≤ 1`); `|p−q| ≤ d ≤ (πβ/2)|p−q|` (`β ≥ 1`) | `mul_norm_sub_le_coneDist`, `coneDist_le_norm_sub`, `norm_sub_le_coneDist`, `coneDist_le_mul_norm_sub`, `coneDist_bounds` |
 | balls: `B_E(w,ρ) ⊆ B_d(w,ρ) ⊆ B_E(w,ρ/β)`; vertex balls are Euclidean; same topology | `ConeTwo.ball_subset_of_le_one`, `ConeTwo.ball_vertex`, `ConeTwo.homeomorph` |
 
@@ -937,8 +938,9 @@ Proposition 3.4 (Milestone 13), and decay at the vertex with Lemmas 4.2, 4.3, 2.
    as a metric space in the paper's real coordinates (`ConeTwo`, `ConeProduct`), with a formally
    defined distance. The distance is the infimum of `g`-lengths of `C¹` (respectively
    piecewise-`C¹`) curves (`Real/LengthDistance.lean`, `coneDist_eq_sInf_curveLength`,
-   `coneProduct_dist_eq_sInf_prodLength`). Still missing:
-   - minimality of radial segments (their length equals the distance, `coneDist_radial`);
+   `coneProduct_dist_eq_sInf_prodLength`). Radial segments are minimizing in one cone:
+   `Real/RadialMinimizing.lean` (`curveLength_radialSegment`, `curveLength_radialSegment_le`,
+   `curveLength_radialRay`). Still missing:
    - the identification with the metric completion of `(ℂ \ {0}, g_β)`: for the formal cone
      distances this is now proved in `Real/ConeCompletion.lean` (`coneTwo_completeSpace`,
      `coneProduct_completeSpace`, `exists_isometryEquiv_completion_puncturedCone`,

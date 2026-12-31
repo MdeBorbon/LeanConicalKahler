@@ -141,7 +141,7 @@ omitted) and `[C]` (cited from the literature).
 | Ingredient | Status |
 |---|---|
 | `(min β)² g_ℝ^m ≤ g ≤ g_ℝ^m` (eq. (2.1)) | **Proved**: `productConeMetric_bounds_of_le_one` (and `productConeMetric_bounds` for any angles) |
-| distance `d_g`, comparison with the Euclidean distance, ball inclusions | **Proved for the formal distance** `coneDist` / `ConeProduct`: `ConeProduct.dist_bounds_of_le_one`, `ConeProduct.ball_subset_of_le_one`, `ConeProduct.ball_of_cone_eq_zero` (balls centred at the vertex are Euclidean), `ConeProduct.dist_smul`, `ConeProduct.homeomorph`. **Length distance**: proved in `Real/LengthDistance.lean` (`coneDist_eq_sInf_curveLength`, `coneProduct_dist_eq_sInf_prodLength`), over `C¹` resp. piecewise-`C¹` curves. |
+| distance `d_g`, comparison with the Euclidean distance, ball inclusions | **Proved for the formal distance** `coneDist` / `ConeProduct`: `ConeProduct.dist_bounds_of_le_one`, `ConeProduct.ball_subset_of_le_one`, `ConeProduct.ball_of_cone_eq_zero` (balls centred at the vertex are Euclidean), `ConeProduct.dist_smul`, `ConeProduct.homeomorph`. **Length distance**: proved in `Real/LengthDistance.lean` (`coneDist_eq_sInf_curveLength`, `coneProduct_dist_eq_sInf_prodLength`), over `C¹` resp. piecewise-`C¹` curves. Radial segments are minimizing for one cone (`Real/RadialMinimizing.lean`). |
 | geometry of balls in the 2D cone after cuts (App. A.1; the constant `c_β` has a typo, `PAPER_REVIEW.md` V6) | Partly: locally flat in developing coordinates (`coneDist_polarMap_eq_developing`); distance to the opposite ray (`PaperChecks`) |
 | Lemma 4.1: finitely many bad scales | Planned (elementary given App. A.1) |
 | `dV_g = (∏ β_a) dx` | **Proved**: `productConeVolume_eq`, `map_ofLp_productConeVolume` |

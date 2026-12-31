@@ -395,6 +395,7 @@ We use the upstream conventions without change.
 | `ConicalKahler/Real/Product.lean` | `RealConeModel`, product metric, volume, `ConeProduct` metric space, balls |
 | `ConicalKahler/Real/ConeCompletion.lean` | completeness and metric completion of the cone/product metrics |
 | `ConicalKahler/Real/LengthDistance.lean` | `coneDist` and `ConeProduct` as infima of `g`-lengths of `C¹` / piecewise-`C¹` curves |
+| `ConicalKahler/Real/RadialMinimizing.lean` | radial segments in the 2D cone are minimizing for `coneDist` |
 | `ConicalKahler/Real/D2.lean` | polar coordinates, `pd`, `Δ_β`, `D2Op` (`𝒟₂`), harmonic examples, Hölder sharpness |
 | `ConicalKahler/Real/RadialHolder.lean` | global `γ`-Hölder continuity of `r^γ cos θ` for the cone distance |
 | `ConicalKahler/Real/Bridge.lean` | Kähler model → real model; `ω(v, Jv) = 2 g_paper` |
