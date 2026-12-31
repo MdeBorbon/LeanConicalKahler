@@ -398,6 +398,7 @@ We use the upstream conventions without change.
 | `ConicalKahler/Cone/Asymptotic.lean` | uniform asymptotic cone condition `IsAsymptoticCone`; model and perturbed form asymptotic; identity-chart strictness example |
 | `ConicalKahler/Manifold/HolomorphicChart.lean` | `HolChart`: holomorphic charts outside the selected atlas |
 | `ConicalKahler/Cone/SelectedChart.lean` | agreement with upstream `metricInChart`; transformation law |
+| `ConicalKahler/Divisors/HolomorphicSection.lean` | holomorphic regular section → smooth divisor: local normal form `χ x 0 = F x`, `smoothDivisor_of_regularHolomorphicSection` |
 | `ConicalKahler/Divisors/SNC.lean` | `SNCChart`, `SNCDivisor`, components, local weights, coordinate SNC |
 | `ConicalKahler/Cone/SNCComparison.lean` | SNC cone condition, SNC model, smooth case as specialization |
 | `ConicalKahler/Cone/Dilation.lean` | cone dilations; homothety `q ↦ λ² q` of every product of cones |

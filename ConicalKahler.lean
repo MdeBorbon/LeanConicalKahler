@@ -8,6 +8,7 @@ public import ConicalKahler.Cone.Model
 public import ConicalKahler.Cone.ModelRicci
 public import ConicalKahler.Cone.Standard
 public import ConicalKahler.Divisors.AdaptedChart
+public import ConicalKahler.Divisors.HolomorphicSection
 public import ConicalKahler.Cone.ChartMetric
 public import ConicalKahler.Cone.Comparison
 public import ConicalKahler.Cone.AngleRestriction

@@ -1005,6 +1005,11 @@ Proposition 3.4 (Milestone 13), and decay at the vertex with Lemmas 4.2, 4.3, 2.
    alone does not preserve pairwise global cone distances.
    No global Riemannian manifold instance is constructed.
 5. **Bridge** `smoothDivisor_of_regularHolomorphicSection` (holomorphic implicit function theorem).
+   Proved in `Divisors/HolomorphicSection.lean` for a regular holomorphic function
+   `F : E n → ℂ`: `exists_regularSection_chart` gives a holomorphic chart with
+   `χ x 0 = F x`, `smoothDivisor_of_regularHolomorphicSection` produces the `SmoothDivisor n (E n)`
+   with carrier `{F = 0}`, plus non-vacuity examples. Scope: trivial complex line bundle over
+   `E n`, not general holomorphic line bundles over manifolds or global topology.
 6. **Schauder theory** (`ROADMAP.md`). Done: the real models, the formal cone distance, `dV_g`
    and `𝒟₂` (Milestone 8); `W^{1,2}`, `W^{1,2}_0`, weak solutions, Friedrichs–Poincaré,
    existence and uniqueness, Caccioppoli and density (Milestone 9); Rellich, Lemma 2.4 (uniform in
