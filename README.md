@@ -436,6 +436,7 @@ We use the upstream conventions without change.
 | `ConicalKahler/Sobolev/LinkSpectral.lean` | tangential gradients, density, link eigenfunctions, Lemma 3.1 |
 | `ConicalKahler/Sobolev/LinkEigenZero.lean` | multiplicity one of link eigenvalue `0` |
 | `ConicalKahler/Sobolev/Homogeneous.lean` | radial averages, tangentiality, product rule, `ρ^δ φ` weakly harmonic off the vertex |
+| `ConicalKahler/Sobolev/HomogeneousLinkEigen.lean` | converse: homogeneous weak harmonic functions on `B₁` give link eigenfunctions |
 | `ConicalKahler/Sobolev/Expansion.lean` | vertex removability, `ρ^δ φ` on balls, Wronskian identity, radial test functions, key identity |
 | `ConicalKahler/Sobolev/HarmonicExpansion.lean` | ray coefficients, radial ODE, Parseval on spheres, Lemma 3.3 |
 | `ConicalKahler/Sobolev/ConeLink.lean` | the cone Laplacian is conical; Lemmas 3.1 and 3.3 for products of cones |

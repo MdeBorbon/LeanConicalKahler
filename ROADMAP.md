@@ -247,8 +247,9 @@ No incompatible dependency has been added.
    `λ = δ(δ + d − 2)` give weakly harmonic `ρ^δ φ`, and the vertex is removable for `d ≥ 2`;
    Lemma 3.3 by the Wronskian identity, the radial ODE and Parseval. Orthogonality and `L²`
    convergence of the Fourier modes in `θ_a` (not needed for Lemma 3.3) are proved in
-   `Sobolev/FourierParseval.lean`; not done: the converse "homogeneous harmonic ⇒ link
-   eigenfunction" beyond what Lemma 3.3 gives. See `STATUS.md`.
+   `Sobolev/FourierParseval.lean`; the converse "homogeneous harmonic ⇒ link eigenfunction" is
+   proved in `Sobolev/HomogeneousLinkEigen.lean` (`exists_linkPair_isLinkEigen_of_homogeneous`).
+   See `STATUS.md`.
 6. **Completeness of `𝓗_{≤2+α}`** (Prop. 3.4) (Milestone 13, **done**).
    - The separation of variables on the join was replaced by a completeness argument for an
      explicit family. Harmonic cone polynomials are weakly harmonic, and by the Fischer

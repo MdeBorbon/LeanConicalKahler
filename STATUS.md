@@ -594,6 +594,11 @@ constant (du Bois-Reymond). The second root `r^{2−d−δ}` never appears, beca
 - **Multiplicity one of `λ = 0`** is proved in `Sobolev/LinkEigenZero.lean`
   (`linkEigen_zero_ae_eq_const`, `linkZeroSpace_eq_span_one`, `linkEigen_zero_eq_smul_const`, and
   the cone versions `cone_linkEigen_zero_ae_eq_const`, `cone_linkEigen_zero_eq_smul_const`).
+- **The converse "homogeneous harmonic ⇒ link eigenfunction"** is proved in
+  `Sobolev/HomogeneousLinkEigen.lean` (`exists_linkPair_isLinkEigen_of_homogeneous`): a weakly
+  harmonic function on the unit ball that is homogeneous of degree `δ ≥ 0` has link component
+  in the eigenspace with eigenvalue `δ(δ + d − 2)` (whole unit ball; no punctured version or
+  canonicity of `Γ` claimed).
 - **Proposition 3.4 (completeness of `𝓗_{≤2+α}`) is not proved** (proved in Milestone 13, without the join separation of variables). Lemma 3.3 reduces it to the
   identification of the link eigenfunctions with `λ ≤ (2 + μ)(2 + μ + d − 2)`. That needs the
   separation of variables on the join `S¹_{β_1} * ⋯ * S^{k−1}`, which is not formalised.
