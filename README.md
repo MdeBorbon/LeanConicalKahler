@@ -427,6 +427,7 @@ We use the upstream conventions without change.
 | `ConicalKahler/Sobolev/LogCutoffEnergy.lean` | explicit `O(1/n)` energy bound for the all-strata logarithmic cut-off and small-energy limits on fixed balls |
 | `ConicalKahler/Sobolev/LogCutoffLaplacian.lean` | Euclidean coordinate Laplacian and gradient of the product logarithmic cutoff: explicit `O(1/n)` L¹ bound and limits to 0 on fixed balls |
 | `ConicalKahler/Sobolev/LogCutoffLaplacianFinset.lean` | the same L¹ Laplacian and gradient bounds/limits for an arbitrary `Finset κ` of cutoff factors |
+| `ConicalKahler/Sobolev/ConeCutoffLaplacian.lean` | cone divergence-form Laplacian of the cutoff equals the Euclidean coordinate Laplacian at regular points; Lebesgue and `coneVolume` L¹ bounds and limits |
 | `ConicalKahler/Sobolev/Restrict.lean` | restriction to subdomains, smooth cut-off functions |
 | `ConicalKahler/Sobolev/Rellich.lean` | bridge to upstream `MemW01p`, Rellich compactness, compact embedding |
 | `ConicalKahler/Sobolev/Intrinsic.lean` | metric gradient, `dV_g` on `ℝ^d`, intrinsic `W^{1,2}` norm and its equivalence |
