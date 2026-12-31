@@ -445,6 +445,7 @@ We use the upstream conventions without change.
 | `ConicalKahler/Sobolev/ConePolyDense.lean` | products of angular modes, density of cone polynomials on the link (Stone–Weierstrass) |
 | `ConicalKahler/Sobolev/Completeness.lean` | orthogonality of degrees, completeness, Proposition 3.4, Corollary 3.5 for `𝓗_{≤2}` |
 | `ConicalKahler/Sobolev/Campanato.lean` | `L²` norms on sets, scaled norms, ball families, Lemma 2.7 |
+| `ConicalKahler/Schauder/ConeCampanato.lean` | Campanato–Morrey for cone balls (Lemma 2.6), cone-ball volume bounds, `BallFamily` |
 | `ConicalKahler/Sobolev/VertexDecay.lean` | Parseval on balls, Lemma 4.2, the projection onto `𝓗_{≤2}`, scaling, Lemma 4.3 |
 | `ConicalKahlerTest/Model.lean` | the specification's concrete tests (`n = 1`, `β = 1`, `n = 2`, SNC) |
 | `ConicalKahlerTest/Divisor.lean` | divisor and cone-condition tests; `z₀ ↦ z₀²` is not an adapted chart |

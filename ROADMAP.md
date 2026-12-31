@@ -172,7 +172,7 @@ omitted) and `[C]` (cited from the literature).
 
 | Ingredient | Status | Possible source |
 |---|---|---|
-| Lemma 2.6, Campanato ⇒ Hölder (uses doubling of `g`-balls) | Not needed by the Milestone 15 proof of Theorem 1.1 (Campanato form only); remains unformalised | EllipticPDE `Campanato.Haar.campanato_holderOnWith` (Euclidean balls). It needs transport to `d_g`-balls. |
+| Lemma 2.6, Campanato ⇒ Hölder (uses doubling of `g`-balls) | **Proved** (post-FINISH, `Schauder/ConeCampanato.lean`): transported to `ConeProduct`/`ConeTwo` cone balls on the unit ball and locally on arbitrary Euclidean balls, with explicit constants, cone-ball Ahlfors volume bounds and a `BallFamily` instance. Not needed by the Milestone 15 proof of Theorem 1.1 (Campanato form only). | `m7_campanato_holder_unit`; `m2_coneProduct_campanato_holder`, `m2_coneProduct_campanato_holder_ball`, `m2_coneTwo_campanato_holder` |
 | Lemma 2.7, summing increments over geometric scales | **Proved** (Milestone 14) for abstract ball families: `sum_increments`; Euclidean balls `ballFamily_euclidean` | |
 | Lemma 4.3, monotonicity near the vertex | **Proved** (Milestone 14): `cone_decay_near_vertex`, for arbitrary `U ⊆ B_{q+ε}`, `Ω ⊇ B_{1−ε}` | |
 | Prop. 5.1, key step; iteration of §5 | **Replaced** (Milestone 15): `schauder_small_radii` (`ConicalKahler/Schauder/Main.lean`) uses `telescope`, `hessian_bound`, `harmonic_holder` and `integral_eval_sq_half_ball`; `theorem_1_1` is proved without Prop. 5.1 | |

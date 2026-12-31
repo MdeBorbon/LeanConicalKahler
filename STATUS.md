@@ -714,13 +714,14 @@ All entries are kernel-checked. Files `Sobolev/VertexDecay`, `Sobolev/Campanato`
   for `u = 0`. `0 ≤ α` is assumed (the paper has `0 < α`).
 - **Lemma 2.7** is proved for abstract ball families. It is instantiated for Euclidean balls only;
   geodesic balls of the cone need the volume bounds `v₀ρ^m ≤ Vol(B(x,ρ)) ≤ v₁ρ^m`, which follow from
-  (2.1) but are not formalised.
+  (2.1); they are now proved in `Schauder/ConeCampanato.lean` (`m2_coneProduct_volume_bounds`,
+  `m2_coneProduct_ballFamily`, `m2_coneProduct_volume_doubling_real`).
 - **Not done in this milestone:**
   - Lemma 4.1 (finitely many bad scales);
-  - Lemma 2.6 (Campanato ⇒ Hölder);
   - Prop. 5.1 and the iteration;
   - Prop. 2.5.
-  (Milestone 15 proves Theorem 1.1 without these four items.)
+  Lemma 2.6 (Campanato ⇒ Hölder for cone balls) is proved in `Schauder/ConeCampanato.lean`.
+  (Milestone 15 proves Theorem 1.1 without these items.)
 
 ## Milestone 15: Schauder estimates on products of cones (Theorem 1.1): COMPLETE
 
@@ -972,8 +973,9 @@ Proposition 3.4 (Milestone 13), and decay at the vertex with Lemmas 4.2, 4.3, 2.
    4.3 and 2.7 (Milestone 14); **Theorem 1.1** (`theorem_1_1`) via the alternative proof
    (`PAPER_REVIEW.md` §C′): vertex expansion, regularity, flattening, `harmonic_bound`,
    `harmonic_holder`, `product_bochner`, `hessian_bound`, `schauder_small_radii` and
-   `integral_eval_sq_half_ball` (Milestone 15). Not used and not formalised: Proposition 2.5 for
-   the intrinsic Hessian, Lemmas 4.1 and 2.6, Prop. 5.1 and the iteration of §5.
+   `integral_eval_sq_half_ball` (Milestone 15). Not used and not formalised in Milestone 15:
+   Proposition 2.5 for the intrinsic Hessian, Lemma 4.1, Prop. 5.1 and the iteration of §5
+   (Lemma 2.6 is proved in `Schauder/ConeCampanato.lean`, item 11).
    Smaller item (still open):
    - sortedness/monotonicity of the eigenvalue sequence.
 7. **Smaller items from Milestone 8.** Full `γ`-Hölder continuity of `r^γ cos θ` for the cone
@@ -989,6 +991,13 @@ Proposition 3.4 (Milestone 13), and decay at the vertex with Lemmas 4.2, 4.3, 2.
     (`exists_isRep_contDiffOn_infty`, `IsRep.contDiffOn_infty`, and the weakly harmonic case
     `exists_isRep_contDiffOn_infty_of_isWeakSolution_zero`). Only `C²` is claimed for merely
     Hölder right-hand sides (existing `exists_isRep`); nothing at the vertex or boundary.
+11. **Lemma 2.6 (Campanato ⇒ Hölder for cone balls).** The Euclidean Campanato–Morrey theorem is
+    transported to `ConeProduct` and `ConeTwo` with explicit constants, both on the unit ball and
+    locally on arbitrary Euclidean balls (`Schauder/ConeCampanato.lean`,
+    `m2_coneProduct_campanato_holder`, `m2_coneProduct_campanato_holder_le_one`,
+    `m2_coneProduct_campanato_holder_ball`, `m2_coneTwo_campanato_holder`), together with
+    cone-ball Ahlfors bounds, real doubling and a `BallFamily` instance
+    (`m2_coneProduct_ballFamily`). No a.e. equality `g' = g` or §5 iteration is claimed.
 
 ## Blockers
 

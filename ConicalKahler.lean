@@ -102,6 +102,7 @@ public import ConicalKahler.Schauder.HessianVertexGeneralAux
 public import ConicalKahler.Schauder.HessianVertexSmooth
 public import ConicalKahler.Schauder.Main
 public import ConicalKahler.Schauder.HolderEstimate
+public import ConicalKahler.Schauder.ConeCampanato
 public import ConicalKahler.Schauder.ProductBochner
 public import ConicalKahler.Schauder.ProductBochnerAux
 public import ConicalKahler.Schauder.ProductBochnerBase
