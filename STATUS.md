@@ -508,8 +508,11 @@ tests in `ConicalKahlerTest/WeakHarmonic` (model `C(S¹_{4π/3}) × ℝ`, `β = 
   the radial/spherical part (the link eigenfunctions, Lemma 3.1) and the convergence of the
   expansion. Orthogonality and `L²` convergence of the Fourier modes in `θ_a` are proved in
   `Sobolev/FourierParseval.lean` (`fourierMode_parseval`, `fourierMode_expansion`).
-- **Interior regularity off `S` is not proved.** `cone_classical_of_isWeakSolution` assumes that
-  `u` is `C²` off `S`; there is no Weyl lemma or Schauder theory for weak solutions yet.
+- **Interior regularity off `S` is not proved in this milestone.** `cone_classical_of_isWeakSolution`
+  assumes that `u` is `C²` off `S`. Later, `Schauder/Regularity.lean` proved `C²`/`C³` for weak
+  solutions, and `Schauder/InteriorSmooth.lean` proves `C^∞` off `S` when the right-hand side is
+  `C^∞` (`exists_isRep_contDiffOn_infty`, `IsRep.contDiffOn_infty`), including the weakly
+  harmonic case; vertex and boundary regularity remain not claimed.
 - The weak harmonicity of `r^{k/β} cos kθ` is proved for `β ≤ k` (bounded gradient); this covers the
   paper's range `β < 1` for all `k ≥ 1`.
 - Corollary 3.5's bound uses Lebesgue measure on `B_1`; `dV_g = (∏β_a) dx` changes only `C`.
@@ -966,8 +969,7 @@ Proposition 3.4 (Milestone 13), and decay at the vertex with Lemmas 4.2, 4.3, 2.
    `harmonic_holder`, `product_bochner`, `hessian_bound`, `schauder_small_radii` and
    `integral_eval_sq_half_ball` (Milestone 15). Not used and not formalised: Proposition 2.5 for
    the intrinsic Hessian, Lemmas 4.1 and 2.6, Prop. 5.1 and the iteration of §5.
-   Smaller items (still open):
-   - interior regularity of weak solutions off `S` (Weyl lemma / Schauder for weak solutions);
+   Smaller item (still open):
    - sortedness/monotonicity of the eigenvalue sequence.
 7. **Smaller items from Milestone 8.** Full `γ`-Hölder continuity of `r^γ cos θ` for the cone
    distance is proved in `Real/RadialHolder.lean` (`radialCosFn_coneDist_holder`,
@@ -977,6 +979,11 @@ Proposition 3.4 (Milestone 13), and decay at the vertex with Lemmas 4.2, 4.3, 2.
 9. **Eigenvalue sequence of `G`.** An `ℕ`-indexed Hilbert basis of eigenvectors with positive
    eigenvalues `μ_n → 0` (Dirichlet eigenvalues `μ_n⁻¹ → ∞`) and finite nonzero multiplicities is
    proved in `Sobolev/SpectralSequence.lean` (`CoeffField.exists_nat_dirichletG_eigenbasis`).
+10. **Interior regularity off `S`.** Weak solutions with `C^∞` right-hand side and cone angles
+    `β_a ≤ 1` are `C^∞` on the open regular part: `Schauder/InteriorSmooth.lean`
+    (`exists_isRep_contDiffOn_infty`, `IsRep.contDiffOn_infty`, and the weakly harmonic case
+    `exists_isRep_contDiffOn_infty_of_isWeakSolution_zero`). Only `C²` is claimed for merely
+    Hölder right-hand sides (existing `exists_isRep`); nothing at the vertex or boundary.
 
 ## Blockers
 

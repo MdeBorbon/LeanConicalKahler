@@ -108,6 +108,7 @@ public import ConicalKahler.Schauder.ProductBochnerCross
 public import ConicalKahler.Schauder.ProductBochnerFirstOrder
 public import ConicalKahler.Schauder.ProductBochnerFrame
 public import ConicalKahler.Schauder.Regularity
+public import ConicalKahler.Schauder.InteriorSmooth
 public import ConicalKahler.Schauder.SmallRadiiAssembly
 public import ConicalKahler.Schauder.Statement
 public import ConicalKahler.Schauder.Telescope

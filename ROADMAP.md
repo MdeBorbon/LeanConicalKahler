@@ -160,6 +160,7 @@ omitted) and `[C]` (cited from the literature).
 | scaled estimates of §2.5.1 | **Done**: scaling of weak solutions, of the energy and of scaled norms; scaled Caccioppoli `exists_caccioppoli_ball_scaled` (Euclidean balls, any centre). The uniform `L²` Hessian bound is `hessian_bound` (Milestone 15), proved without Prop. 2.5 | |
 | spectral theorem for the Dirichlet problem on bounded domains (needed for Prop. 2.5) | **Done** (Milestone 10): `CoeffField.dirichletG` compact, symmetric, positive, injective; `dirichletG_eigenspaces_dense`, `finiteDimensional_eigenspace_dirichletG`, `dirichletG_eigen` | Mathlib `orthogonalComplement_iSup_eigenspaces_eq_bot` |
 | classical solutions off `S` in `W^{1,2}` are weak solutions, and conversely for `C²` weak solutions; `S` is removable for `W^{1,2}` | **Done** (Milestone 11): `cone_isWeakSolution_of_classical`, `cone_classical_of_isWeakSolution`, `mem_W12_of_regular` | `dense_testSubmodule_regular` (reused) |
+| interior regularity off `S` for weak solutions with `C^∞` right-hand side (`β_a ≤ 1`) | **Proved**: `exists_isRep_contDiffOn_infty`, `IsRep.contDiffOn_infty`, weakly harmonic case `exists_isRep_contDiffOn_infty_of_isWeakSolution_zero` | `Schauder/InteriorSmooth` |
 | rotation symmetry: weak solutions, the Dirichlet problem and the operator `G` commute with the rotations of each cone factor | **Done** (Milestone 11): `cone_isWeakSolution_rot`, `cone_dirichlet_rot_invariant`, `dirichletG_isoLp` | |
 | Lemma 3.1, spectral theorem on the link | **Done** (Milestone 12) for every conical coefficient field: `link_spectral`, `cone_link_spectral`. Rellich on the link via a shell (`isCompactOperator_linkFst`), density by Stone–Weierstrass (`denseRange_linkFst`), abstract form spectral theorem (`exists_hilbertBasis_eigenvectors`). Without `λ₀ < λ₁` (`PAPER_REVIEW.md` S6) | Mathlib `homeomorphUnitSphereProd`, `orthogonalComplement_iSup_eigenspaces_eq_bot` |
 | Lemma 3.2, maximum principle (used only in Lemma 3.3) | **Replaced** by energy uniqueness (Milestone 11): `eq_zero_of_isWeakSolution_zero_of_mem_H01` | `PAPER_REVIEW.md` S2 |
@@ -233,11 +234,12 @@ No incompatible dependency has been added.
    intrinsic norm and `div(g⁻¹∇u) = Δ_paper`; Lemma 2.4 uniform in the centre (and the paper's
    compactness argument); dilations, scaled norms and the scaled Caccioppoli inequality; the
    spectral theorem for the Dirichlet problem. See `STATUS.md`.
-4. **Weak harmonic functions on the models** (Milestone 11, **done** except interior regularity):
+4. **Weak harmonic functions on the models** (Milestone 11, **done**):
    classical ⇔ weak solutions off `S`; the explicit harmonic functions are weakly harmonic;
    Corollary 3.5 for the span of the paper's list; energy uniqueness; rotations, the symmetric
-   Dirichlet problem and the Fourier modes in `θ_a`. Interior regularity off `S` (Weyl's lemma) was
-   not attempted. See `STATUS.md`.
+   Dirichlet problem and the Fourier modes in `θ_a`. Interior regularity off `S` (Weyl's lemma)
+   was not attempted here; it is proved for `C^∞` right-hand sides in
+   `Schauder/InteriorSmooth.lean`. See `STATUS.md`.
 5. **The link and Lemma 3.3** (Milestone 12, **done** except the Fourier-mode item): polar
    coordinates; Lemma 3.1 on the link for conical coefficient fields (link functions on the
    Euclidean sphere, `W^{1,2}(link)` by homogeneous extension to shells, Rellich on a shell,

@@ -317,7 +317,8 @@ The proof is in `ConicalKahler/Schauder/` and uses none of the literature regula
 - **Vertex expansion and regularity**: `vertex_expansion`, `contDiffOn_of_expansion`,
   `explicitH2_bounds`; `exists_isRep` and `IsRep.contDiffOn_three` by induction on the number of
   cone factors (`Euclid.lean`, `Regularity.lean`), using rotations and flattening
-  (`flatten_transport`, `flatten_ball`, `eval_flatten`).
+  (`flatten_transport`, `flatten_ball`, `eval_flatten`); all-order bootstrap to `C^∞` off `S`
+  (`InteriorSmooth.lean`).
 - **Pointwise bounds**: `harmonic_bound` and `harmonic_holder` (`HarmonicBound.lean`,
   `HarmonicHolder.lean`), by induction: far from the singular set flatten a cone factor; near it
   subtract the degree-`≤2` vertex expansion and use `explicitH2_bounds`.
@@ -462,6 +463,7 @@ We use the upstream conventions without change.
 | `ConicalKahlerTest/Schauder.lean` | Theorem 1.1 on `C(S¹_{4π/3}) × ℝ` with `μ = 1/2`, `α = 1/4` |
 | `ConicalKahler/Schauder/Statement.lean`, `Main.lean` | frozen statement `SchauderEstimate`; `schauder_small_radii` and `theorem_1_1` |
 | `ConicalKahler/Schauder/{VertexAt,ExpansionC2,ExpansionC2Aux,Euclid,Glue,FlattenMap,Regularity,EvalContinuous}.lean` | vertex expansion, `C²` from expansion, local representatives, `exists_isRep`, `IsRep.contDiffOn_three` |
+| `ConicalKahler/Schauder/InteriorSmooth.lean` | interior `C^∞` regularity off `S` for weak solutions with `C^∞` right-hand side |
 | `ConicalKahler/Schauder/{Flatten,FlattenTransport,FlattenDeriv,FlattenTransportGeneral}.lean` | flattening map, transport of weak solutions, `eval_flatten` |
 | `ConicalKahler/Schauder/{HarmonicBound,HarmonicHolder,ExplicitH2Bounds}.lean` | `harmonic_bound`, `harmonic_holder`, explicit degree-`≤2` bounds |
 | `ConicalKahler/Schauder/ProductBochner*.lean` | Bochner identities on products of cones |
