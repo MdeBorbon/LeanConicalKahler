@@ -33,7 +33,7 @@ The paper and this project normalise differently. Every entry below is backed by
 | the **flat developing coordinates** `ρ e^{iβθ}`, in which the metric is Euclidean; they use the angle `βθ`, so they are defined only locally or on the universal cover (the deck transformation `θ ↦ θ + 2π` acts by rotation through `2πβ`) | `coneRadialChange (r, θ) = (r^β, βθ)`, developing map `ζ ↦ e^{βζ}` | `coneRadialChange_add_two_pi`, `exp_mul_add_two_pi_I` (Milestone 3) |
 | complex coordinate `z = (βr)^{1/β} e^{iθ}` (corrected; §5.1 and App. A.2 contain typos) | ours is `z_ours = β^{-1/β} z_paper`: `ρ = \|z_ours\|^β` and `q = β² \|z_ours\|^{2β-2}\|dz_ours\|²` | `transverseConeMetric_rescale` (`PaperChecks`); see `PAPER_REVIEW.md` V2 |
 | polar coordinates `(r_a, θ_a, s_i)` of the real model, `θ_a ∈ ℝ/2πℤ` | `PolarPoint κ ι` (lifted angles), `PolarPoint.toModel` | `PolarPoint.toModel_update_theta_add_two_pi` |
-| the cone distance `d_g` (the paper: geodesic distance of `g`) | `coneDist β` (one factor, formula of the Euclidean cone), `ConeTwo β`, `ConeProduct β ι` (`L²` product) — **formally defined**; not yet proved to be the length distance of `g` | `coneDist_polarMap`, `coneDist_vertex`, `ConeProduct.dist_mk` |
+| the cone distance `d_g` (the paper: geodesic distance of `g`) | `coneDist β` (one factor, formula of the Euclidean cone), `ConeTwo β`, `ConeProduct β ι` (`L²` product) — **formally defined**; proved equal to the infimum of `g`-lengths of `C¹` / piecewise-`C¹` curves (`Real/LengthDistance.lean`) | `coneDist_polarMap`, `coneDist_vertex`, `ConeProduct.dist_mk`, `coneDist_eq_sInf_curveLength`, `coneProduct_dist_eq_sInf_prodLength` |
 | `dV_g = (∏ β_a) dx` (p. 5) | `productConeVolume β` (Lebesgue with density `√det g`); on `ℝ^d`: `coneVolume β e` | `productConeVolume_eq`, `det_productConeGram`, `coneVolume_eq` |
 | `Δ` in divergence form, `div(g⁻¹ ∇u)` (§2.2 weak formulation) | `coneCoeff β e` (`A = g⁻¹`), `divergence` | `divergence_coneInvOp_gradient` (`div(g⁻¹∇u) = paperLaplacian` at regular points, `u ∈ C²`) |
 | `W^{1,2}` norm defined by `g` and `dV_g` (§2.1) | `intrinsicNormSq β e` (built from `productConeMetric`, `coneInvOp`, `productConeVolume`) | `intrinsicNormSq_eq`, `intrinsicNormSq_bounds` (equivalent to the Euclidean norm) |
@@ -141,7 +141,7 @@ omitted) and `[C]` (cited from the literature).
 | Ingredient | Status |
 |---|---|
 | `(min β)² g_ℝ^m ≤ g ≤ g_ℝ^m` (eq. (2.1)) | **Proved**: `productConeMetric_bounds_of_le_one` (and `productConeMetric_bounds` for any angles) |
-| distance `d_g`, comparison with the Euclidean distance, ball inclusions | **Proved for the formal distance** `coneDist` / `ConeProduct`: `ConeProduct.dist_bounds_of_le_one`, `ConeProduct.ball_subset_of_le_one`, `ConeProduct.ball_of_cone_eq_zero` (balls centred at the vertex are Euclidean), `ConeProduct.dist_smul`, `ConeProduct.homeomorph`. **Outstanding**: that `coneDist` is the length distance of `g`. |
+| distance `d_g`, comparison with the Euclidean distance, ball inclusions | **Proved for the formal distance** `coneDist` / `ConeProduct`: `ConeProduct.dist_bounds_of_le_one`, `ConeProduct.ball_subset_of_le_one`, `ConeProduct.ball_of_cone_eq_zero` (balls centred at the vertex are Euclidean), `ConeProduct.dist_smul`, `ConeProduct.homeomorph`. **Length distance**: proved in `Real/LengthDistance.lean` (`coneDist_eq_sInf_curveLength`, `coneProduct_dist_eq_sInf_prodLength`), over `C¹` resp. piecewise-`C¹` curves. |
 | geometry of balls in the 2D cone after cuts (App. A.1; the constant `c_β` has a typo, `PAPER_REVIEW.md` V6) | Partly: locally flat in developing coordinates (`coneDist_polarMap_eq_developing`); distance to the opposite ray (`PaperChecks`) |
 | Lemma 4.1: finitely many bad scales | Planned (elementary given App. A.1) |
 | `dV_g = (∏ β_a) dx` | **Proved**: `productConeVolume_eq`, `map_ofLp_productConeVolume` |
@@ -274,7 +274,9 @@ No incompatible dependency has been added.
 8. **Outstanding after Theorem 1.1**: (a) `D U` is `α`-Hölder on `ball 0 1 ∩ reg` for the cone
    distance, with the full Hölder norm of `f` on the right-hand side — **proved** in
    `ConicalKahler/Schauder/HolderEstimate.lean` (`m7_holder_second_derivatives`); (b) `coneDist`
-   and `ConeProduct` are the length distances of `g`; (c) the remaining obligations in
+   and `ConeProduct` are the length distances of `g` — **proved** in `Real/LengthDistance.lean`
+   (`coneDist_eq_sInf_curveLength`, `coneProduct_dist_eq_sInf_prodLength`, over `C¹` resp.
+   piecewise-`C¹` curves); (c) the remaining obligations in
    `STATUS.md` (the remaining items under “Decisions affecting definitions”). Also completed:
    Fourier-mode Parseval and `L²` convergence in `θ_a` (`Sobolev/FourierParseval.lean`),
    multiplicity one of the link eigenvalue `0`
@@ -283,8 +285,8 @@ No incompatible dependency has been added.
    (`Real/ConeCompletion.lean`), the whole-chart `fderiv` (`Real/BridgeWhole.lean`), the product
    Laplacian normalisation (`Laplacian/ProductNormalization.lean`) and global `γ`-Hölder
    continuity of `r^γ cos θ` (`Real/RadialHolder.lean`).
-9. **The cone distance as a length distance**, wherever the proof needs geodesic properties of
-   `d_g` beyond the formulas proved so far.
+9. **Geodesic properties of `d_g`** beyond the length-distance identification
+   (`Real/LengthDistance.lean`), wherever a proof needs more than the formulas proved so far.
 
 **Issues in the paper** are recorded separately in `PAPER_REVIEW.md`, which distinguishes errors
 verified by computation from suspected ones. The target theorem is not altered.

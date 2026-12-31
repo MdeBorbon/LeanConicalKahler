@@ -33,6 +33,7 @@ public import ConicalKahler.Real.ConeFactor
 public import ConicalKahler.Real.ConeDistance
 public import ConicalKahler.Real.Product
 public import ConicalKahler.Real.ConeCompletion
+public import ConicalKahler.Real.LengthDistance
 public import ConicalKahler.Real.D2
 public import ConicalKahler.Real.RadialHolder
 public import ConicalKahler.Real.Bridge

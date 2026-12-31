@@ -291,9 +291,11 @@ The target theorem is unchanged.
 
 **What is not claimed.**
 - `coneDist`, `ConeTwo` and `ConeProduct` carry a **formally defined** distance (the standard
-  formula for Euclidean cones). It is not proved to be the length distance of `g`. Consistent
-  facts are proved: the distance to the vertex, distances along rays, and flatness in developing
-  coordinates on sectors.
+  formula for Euclidean cones), proved in `Real/LengthDistance.lean` to equal the infimum of
+  `g`-lengths of `C¹` (respectively piecewise-`C¹`) curves (`coneDist_eq_sInf_curveLength`,
+  `coneProduct_dist_eq_sInf_prodLength`); no global Riemannian manifold instance is built.
+  Consistent facts are also proved: the distance to the vertex, distances along rays, and
+  flatness in developing coordinates on sectors.
 - `𝒟₂` acts on functions of the lifted polar coordinates. Derivatives are one-variable `deriv`s,
   which take the value `0` where the slice is not differentiable, and the weight `r⁻¹` uses Lean's
   `0⁻¹ = 0`. Statements are made for `r_a > 0`.
@@ -744,8 +746,10 @@ Additional facts recorded in Milestone 15:
   (`M7Schauder.m7_holder_second_derivatives`): for the `IsRep` representative `U` returned by
   `theorem_1_1`, every `D : D2Op β ι` is `α`-Hölder on `ball 0 1 ∩ regularModel` for the
   `ConeProduct` distance, with `C * (|f 0| + H₀ + ‖u.fst‖)` on the right-hand side.
-- Still not done: the intrinsic-Hessian statement of Proposition 2.5; follow-up (b)
-  `coneDist`/`ConeProduct` are the length distances of `g`; and follow-up (c) the remaining
+- Follow-up (b) is now proved in `ConicalKahler/Real/LengthDistance.lean`
+  (`coneDist_eq_sInf_curveLength`, `coneProduct_dist_eq_sInf_prodLength`, over `C¹` resp.
+  piecewise-`C¹` curves).
+- Still not done: the intrinsic-Hessian statement of Proposition 2.5; follow-up (c) the remaining
   obligations listed below.
 
 ## Decisions affecting definitions
@@ -820,8 +824,9 @@ Additional facts recorded in Milestone 15:
     `MetricSpace.induced` from `PiLp 2` of the factors.
 * **The cone distance is defined by a formula**, `hingeDist |p| |q| (min(β ∠(p,q), π))`, where `∠`
   is Mathlib's unoriented angle `InnerProductGeometry.angle`. Its triangle inequality uses
-  Mathlib's `angle_le_angle_add_angle`. Identification with the length distance is an outstanding
-  obligation.
+  Mathlib's `angle_le_angle_add_angle`. Identification with the length distance is proved in
+  `Real/LengthDistance.lean` (`coneDist_eq_sInf_curveLength`; product version
+  `coneProduct_dist_eq_sInf_prodLength`, over `C¹` resp. piecewise-`C¹` curves).
 * **The paper's metric on one factor** is `paperConeMetric β w v = (Re(w̄v)² + β² Im(w̄v)²)/|w|²`.
   At `w = 0` it takes the junk value `0`, so statements are made on the regular part. The Gram
   matrix is defined entrywise as `g(e_k, e_l)`, and the Riemannian volume as Lebesgue measure with
@@ -930,8 +935,9 @@ Proposition 3.4 (Milestone 13), and decay at the vertex with Lemmas 4.2, 4.3, 2.
    Borbon–Edwards, including the function spaces they use, is in `ROADMAP.md` §5.
 4. **The cone distance as a length distance.** Milestone 8 constructs the cone (with its vertex)
    as a metric space in the paper's real coordinates (`ConeTwo`, `ConeProduct`), with a formally
-   defined distance. Still missing:
-   - that this distance is the infimum of `g`-lengths of curves;
+   defined distance. The distance is the infimum of `g`-lengths of `C¹` (respectively
+   piecewise-`C¹`) curves (`Real/LengthDistance.lean`, `coneDist_eq_sInf_curveLength`,
+   `coneProduct_dist_eq_sInf_prodLength`). Still missing:
    - minimality of radial segments (their length equals the distance, `coneDist_radial`);
    - the identification with the metric completion of `(ℂ \ {0}, g_β)`: for the formal cone
      distances this is now proved in `Real/ConeCompletion.lean` (`coneTwo_completeSpace`,

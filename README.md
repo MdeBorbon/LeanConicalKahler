@@ -142,9 +142,12 @@ are globally defined, unlike the flat developing coordinates `r e^{iβθ}`
   - that balls centred at the vertex are Euclidean balls;
   - that dilations scale `d`;
   - that `d` induces the Euclidean topology;
-  - that locally `d` is the flat distance in developing coordinates.
+  - that locally `d` is the flat distance in developing coordinates;
+  - that `d` is the infimum of `g`-lengths of `C¹` curves (`coneDist_eq_sInf_curveLength`;
+    product version `coneProduct_dist_eq_sInf_prodLength`).
 
-  **This distance is formally defined.** It is not yet proved to be the length distance of `g`.
+  **This distance is formally defined.** It is proved to be the infimum of `g`-lengths of `C¹`
+  (respectively piecewise-`C¹`) curves in `Real/LengthDistance.lean`.
 * **Bridge.** `ConeWeights.realChart` (`z ↦ |z|^{β-1} z` on cone directions) maps the Kähler
   model to the real model. Under this map the Hermitian form of the Kähler model is the pull-back
   of `g`. The Riemannian metric `ω(·, J·)` is **twice** that pull-back, and
@@ -391,6 +394,7 @@ We use the upstream conventions without change.
 | `ConicalKahler/Real/ConeDistance.lean` | hinges, the cone distance, `ConeTwo` metric space, Euclidean comparison |
 | `ConicalKahler/Real/Product.lean` | `RealConeModel`, product metric, volume, `ConeProduct` metric space, balls |
 | `ConicalKahler/Real/ConeCompletion.lean` | completeness and metric completion of the cone/product metrics |
+| `ConicalKahler/Real/LengthDistance.lean` | `coneDist` and `ConeProduct` as infima of `g`-lengths of `C¹` / piecewise-`C¹` curves |
 | `ConicalKahler/Real/D2.lean` | polar coordinates, `pd`, `Δ_β`, `D2Op` (`𝒟₂`), harmonic examples, Hölder sharpness |
 | `ConicalKahler/Real/RadialHolder.lean` | global `γ`-Hölder continuity of `r^γ cos θ` for the cone distance |
 | `ConicalKahler/Real/Bridge.lean` | Kähler model → real model; `ω(v, Jv) = 2 g_paper` |
