@@ -394,6 +394,7 @@ We use the upstream conventions without change.
 | `ConicalKahler/Laplacian/Polar.lean` | `Δ_{z_j}` in polar and cone coordinates; second-order chain rule |
 | `ConicalKahler/Laplacian/Model.lean` | `laplaceBeltrami`; Laplacian of products of cones; harmonic functions |
 | `ConicalKahler/Laplacian/ProductNormalization.lean` | `laplaceBeltrami = ½ paperLaplacian` for the full product in real coordinates |
+| `ConicalKahler/Laplacian/IntrinsicHessian.lean` | polar/orthonormal-frame intrinsic Hessian: Christoffel symbols, symmetry, trace = `paperLaplacian`, formulas (4.1)–(4.2) for `Re y_a` |
 | `ConicalKahler/Laplacian/ConeHarmonic.lean` | `ρ^{k/β} cos kθ`, `ρ^{k/β} sin kθ`: harmonicity, homogeneity, derivative bounds |
 | `ConicalKahler/Real/ConeFactor.lean` | one cone factor in the paper's real coordinates: metric, Gram determinant, `realConeChart` bridge |
 | `ConicalKahler/Real/ConeDistance.lean` | hinges, the cone distance, `ConeTwo` metric space, Euclidean comparison |

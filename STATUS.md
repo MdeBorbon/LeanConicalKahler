@@ -763,6 +763,10 @@ Additional facts recorded in Milestone 15:
 - Follow-up (b) is now proved in `ConicalKahler/Real/LengthDistance.lean`
   (`coneDist_eq_sInf_curveLength`, `coneProduct_dist_eq_sInf_prodLength`, over `C¹` resp.
   piecewise-`C¹` curves).
+- Restricted intrinsic-Hessian computations are formalized in
+  `ConicalKahler/Laplacian/IntrinsicHessian.lean`: polar and orthonormal-frame definitions,
+  symmetry, trace = `paperLaplacian`, formulas (4.1) for `Re(y_a)`, unboundedness near the
+  vertex, radial Hessian components, and the divergent `L²` integral (4.2) for `β ≠ 1`.
 - Still not done: the intrinsic-Hessian statement of Proposition 2.5; follow-up (c) the remaining
   obligations listed below.
 

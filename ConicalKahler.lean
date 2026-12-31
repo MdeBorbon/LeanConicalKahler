@@ -29,6 +29,7 @@ public import ConicalKahler.Laplacian.Polar
 public import ConicalKahler.Laplacian.ConeHarmonic
 public import ConicalKahler.Laplacian.Model
 public import ConicalKahler.Laplacian.ProductNormalization
+public import ConicalKahler.Laplacian.IntrinsicHessian
 public import ConicalKahler.Real.ConeFactor
 public import ConicalKahler.Real.ConeDistance
 public import ConicalKahler.Real.Product
