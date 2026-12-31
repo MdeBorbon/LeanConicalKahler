@@ -597,8 +597,14 @@ constant (du Bois-Reymond). The second root `r^{2−d−δ}` never appears, beca
 - **The converse "homogeneous harmonic ⇒ link eigenfunction"** is proved in
   `Sobolev/HomogeneousLinkEigen.lean` (`exists_linkPair_isLinkEigen_of_homogeneous`): a weakly
   harmonic function on the unit ball that is homogeneous of degree `δ ≥ 0` has link component
-  in the eigenspace with eigenvalue `δ(δ + d − 2)` (whole unit ball; no punctured version or
-  canonicity of `Γ` claimed).
+  in the eigenspace with eigenvalue `δ(δ + d − 2)`. The punctured-space converse, for a link
+  pair `v ∈ W^{1,2}(link)`, is proved in `Sobolev/LinkEigenExplicit.lean`
+  (`isLinkEigen_of_homogeneous_weakHarmonic`, `isLinkEigen_iff_homogeneous_weakHarmonic`).
+- **Explicit link eigenfunctions** are proved in `Sobolev/LinkEigenExplicit.lean`:
+  `linkEigen_singleCone_cos`, `linkEigen_singleCone_sin` give the angular modes `cos kθ`, `sin kθ`
+  on a single 2D cone with eigenvalue `(k/β)²` (`β ≤ k`), and `linkEigen_euclCoord` gives the
+  Euclidean coordinate `s_i` with eigenvalue `d − 1`. Explicit join Jacobi bases and
+  multiplicities remain not formalised.
 - **Proposition 3.4 (completeness of `𝓗_{≤2+α}`) is not proved** (proved in Milestone 13, without the join separation of variables). Lemma 3.3 reduces it to the
   identification of the link eigenfunctions with `λ ≤ (2 + μ)(2 + μ + d − 2)`. That needs the
   separation of variables on the join `S¹_{β_1} * ⋯ * S^{k−1}`, which is not formalised.
