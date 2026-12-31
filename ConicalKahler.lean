@@ -91,6 +91,7 @@ public import ConicalKahler.Sobolev.ConePolyDense
 public import ConicalKahler.Sobolev.Completeness
 public import ConicalKahler.Sobolev.HomogeneousLinkEigen
 public import ConicalKahler.Sobolev.LinkEigenspace
+public import ConicalKahler.Sobolev.SingleConeSpectrum
 public import ConicalKahler.Sobolev.LinkEigenExplicit
 public import ConicalKahler.Sobolev.LinkEigenZero
 public import ConicalKahler.Sobolev.Campanato

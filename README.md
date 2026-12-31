@@ -458,6 +458,7 @@ We use the upstream conventions without change.
 | `ConicalKahler/Sobolev/HomogeneousLinkEigen.lean` | converse: homogeneous weak harmonic functions on `B₁` give link eigenfunctions |
 | `ConicalKahler/Sobolev/LinkEigenExplicit.lean` | punctured converse and explicit link eigenfunctions (`cos kθ`, `sin kθ`, Euclidean coordinate) |
 | `ConicalKahler/Sobolev/LinkEigenspace.lean` | finite-dimensional link eigenspaces; eigenspace at `D(D+d−2)` spanned by `harmConeLink` |
+| `ConicalKahler/Sobolev/SingleConeSpectrum.lean` | exact single 2D cone link spectrum: eigenvalues `(k/b)²`, eigenspace dimensions 2 (k≥1) and 1 (k=0), no other eigenvalues |
 | `ConicalKahler/Sobolev/Expansion.lean` | vertex removability, `ρ^δ φ` on balls, Wronskian identity, radial test functions, key identity |
 | `ConicalKahler/Sobolev/HarmonicExpansion.lean` | ray coefficients, radial ODE, Parseval on spheres, Lemma 3.3 |
 | `ConicalKahler/Sobolev/ConeLink.lean` | the cone Laplacian is conical; Lemmas 3.1 and 3.3 for products of cones |

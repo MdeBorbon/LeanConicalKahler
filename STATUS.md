@@ -610,8 +610,11 @@ constant (du Bois-Reymond). The second root `r^{2−d−δ}` never appears, beca
   every fixed-eigenvalue link eigenspace is finite-dimensional, and that on a product cone with
   `β_a ≤ 1` the component space for eigenvalue `D(D+d−2)` is exactly the span of the explicit
   `harmConeLink β e D` (`cone_linkEigenComponentSpace_eq_span_harmConeLink`,
-  `finiteDimensional_span_harmConeLink`, `IsLinkEigen.fst_mem_span_harmConeLink`). Explicit join
-  Jacobi bases and explicit multiplicity counts remain not formalised.
+  `finiteDimensional_span_harmConeLink`, `IsLinkEigen.fst_mem_span_harmConeLink`). For a single
+  2D cone factor with `0 < b ≤ 1`, `Sobolev/SingleConeSpectrum.lean` proves the exact spectrum
+  `(k/b)²` with eigenspace span `cos(kθ), sin(kθ)` of dimension `2` (`k ≥ 1`) and dimension `1`
+  (`k = 0`), and no other eigenvalues. General product-cone explicit multiplicity formulas and
+  explicit join Jacobi bases remain not formalised.
 - **Proposition 3.4 (completeness of `𝓗_{≤2+α}`) is not proved** (proved in Milestone 13, without the join separation of variables). Lemma 3.3 reduces it to the
   identification of the link eigenfunctions with `λ ≤ (2 + μ)(2 + μ + d − 2)`. That needs the
   separation of variables on the join `S¹_{β_1} * ⋯ * S^{k−1}`, which is not formalised.
