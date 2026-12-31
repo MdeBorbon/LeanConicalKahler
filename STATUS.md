@@ -787,6 +787,10 @@ Additional facts recorded in Milestone 15:
   vertex, radial Hessian components, and the divergent `L²` integral (4.2) for `β ≠ 1`.
   The full `𝒟₂` ↔ orthonormal-frame Hessian dictionary, including mixed terms and the §S1
   identities, is proved in `ConicalKahler/Laplacian/IntrinsicHessianOps.lean`.
+  The pointwise localised Bochner identity of `PAPER_REVIEW.md` §C (audit (5.1)) is formalised
+  on the regular part of a single 2D cone in `ConicalKahler/Laplacian/LocalisedBochner.lean`
+  (`localised_bochner_single_cone`, `localised_bochner_single_cone_paper`), with explicit frame
+  Christoffel terms; no integrated form, product version or weak Hessian statement is claimed.
 - Still not done: the intrinsic-Hessian statement of Proposition 2.5; follow-up (c) the remaining
   obligations listed below.
 

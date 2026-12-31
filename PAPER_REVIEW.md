@@ -484,6 +484,12 @@ Hessian on `B_{1/2}` and never integrates over `∂B_1`.
 The audit and this review agree: the evidence suggests that the interior Hessian estimate can be
 recovered, but a complete repair has **not** been established.
 
+Progress on the pointwise core: the localised identity of §C/audit (5.1) is formalised
+on the regular part of a single 2D cone (orthonormal polar frame, `C³` data) in
+`ConicalKahler/Laplacian/LocalisedBochner.lean` (`localised_bochner_single_cone`,
+`localised_bochner_single_cone_paper`). The integrated form, product-cone version,
+singular-set cutoff limit and weak-Hessian identification remain open here.
+
 ---
 
 ## C′. Theorem 1.1 proved, and S1 resolved (Milestone 15, kernel-checked)

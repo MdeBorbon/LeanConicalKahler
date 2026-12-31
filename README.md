@@ -407,6 +407,7 @@ We use the upstream conventions without change.
 | `ConicalKahler/Laplacian/ProductNormalization.lean` | `laplaceBeltrami = ½ paperLaplacian` for the full product in real coordinates |
 | `ConicalKahler/Laplacian/IntrinsicHessian.lean` | polar/orthonormal-frame intrinsic Hessian: Christoffel symbols, symmetry, trace = `paperLaplacian`, formulas (4.1)–(4.2) for `Re y_a` |
 | `ConicalKahler/Laplacian/IntrinsicHessianOps.lean` | dictionary `𝒟₂` ↔ orthonormal-frame intrinsic Hessian components, mixed terms, `C²` symmetric order, §S1 identities |
+| `ConicalKahler/Laplacian/LocalisedBochner.lean` | pointwise localised Bochner divergence identity (audit (5.1)) on the regular part of a single 2D cone |
 | `ConicalKahler/Laplacian/ConeHarmonic.lean` | `ρ^{k/β} cos kθ`, `ρ^{k/β} sin kθ`: harmonicity, homogeneity, derivative bounds |
 | `ConicalKahler/Real/ConeFactor.lean` | one cone factor in the paper's real coordinates: metric, Gram determinant, `realConeChart` bridge |
 | `ConicalKahler/Real/ConeDistance.lean` | hinges, the cone distance, `ConeTwo` metric space, Euclidean comparison |
