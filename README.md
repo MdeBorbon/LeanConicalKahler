@@ -468,6 +468,7 @@ We use the upstream conventions without change.
 | `ConicalKahler/Sobolev/Campanato.lean` | `L²` norms on sets, scaled norms, ball families, Lemma 2.7 |
 | `ConicalKahler/Schauder/ConeCampanato.lean` | Campanato–Morrey for cone balls (Lemma 2.6), cone-ball volume bounds, `BallFamily` |
 | `ConicalKahler/Schauder/ConeCampanatoAE.lean` | a.e. identification `g' = g` of the Campanato representative on the unit ball |
+| `ConicalKahler/Schauder/ConeCampanatoLocalAE.lean` | `β_a ≤ 1`/single-cone and local-ball a.e. identification of the Campanato representative |
 | `ConicalKahler/Sobolev/VertexDecay.lean` | Parseval on balls, Lemma 4.2, the projection onto `𝓗_{≤2}`, scaling, Lemma 4.3 |
 | `ConicalKahlerTest/Model.lean` | the specification's concrete tests (`n = 1`, `β = 1`, `n = 2`, SNC) |
 | `ConicalKahlerTest/Divisor.lean` | divisor and cone-condition tests; `z₀ ↦ z₀²` is not an adapted chart |

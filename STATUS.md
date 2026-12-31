@@ -1050,8 +1050,9 @@ Proposition 3.4 (Milestone 13), and decay at the vertex with Lemmas 4.2, 4.3, 2.
     cone-ball Ahlfors bounds, real doubling and a `BallFamily` instance
     (`m2_coneProduct_ballFamily`). The a.e. identification `g' =ᵐ[volume.restrict (ball 0 1)] g` is
     proved by Euclidean Lebesgue differentiation in `Schauder/ConeCampanatoAE.lean`
-    (`m7_campanato_holder_of_comparable_ae`, `m7_coneProduct_campanato_holder_ae`); no §5
-    iteration or weighted-volume version is claimed.
+    (`m7_campanato_holder_of_comparable_ae`, `m7_coneProduct_campanato_holder_ae`), with the
+    `β_a ≤ 1`/single-cone and arbitrary local-ball versions in `Schauder/ConeCampanatoLocalAE.lean`;
+    no §5 iteration or weighted-volume version is claimed.
 
 ## Blockers
 
