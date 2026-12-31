@@ -422,9 +422,12 @@ Mathlib already has the spectral theorem for compact symmetric operators).
 - **Proposition 2.5 is not proved**, and nothing here uses the incorrect equalities of its arXiv
   proof (`PAPER_REVIEW.md` V9). The spectral theorem is an input to the localised Bochner argument
   (`PAPER_REVIEW.md` §C), whose obligations (i)–(v) remain open.
-- The eigenvalues of `G` are not arranged into a sequence `λ_j → ∞` with an orthonormal basis.
-  The statements are density of the span of the eigenspaces, finite multiplicity and the lower
-  bound `λ/(4R²)`.
+- The eigenvalues of `G` are not sorted into a monotone sequence `λ_j → ∞`. What is proved in
+  `Sobolev/SpectralSequence.lean` (`CoeffField.exists_nat_dirichletG_eigenbasis`) is an
+  `ℕ`-indexed Hilbert basis of eigenvectors of `G` with positive eigenvalues `μ_n > 0`,
+  `μ_n → 0`, Dirichlet eigenvalues `μ_n⁻¹ → +∞`, and finite multiplicity of every nonzero
+  eigenvalue (no monotonicity claimed). The earlier statements are density of the span of the
+  eigenspaces, finite multiplicity and the lower bound `λ/(4R²)`.
 - The divergence identity is pointwise, for `C²` functions at regular points. The converse (a
   classical solution on the regular part that lies in `W^{1,2}` is a weak solution) is not
   formalised. It needs integration by parts against test functions supported in the regular set
@@ -964,12 +967,15 @@ Proposition 3.4 (Milestone 13), and decay at the vertex with Lemmas 4.2, 4.3, 2.
    the intrinsic Hessian, Lemmas 4.1 and 2.6, Prop. 5.1 and the iteration of §5.
    Smaller items (still open):
    - interior regularity of weak solutions off `S` (Weyl lemma / Schauder for weak solutions);
-   - eigenvalues of `G` as a sequence, with an orthonormal basis of eigenfunctions.
+   - sortedness/monotonicity of the eigenvalue sequence.
 7. **Smaller items from Milestone 8.** Full `γ`-Hölder continuity of `r^γ cos θ` for the cone
    distance is proved in `Real/RadialHolder.lean` (`radialCosFn_coneDist_holder`,
    `holderNearVertex_radialCosFn`).
 8. **Fourier Parseval in `θ_a`.** Orthogonality and `L²` convergence of the Fourier modes are
    proved in `Sobolev/FourierParseval.lean` (`fourierMode_parseval`, `fourierMode_expansion`).
+9. **Eigenvalue sequence of `G`.** An `ℕ`-indexed Hilbert basis of eigenvectors with positive
+   eigenvalues `μ_n → 0` (Dirichlet eigenvalues `μ_n⁻¹ → ∞`) and finite nonzero multiplicities is
+   proved in `Sobolev/SpectralSequence.lean` (`CoeffField.exists_nat_dirichletG_eigenbasis`).
 
 ## Blockers
 

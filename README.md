@@ -193,7 +193,9 @@ are globally defined, unlike the flat developing coordinates `r e^{iβθ}`
   - the dilation invariance of `g⁻¹` and of the scaled norms;
   - the scaled Caccioppoli inequality (`exists_caccioppoli_ball_scaled`).
 - **The spectral theorem for the Dirichlet problem**: the solution operator is compact, symmetric,
-  positive and injective, and its eigenspaces span `L²(Ω)` (`CoeffField.dirichletG_eigenspaces_dense`).
+  positive and injective, and its eigenspaces span `L²(Ω)` (`CoeffField.dirichletG_eigenspaces_dense`);
+  it has an `ℕ`-indexed Hilbert basis of eigenvectors with eigenvalues `μ_n → 0`
+  (`CoeffField.exists_nat_dirichletG_eigenbasis`, `SpectralSequence.lean`).
 
 ### Weak harmonic functions on the models
 
@@ -425,6 +427,7 @@ We use the upstream conventions without change.
 | `ConicalKahler/Sobolev/FourierParseval.lean` | Fourier-mode Parseval and `L²` convergence in `θ_a` |
 | `ConicalKahler/Sobolev/Polar.lean` | polar coordinates on `ℝ^d`, the radial projection, homogeneous extensions |
 | `ConicalKahler/Sobolev/FormSpectral.lean` | spectral theorem for coercive symmetric forms with compact dense embedding |
+| `ConicalKahler/Sobolev/SpectralSequence.lean` | `ℕ`-indexed eigenbasis and eigenvalue sequence for compact symmetric operators and `dirichletG` |
 | `ConicalKahler/Sobolev/Link.lean` | conical coefficient fields, the link Sobolev space, the link form, Rellich on the link |
 | `ConicalKahler/Sobolev/LinkSpectral.lean` | tangential gradients, density, link eigenfunctions, Lemma 3.1 |
 | `ConicalKahler/Sobolev/LinkEigenZero.lean` | multiplicity one of link eigenvalue `0` |

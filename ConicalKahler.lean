@@ -64,6 +64,7 @@ public import ConicalKahler.Sobolev.FourierModes
 public import ConicalKahler.Sobolev.FourierParseval
 public import ConicalKahler.Sobolev.Polar
 public import ConicalKahler.Sobolev.FormSpectral
+public import ConicalKahler.Sobolev.SpectralSequence
 public import ConicalKahler.Sobolev.Link
 public import ConicalKahler.Sobolev.LinkSpectral
 public import ConicalKahler.Sobolev.Homogeneous
