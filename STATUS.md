@@ -953,7 +953,13 @@ Proposition 3.4 (Milestone 13), and decay at the vertex with Lemmas 4.2, 4.3, 2.
 
 1. **General restriction and transport of Kähler forms** to open subsets (`KahlerForm n M →
    KahlerForm n U`), and restriction of `ConeKahlerForm` to neighbourhoods. The model has this via
-   `modelConeFormOn`. Transport along *equal* open sets is `kahlerCast`.
+   `modelConeFormOn`. Transport along *equal* open sets is `kahlerCast`. Now formalised in
+   `Cone/Restriction.lean` (with a namespace-local copy of the upstream `restrictOpen` API, since
+   its olean is not built): Ricci-form naturality, restriction of Ricci-flatness and of the
+   Kähler–Einstein equation, the relative cone condition `IsConeAlongOn`/`ConeComparableInOn` on
+   open subsets of `X \ D`, `ConeKahlerFormOn`, restriction of a `ConeKahlerForm`, and chart
+   shrinking. Still open: an SNC version, iterated restriction, and transport along arbitrary
+   unequal open sets or biholomorphisms.
 2. **Cone-admissible atlases when some angle exceeds `2π`** (spec §4.1), for smooth and SNC
    divisors: a `ConeAdmissibleChartChange` interface with bounded weighted Jacobians, and
    invariance within such an atlas. The invariance theorem of Milestone 6 needs *all* `β_i ≤ 1`.

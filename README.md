@@ -389,6 +389,7 @@ We use the upstream conventions without change.
 | `ConicalKahler/Cone/AngleRestriction.lean` | the shear test: failure for `β > 1`, success for `β ≤ 1` |
 | `ConicalKahler/Cone/AdmissibleChange.lean` | cone-admissible changes of adapted charts (`β > 1`): equivalence relation, restriction, `ConeComparableIn` invariance, `β ≤ 1` reduction, shear not admissible |
 | `ConicalKahler/Cone/Kahler.lean` | `ConeKahlerForm`, Kähler–Einstein equation on `X \ D` |
+| `ConicalKahler/Cone/Restriction.lean` | restriction/transport: Ricci-form naturality, Kähler–Einstein restriction, open-subset cone condition `IsConeAlongOn`, `ConeKahlerFormOn` |
 | `ConicalKahler/Cone/FlatCone.lean` | polar coordinates, radial change, isometry with the flat cone, holonomy, lengths |
 | `ConicalKahler/Analysis/RadialCalculus.lean` | rules for computing `g' + s g''` |
 | `ConicalKahler/Cone/Separable.lean` | Kähler forms `i∂∂̄ ∑ g_j(|z_j|²)` and their Ricci forms |
