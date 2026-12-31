@@ -147,7 +147,9 @@ are globally defined, unlike the flat developing coordinates `r e^{iβθ}`
     product version `coneProduct_dist_eq_sInf_prodLength`).
 
   **This distance is formally defined.** It is proved to be the infimum of `g`-lengths of `C¹`
-  (respectively piecewise-`C¹`) curves in `Real/LengthDistance.lean`.
+  (respectively piecewise-`C¹`) curves in `Real/LengthDistance.lean`, and its restriction to the
+  punctured cone / regular product part is the intrinsic length metric there, whose metric
+  completion is `ConeTwo`/`ConeProduct` (`Real/PuncturedCompletion.lean`).
 * **Bridge.** `ConeWeights.realChart` (`z ↦ |z|^{β-1} z` on cone directions) maps the Kähler
   model to the real model. Under this map the Hermitian form of the Kähler model is the pull-back
   of `g`. The Riemannian metric `ω(·, J·)` is **twice** that pull-back, and
@@ -398,6 +400,7 @@ We use the upstream conventions without change.
 | `ConicalKahler/Real/ConeCompletion.lean` | completeness and metric completion of the cone/product metrics |
 | `ConicalKahler/Real/LengthDistance.lean` | `coneDist` and `ConeProduct` as infima of `g`-lengths of `C¹` / piecewise-`C¹` curves |
 | `ConicalKahler/Real/RadialMinimizing.lean` | radial segments in the 2D cone are minimizing for `coneDist` |
+| `ConicalKahler/Real/PuncturedCompletion.lean` | length metric on the punctured cone / regular product part and its metric completion |
 | `ConicalKahler/Real/D2.lean` | polar coordinates, `pd`, `Δ_β`, `D2Op` (`𝒟₂`), harmonic examples, Hölder sharpness |
 | `ConicalKahler/Real/RadialHolder.lean` | global `γ`-Hölder continuity of `r^γ cos θ` for the cone distance |
 | `ConicalKahler/Real/Bridge.lean` | Kähler model → real model; `ω(v, Jv) = 2 g_paper` |
