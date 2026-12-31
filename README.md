@@ -42,6 +42,10 @@ that of `ω_β`. The form is pulled back to an arbitrary adapted chart by `metri
 * For `β > 1` it does: under the shear `(z₀, z₁) ↦ (z₀, z₁ + z₀)` the standard cone metric fails
   the comparison on every neighbourhood (`not_coneComparableIn_shear`). For `β > 1`,
   `IsConeAlong` is therefore an existence-of-compatible-chart condition.
+  The smooth-divisor interface for chart changes that preserve the weighted model bounds is
+  `ConeAdmissibleChange` (`Cone/AdmissibleChange.lean`): it is an equivalence relation compatible
+  with chart restriction and comparison invariance, all changes are admissible for `β ≤ 1`, and
+  the shear is not admissible for `β > 1`.
 * `IsConeAlong` asserts quasi-isometry only: no tangent-cone uniqueness, asymptotic expansion
   or weighted regularity.
 
@@ -383,6 +387,7 @@ We use the upstream conventions without change.
 | `ConicalKahler/Cone/SNCChartInvariance.lean` | SNC chart invariance for `0 < β_i ≤ 1`, with permuted components |
 | `ConicalKahler/Cone/ChartInvariance.lean` | smooth-divisor chart invariance for `0 < β ≤ 1` (one-label case) |
 | `ConicalKahler/Cone/AngleRestriction.lean` | the shear test: failure for `β > 1`, success for `β ≤ 1` |
+| `ConicalKahler/Cone/AdmissibleChange.lean` | cone-admissible changes of adapted charts (`β > 1`): equivalence relation, restriction, `ConeComparableIn` invariance, `β ≤ 1` reduction, shear not admissible |
 | `ConicalKahler/Cone/Kahler.lean` | `ConeKahlerForm`, Kähler–Einstein equation on `X \ D` |
 | `ConicalKahler/Cone/FlatCone.lean` | polar coordinates, radial change, isometry with the flat cone, holonomy, lengths |
 | `ConicalKahler/Analysis/RadialCalculus.lean` | rules for computing `g' + s g''` |
@@ -418,6 +423,7 @@ We use the upstream conventions without change.
 | `ConicalKahler/Sobolev/ConeLaplacian.lean` | `g⁻¹` of the real cone models as a coefficient field; cone versions of the estimates |
 | `ConicalKahler/Sobolev/Capacity.lean` | logarithmic cut-offs, zero capacity of the singular set, density |
 | `ConicalKahler/Sobolev/LogCutoffEnergy.lean` | explicit `O(1/n)` energy bound for the all-strata logarithmic cut-off and small-energy limits on fixed balls |
+| `ConicalKahler/Sobolev/LogCutoffLaplacian.lean` | Euclidean coordinate Laplacian and gradient of the product logarithmic cutoff: explicit `O(1/n)` L¹ bound and limits to 0 on fixed balls |
 | `ConicalKahler/Sobolev/Restrict.lean` | restriction to subdomains, smooth cut-off functions |
 | `ConicalKahler/Sobolev/Rellich.lean` | bridge to upstream `MemW01p`, Rellich compactness, compact embedding |
 | `ConicalKahler/Sobolev/Intrinsic.lean` | metric gradient, `dV_g` on `ℝ^d`, intrinsic `W^{1,2}` norm and its equivalence |

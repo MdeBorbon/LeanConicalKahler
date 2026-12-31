@@ -335,6 +335,7 @@ The cone models enter through `coneCoeff` (`Sobolev/ConeLaplacian`).
 | existence/uniqueness and Caccioppoli for the cone Laplacian | `cone_existsUnique_H01`, `cone_caccioppoli` | `Sobolev/ConeLaplacian` |
 | logarithmic cut-offs `h_n(t) = S(log t / n + 2)`; `|h_n'| ≤ C/(nt)` | `logCut`, `contDiff_logCut`, `abs_deriv_logCut_le` | `Sobolev/Capacity` |
 | **small energy of the product logarithmic cut-off** on a fixed ball: explicit `O(1/n)` bound, Euclidean/cone/`dV_g` energies tend to `0`, and `∃ n, energy < ε` | `euclideanEnergy_le_energyBound`, `tendsto_euclideanEnergy`, `tendsto_coneEnergy`, `riemannianEnergy_eq`, `tendsto_riemannianEnergy`, `exists_riemannianEnergy_lt` | `Sobolev/LogCutoffEnergy` |
+| **small Euclidean coordinate Laplacian and L¹ gradient** of the product logarithmic cut-off on a fixed closed ball: `Δ_E` is the trace of the Fréchet Hessian, `∫|Δ_E χ_n| ≤ C/n`, and `∫|Δ_E χ_n| → 0`, `∫‖∇χ_n‖ → 0` | `euclideanCoordLaplacian_eq_fderiv`, `integral_closedBall_abs_euclideanCoordLaplacian_cutProd_le`, `tendsto_integral_abs_euclideanCoordLaplacian_cutProd`, `tendsto_integral_norm_gradient_cutProd` | `Sobolev/LogCutoffLaplacian` |
 | energy in a plane `∫_{ℝ²} 4|y|² h_n'(|y|²)² ≤ 4πC²/n`; Fubini over the plane of `(x_{i₀}, x_{i₁})`; `∫_{B̄_R} |∇χ_n|² ≤ (4πC²/n) V_R` | `integral_cutEnergy_plane_le`, `integral_closedBall_le_plane`, `integral_closedBall_norm_gradient_planeCut_le` | `Sobolev/Capacity` |
 | **density** (paper, §2.1): test functions on `Ω \ S` are dense in `W^{1,2}_0(Ω)`; the weak equation need only be tested on the regular part | `graph_mem_closure_testSubmodule_diff`, `dense_testSubmodule_regular`, `isWeakSolution_iff_regular` | `Sobolev/Capacity` |
 | tests on `C(S¹_π) × ℝ ⊆ ℝ³` | | `ConicalKahlerTest/Sobolev` |
@@ -956,7 +957,11 @@ Proposition 3.4 (Milestone 13), and decay at the vertex with Lemmas 4.2, 4.3, 2.
 2. **Cone-admissible atlases when some angle exceeds `2π`** (spec §4.1), for smooth and SNC
    divisors: a `ConeAdmissibleChartChange` interface with bounded weighted Jacobians, and
    invariance within such an atlas. The invariance theorem of Milestone 6 needs *all* `β_i ≤ 1`.
-   With a single `β_i > 1` it fails for arbitrary charts (shear counterexample).
+   With a single `β_i > 1` it fails for arbitrary charts (shear counterexample). For smooth
+   divisors the interface `ConeAdmissibleChange` is formalised in `Cone/AdmissibleChange.lean`
+   (equivalence relation, restriction closure, `ConeComparableIn` invariance, reduction to
+   `forall_chart_of_le_one` for `β ≤ 1`, and non-admissibility of the shear); the SNC version
+   and whole-atlas assembly remain open.
 3. **Stronger regularity** (spec §3.5): `IsAsymptoticCone`, weighted Hölder, conormal and
    polyhomogeneous interfaces. None of these is implied by `IsConeAlong`. Milestone 3 gives a form
    with `IsConeAlong` that is not Ricci-flat. The plan for the Schauder estimates of de

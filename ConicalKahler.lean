@@ -11,6 +11,7 @@ public import ConicalKahler.Divisors.AdaptedChart
 public import ConicalKahler.Cone.ChartMetric
 public import ConicalKahler.Cone.Comparison
 public import ConicalKahler.Cone.AngleRestriction
+public import ConicalKahler.Cone.AdmissibleChange
 public import ConicalKahler.Cone.Kahler
 public import ConicalKahler.Analysis.HyperplaneMaps
 public import ConicalKahler.Cone.ChartInvariance
@@ -52,6 +53,7 @@ public import ConicalKahler.Sobolev.Caccioppoli
 public import ConicalKahler.Sobolev.ConeLaplacian
 public import ConicalKahler.Sobolev.Capacity
 public import ConicalKahler.Sobolev.LogCutoffEnergy
+public import ConicalKahler.Sobolev.LogCutoffLaplacian
 public import ConicalKahler.Sobolev.Restrict
 public import ConicalKahler.Sobolev.Rellich
 public import ConicalKahler.Sobolev.Intrinsic

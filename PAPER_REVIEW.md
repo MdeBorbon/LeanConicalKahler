@@ -282,6 +282,9 @@ The confirmed errors are V9 and V10. The following are gaps, not errors.
 
   The localised argument (section C) avoids both.
 * **Cut-off functions.** The paper asserts `χ_ε` with `∫|Δχ_ε| → 0` without construction.
+  Progress: for the existing all-strata product logarithmic cut-off, the *Euclidean coordinate*
+  Laplacian has explicit `O(1/n)` L¹ bounds on fixed balls and `∫|Δχ_n| → 0`, `∫|∇χ_n| → 0`
+  (`Sobolev/LogCutoffLaplacian.lean`). No weighted or cone-Laplacian version is proved.
   Lemma 2.2 provides `∫|∇χ|² → 0`, which is a different condition. A logarithmic cut-off in each
   factor appears to satisfy `∫|∇χ_ε| → 0` and `∫|Δχ_ε| → 0` locally: with `L = log(ε/δ)`, the
   function `rχ'` is `1/L` on `[δ, ε]` after smoothing. Products over several cone factors also seem
@@ -466,6 +469,7 @@ Hessian on `B_{1/2}` and never integrates over `∂B_1`.
 
 **Remaining obligations** before this proves Proposition 2.5:
 - (i) The cut-off lemma (S1): `χ_ε` near all strata `{r_a = 0}`, with `∫|∇χ_ε|`,
+  (Euclidean coordinate progress in `Sobolev/LogCutoffLaplacian.lean`; no weighted version yet)
   `∫|Δχ_ε| → 0` on compact sets. Both the `Δχ_ε` terms and the `∇χ_ε` terms, from moving the
   derivative off `F_N`, must vanish in the limit.
 - (ii) **Interior** boundedness of `v_N`, `F_N`, `∇v_N` on `supp η₁` for each fixed `N`. Check the

@@ -134,6 +134,7 @@ omitted) and `[C]` (cited from the literature).
 | optimality of the exponent (p. 3, items 1–2): `D u ~ r^{γ} cos θ` is not `α`-Hölder for `α > γ = holderExponentBound β` | **Proved**: `sharp_holderExponent`, `not_holderNearVertex_radialCosFn`; exclusion of pure conical operators for `β ≥ 1/2` (including `β = 1/2`): `not_holderNearVertex_pure_of_half_le` |
 | Corollary 3.5: `DP` is constant for `D ∈ 𝒟₂`, `P ∈ 𝓗_{≤2}`, with `|τ| ≤ C ‖P‖_{L²(B_1)}` (3.3) | **Proved** for the span of the paper's list (Milestone 11: `corollary_3_5_const`, `corollary_3_5`), and for `𝓗_{≤2}` itself (Milestone 13: `corollary_3_5_homogeneous`, `0 < β_a < 1`). |
 | Lemma 2.2: log cut-off with small Dirichlet energy | **Done on fixed balls centred at 0** (Milestone 15 follow-up, `Sobolev/LogCutoffEnergy.lean`): explicit `O(1/n)` Euclidean bound, `dV_g`/coordinate cone energies tend to 0, and `∃ n, energy n < ε`. No uniform-in-`R`/centre claim. |
+| Laplacian of the log cut-off | **Partly proved** (`Sobolev/LogCutoffLaplacian.lean`): for the all-strata product logarithmic cut-off, the Euclidean coordinate Laplacian has an explicit `O(1/n)` L¹ bound on fixed balls and its L¹ norm, like the L¹ gradient norm, tends to 0. No cone/Riemannian Laplacian or weighted-volume estimate. |
 | Lemma 4.2, monotonicity at the vertex | **Proved** (Milestone 14): `vertex_monotone` (any conical field), `cone_vertex_monotone`, `cone_vertex_monotone_ball`; the projection onto `𝓗_{≤2}` with decay `cone_vertex_decay` |
 
 ### 3.2 Metric geometry
