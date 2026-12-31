@@ -46,6 +46,7 @@ public import ConicalKahler.Sobolev.Elliptic
 public import ConicalKahler.Sobolev.Caccioppoli
 public import ConicalKahler.Sobolev.ConeLaplacian
 public import ConicalKahler.Sobolev.Capacity
+public import ConicalKahler.Sobolev.LogCutoffEnergy
 public import ConicalKahler.Sobolev.Restrict
 public import ConicalKahler.Sobolev.Rellich
 public import ConicalKahler.Sobolev.Intrinsic

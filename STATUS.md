@@ -334,6 +334,7 @@ The cone models enter through `coneCoeff` (`Sobolev/ConeLaplacian`).
 | **the cone Laplacian as a coefficient field** `A = g⁻¹` on `ℝ^d` (`λ = (1+∑β_a²)⁻¹`, `Λ = 1+∑β_a⁻²`; `λ = 1` if `β_a ≤ 1`) | `coneInvOp`, `coordIso`, `coneCoeffA`, `coneCoeff`, `coneCoeff_coercive_of_le_one` | `Sobolev/ConeLaplacian` |
 | existence/uniqueness and Caccioppoli for the cone Laplacian | `cone_existsUnique_H01`, `cone_caccioppoli` | `Sobolev/ConeLaplacian` |
 | logarithmic cut-offs `h_n(t) = S(log t / n + 2)`; `|h_n'| ≤ C/(nt)` | `logCut`, `contDiff_logCut`, `abs_deriv_logCut_le` | `Sobolev/Capacity` |
+| **small energy of the product logarithmic cut-off** on a fixed ball: explicit `O(1/n)` bound, Euclidean/cone/`dV_g` energies tend to `0`, and `∃ n, energy < ε` | `euclideanEnergy_le_energyBound`, `tendsto_euclideanEnergy`, `tendsto_coneEnergy`, `riemannianEnergy_eq`, `tendsto_riemannianEnergy`, `exists_riemannianEnergy_lt` | `Sobolev/LogCutoffEnergy` |
 | energy in a plane `∫_{ℝ²} 4|y|² h_n'(|y|²)² ≤ 4πC²/n`; Fubini over the plane of `(x_{i₀}, x_{i₁})`; `∫_{B̄_R} |∇χ_n|² ≤ (4πC²/n) V_R` | `integral_cutEnergy_plane_le`, `integral_closedBall_le_plane`, `integral_closedBall_norm_gradient_planeCut_le` | `Sobolev/Capacity` |
 | **density** (paper, §2.1): test functions on `Ω \ S` are dense in `W^{1,2}_0(Ω)`; the weak equation need only be tested on the regular part | `graph_mem_closure_testSubmodule_diff`, `dense_testSubmodule_regular`, `isWeakSolution_iff_regular` | `Sobolev/Capacity` |
 | tests on `C(S¹_π) × ℝ ⊆ ℝ³` | | `ConicalKahlerTest/Sobolev` |

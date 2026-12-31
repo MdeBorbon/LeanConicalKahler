@@ -406,6 +406,7 @@ We use the upstream conventions without change.
 | `ConicalKahler/Sobolev/Caccioppoli.lean` | cut-offs in `W^{1,2}_0` (upstream mollification), Caccioppoli inequality |
 | `ConicalKahler/Sobolev/ConeLaplacian.lean` | `g⁻¹` of the real cone models as a coefficient field; cone versions of the estimates |
 | `ConicalKahler/Sobolev/Capacity.lean` | logarithmic cut-offs, zero capacity of the singular set, density |
+| `ConicalKahler/Sobolev/LogCutoffEnergy.lean` | explicit `O(1/n)` energy bound for the all-strata logarithmic cut-off and small-energy limits on fixed balls |
 | `ConicalKahler/Sobolev/Restrict.lean` | restriction to subdomains, smooth cut-off functions |
 | `ConicalKahler/Sobolev/Rellich.lean` | bridge to upstream `MemW01p`, Rellich compactness, compact embedding |
 | `ConicalKahler/Sobolev/Intrinsic.lean` | metric gradient, `dV_g` on `ℝ^d`, intrinsic `W^{1,2}` norm and its equivalence |
