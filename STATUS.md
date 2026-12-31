@@ -1,6 +1,6 @@
 # STATUS
 
-Last updated: 2026-12-30.
+Last updated: 2026-12-31.
 
 Pins: Lean `v4.34.1`, Mathlib `v4.34.1` (`d13f23b7`), `calabiyau` at
 `91b1ddf000c7028bc42ae6102eba0e2042eb37ff`. Upstream is used unmodified.
@@ -973,6 +973,11 @@ Proposition 3.4 (Milestone 13), and decay at the vertex with Lemmas 4.2, 4.3, 2.
    (`puncturedLength_eq_coneDist`, `puncturedLength_eq_dist`,
    `exists_isometryEquiv_completion_puncturedLength`, `regularProdLength_eq_dist_subtype`,
    `exists_isometryEquiv_completion_regularProdLength`), building on `Real/ConeCompletion.lean`.
+   Balls in the 2D cone (Appendix A.1) are treated in `Real/ConeBallGeometry.lean`: the
+   opposite-ray threshold `cone_ball_avoids_oppositeRay_iff`, the developing bijection and
+   centre-distance formula for `R < oppositeDist β d`, pairwise distance preservation and an
+   `IsometryEquiv` for `R < βd`, and a checked counterexample showing that `R < oppositeDist β d`
+   alone does not preserve pairwise global cone distances.
    No global Riemannian manifold instance is constructed.
 5. **Bridge** `smoothDivisor_of_regularHolomorphicSection` (holomorphic implicit function theorem).
 6. **Schauder theory** (`ROADMAP.md`). Done: the real models, the formal cone distance, `dV_g`

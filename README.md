@@ -403,6 +403,7 @@ We use the upstream conventions without change.
 | `ConicalKahler/Real/ConeDistance.lean` | hinges, the cone distance, `ConeTwo` metric space, Euclidean comparison |
 | `ConicalKahler/Real/Product.lean` | `RealConeModel`, product metric, volume, `ConeProduct` metric space, balls |
 | `ConicalKahler/Real/ConeCompletion.lean` | completeness and metric completion of the cone/product metrics |
+| `ConicalKahler/Real/ConeBallGeometry.lean` | Appendix A.1 single-cone ball: opposite-ray threshold, developing bijection and centre-distance formula, isometry under `R < βd`, counterexample to pairwise isometry under `R < oppositeDist` |
 | `ConicalKahler/Real/LengthDistance.lean` | `coneDist` and `ConeProduct` as infima of `g`-lengths of `C¹` / piecewise-`C¹` curves |
 | `ConicalKahler/Real/RadialMinimizing.lean` | radial segments in the 2D cone are minimizing for `coneDist` |
 | `ConicalKahler/Real/PuncturedCompletion.lean` | length metric on the punctured cone / regular product part and its metric completion |

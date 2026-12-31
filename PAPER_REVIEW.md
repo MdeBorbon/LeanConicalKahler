@@ -139,9 +139,15 @@ the "distance `> c`" form, i.e. `c = 1/c_β`. The conclusions are unaffected.
 
 *Evidence.* `PaperChecks`, section V6: `coneDist_opposite_ray` (distance to the opposite ray in
 terms of a hinge), `mul_sin_le_hingeDist` (the hinge is at least `d sin φ`) and `hingeDist_cos`
-(equality at `s = d cos φ`). The step "the ball is isometric to a Euclidean disc once it misses the
-cut" uses `coneDist_polarMap_eq_developing` locally but is not formalised as a statement about
-balls.
+(equality at `s = d cos φ`). The ball statement is now formalised in
+`Real/ConeBallGeometry.lean`: `cone_ball_avoids_oppositeRay_iff` gives the threshold, and for
+`R < oppositeDist β d` the developing map is a bijection onto the Euclidean ball preserving
+distances to the centre (`developingMap_bijOn_coneBall`,
+`coneDist_center_eq_norm_developingMap_sub`). Pairwise preservation of the **global** cone
+distance is proved under the stronger bound `R < βd`
+(`coneDist_eq_norm_developingMap_sub_of_radius_lt_mul`,
+`developingMapConeBallIsometryEquiv`); under `R < oppositeDist β d` alone it is false, with a
+checked counterexample (`developingMap_not_pairwise_isometry_on_oppositeDist_ball`).
 
 ### V7. Lemma 4.1 (Finitely many bad scales) (Verified (text))
 
