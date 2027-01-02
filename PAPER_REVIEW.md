@@ -487,8 +487,15 @@ recovered, but a complete repair has **not** been established.
 Progress on the pointwise core: the localised identity of §C/audit (5.1) is formalised
 on the regular part of a single 2D cone (orthonormal polar frame, `C³` data) in
 `ConicalKahler/Laplacian/LocalisedBochner.lean` (`localised_bochner_single_cone`,
-`localised_bochner_single_cone_paper`). The integrated form, product-cone version,
-singular-set cutoff limit and weak-Hessian identification remain open here.
+`localised_bochner_single_cone_paper`). The factorwise divergence identity and the integrated
+cutoff inequality of §C are formalised on arbitrary products in
+`ConicalKahler/Schauder/DivergenceFactor.lean` (`divergence_factorW_eq`,
+`factorW_g_norm_le`, `integrated_cutoff_inequality`, `integrated_cutoff_inequality_lap`). The
+intrinsic weak covariant Hessian object (definition, uniqueness, locality, symmetry, classical
+`orthHess` identification, trace identity) is formalised in
+`ConicalKahler/Laplacian/WeakCovariantHessian.lean`. The approximation/Cauchy-limit argument,
+existence for arbitrary weak solutions, the scaled estimate and the ratio-two cone-ball
+upgrade remain open here as of this checkpoint.
 
 ---
 

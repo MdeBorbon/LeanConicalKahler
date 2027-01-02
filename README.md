@@ -343,6 +343,16 @@ The proof is in `ConicalKahler/Schauder/` and uses none of the literature regula
   subtract the degree-`≤2` vertex expansion and use `explicitH2_bounds`.
 - **Bochner on products of cones**: `product_bochner` (`ProductBochner.lean`), a boundary-free
   Bochner inequality on the regular set (`integral_divergence_eq_zero`, `circle_inequality`).
+- **Factorwise Bochner cutoff**: `DivergenceFactor.lean` proves for each cone factor the flux
+  identity `div W = (Δ_a v)² − |H_a|²`, the pointwise bound `|W|_g ≤ |H_a| |∇_a v|`, and the
+  integrated cutoff inequality
+  `∫ ψ² |H_a|² ≤ 2 ∫ ψ² (Δ_a v)² + 4 ∫ |∇_a ψ|² |∇_a v|²`
+  (`integrated_cutoff_inequality`, `integrated_cutoff_inequality_lap`).
+- **Weak covariant Hessian object**: `WeakCovariantHessian.lean` defines `WeakFrameGradient`
+  and `WeakCovariantHessian` through the orthonormal-frame/`adjFrame` pairing, and proves
+  uniqueness, locality, symmetry, agreement with `orthHess` for classical representatives, and
+  the trace identity. This is the weak object; existence and the `L²` estimate for arbitrary weak
+  solutions are separate obligations.
 - **Uniform `L²` Hessian bound**: `hessian_bound` (`HessianBound.lean`), for every `D ∈ 𝒟₂` and
   centre `p`, `∫_{B(p,cR)} |D U|² ≤ C(‖F‖² + R⁻⁴‖v‖²)`. At a vertex it applies
   `product_bochner` to a radial cut-off of `U`; the general `L²` right-hand side passes by smooth
@@ -531,6 +541,8 @@ We use the upstream conventions without change.
 | `ConicalKahler/Schauder/RadiusUpgrade.lean` | `m7_integral_eval_sq_ball`, `SchauderEstimateUpTo`, `theorem_1_1_upTo`, `schauderEstimateUpTo_half_iff` |
 | `ConicalKahler/Schauder/PointwiseSchauder.lean` | `euclideanAvg_tendsto_of_coneDecay`, `campanatoConstant_unique`, `pointwise_schauder_extension` |
 | `ConicalKahler/Schauder/RadiusCounterexample.lean` | `UnrestrictedSchauderEstimate`, `not_unrestrictedSchauderEstimate_betaHalf` and the explicit `C_{1/2} × ℝ²` harmonic family |
+| `ConicalKahler/Schauder/DivergenceFactor.lean` | factorwise flux `factorW`, `divergence_factorW_eq`, `factorW_g_norm_le`, `integrated_cutoff_inequality` |
+| `ConicalKahler/Laplacian/WeakCovariantHessian.lean` | `WeakFrameGradient`, `WeakCovariantHessian`, uniqueness, locality, symmetry, trace pairing, classical `orthHess` identification |
 | `ConicalKahlerTest/SchauderSpecialisations.lean` | `β = 2/3`, `1/2`, `1/3`, mixed product, Euclidean and nonvertex/intersection specialisations |
 | `ConicalKahlerTest/IntrinsicHessianSpecialisations.lean` | intrinsic-frame Hessian and `𝒟₂` dictionary tests at `β = 2/3, 1/2, 1/3, 1` and divergent linear-coordinate integrals |
 | `scripts/AxiomAudit.lean` | fails unless every declaration uses only the standard axioms |

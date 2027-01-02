@@ -37,6 +37,7 @@ public import ConicalKahler.Laplacian.ProductNormalization
 public import ConicalKahler.Laplacian.IntrinsicHessian
 public import ConicalKahler.Laplacian.IntrinsicHessianOps
 public import ConicalKahler.Laplacian.LocalisedBochner
+public import ConicalKahler.Laplacian.WeakCovariantHessian
 public import ConicalKahler.Real.ConeFactor
 public import ConicalKahler.Real.ConeDistance
 public import ConicalKahler.Real.Product
@@ -121,6 +122,7 @@ public import ConicalKahler.Schauder.Main
 public import ConicalKahler.Schauder.RadiusUpgrade
 public import ConicalKahler.Schauder.RadiusCounterexample
 public import ConicalKahler.Schauder.PointwiseSchauder
+public import ConicalKahler.Schauder.DivergenceFactor
 public import ConicalKahler.Schauder.HolderEstimate
 public import ConicalKahler.Schauder.ConeCampanato
 public import ConicalKahler.Schauder.ConeCampanatoAE

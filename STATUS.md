@@ -770,6 +770,8 @@ intrinsic-Hessian statement of Prop. 2.5 is not claimed).
 | `RadiusUpgrade` | `m7_integral_eval_sq_ball`, `SchauderEstimateUpTo`, `theorem_1_1_upTo`, `schauderEstimateUpTo_half_iff` |
 | `PointwiseSchauder` | `euclideanAvg_tendsto_of_coneDecay`, `campanatoConstant_unique`, `pointwise_schauder_extension` |
 | `RadiusCounterexample` | `UnrestrictedSchauderEstimate`, `not_unrestrictedSchauderEstimate_betaHalf` |
+| `DivergenceFactor` | `factorW_eq_Hfield`, `divergence_factorW_eq`, `factorW_g_norm_le`, `integrated_cutoff_inequality`, `integrated_cutoff_inequality_lap` |
+| `Laplacian/WeakCovariantHessian` | `WeakFrameGradient`, `WeakCovariantHessian`, `eq_ae_all`, `symm_ae_all`, `trace_pairing`, `classicalHess_eq_modelOrthHess` |
 
 Additional facts recorded in Milestone 15:
 - `ConicalKahlerTest/Schauder.lean` instantiates `theorem_1_1` on `C(S¹_{4π/3}) × ℝ` with
@@ -813,8 +815,19 @@ Additional facts recorded in Milestone 15:
   on the regular part of a single 2D cone in `ConicalKahler/Laplacian/LocalisedBochner.lean`
   (`localised_bochner_single_cone`, `localised_bochner_single_cone_paper`), with explicit frame
   Christoffel terms; no integrated form, product version or weak Hessian statement is claimed.
-- Still not done: the intrinsic-Hessian statement of Proposition 2.5; follow-up (c) the remaining
-  obligations listed below.
+- The factorwise divergence identity and integrated cutoff inequality for Proposition 2.5 are
+  proved in `ConicalKahler/Schauder/DivergenceFactor.lean` (`factorW_eq_Hfield`,
+  `divergence_factorW_eq`, `factorW_g_norm_le`, `integrated_cutoff_inequality`,
+  `integrated_cutoff_inequality_lap`, `integrated_cutoff_inequality_singleCone`).
+- The intrinsic weak covariant Hessian object is defined and developed in
+  `ConicalKahler/Laplacian/WeakCovariantHessian.lean`: `WeakFrameGradient`,
+  `WeakCovariantHessian`, a.e. uniqueness and symmetry on the whole domain, locality, equality with
+  `orthHess` for classical representatives (`classicalHess_eq_modelOrthHess`), and the trace
+  pairing (`trace_pairing`). The remaining existence/estimate for an arbitrary `L2Pair` weak
+  solution and the bridge from `IsWeakSolution` to `WeakFrameGradient` are not yet proved there.
+- Still not done: the full intrinsic-Hessian statement of Proposition 2.5 (existence of the weak
+  covariant Hessian for every weak solution with `L²` right-hand side, its `L²` estimate and the
+  scaled/ratio-two corollary); follow-up (c) the remaining obligations listed below.
 
 ## Decisions affecting definitions
 
