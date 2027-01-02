@@ -54,6 +54,7 @@ public import ConicalKahler.Real.BridgeWhole
 public import ConicalKahler.Real.Normalisation
 public import ConicalKahler.Real.D2Linear
 public import ConicalKahler.Real.BadScales
+public import ConicalKahler.Real.Lemma41
 public import ConicalKahler.Sobolev.H1
 public import ConicalKahler.Sobolev.Elliptic
 public import ConicalKahler.Sobolev.Caccioppoli

@@ -495,6 +495,7 @@ We use the upstream conventions without change.
 | `ConicalKahler/Sobolev/Spectral.lean` | Dirichlet solution operator, spectral theorem |
 | `ConicalKahler/Real/D2Linear.lean` | locality and linearity of `pd` and `𝒟₂`; quadratic monomials |
 | `ConicalKahler/Real/BadScales.lean` | counting core of Lemma 4.1: finitely many bad scales with an explicit uniform bound |
+| `ConicalKahler/Real/Lemma41.lean` | geometric Lemma 4.1: cut isometries (`product_ball_isometryEquiv`, `singleCone_cut_threshold`), `CloseToModelBall`, `goodScale_closeToModelBall`, `lemma_4_1_badScales`, `lemma_4_1` |
 | `ConicalKahler/Sobolev/Classical.lean` | integration by parts off `S`, removability of `S`, classical ⇔ weak solutions, energy uniqueness |
 | `ConicalKahler/Sobolev/ExplicitHarmonic.lean` | `IsClassicalHarmonic`; the explicit harmonic functions are weakly harmonic |
 | `ConicalKahler/Sobolev/Corollary35.lean` | the paper's list of `𝓗_{≤2}`, Corollary 3.5 for its span |

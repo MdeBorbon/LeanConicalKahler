@@ -733,9 +733,10 @@ All entries are kernel-checked. Files `Sobolev/VertexDecay`, `Sobolev/Campanato`
   (2.1); they are now proved in `Schauder/ConeCampanato.lean` (`m2_coneProduct_volume_bounds`,
   `m2_coneProduct_ballFamily`, `m2_coneProduct_volume_doubling_real`).
 - **Not done in this milestone:**
-  - Lemma 4.1 (finitely many bad scales) — the counting core is now proved in
-    `Real/BadScales.lean` (`badScales_finite`, `badScales_ncard_le`, `exists_goodScale`);
-    the geometric closeness to a model ball is not;
+  - Lemma 4.1 (finitely many bad scales) is proved in `Real/Lemma41.lean`
+    (`lemma_4_1`, `lemma_4_1_badScales`, `product_ball_isometryEquiv`,
+    `goodScale_closeToModelBall`, `singleCone_cut_threshold`), together with the counting core in
+    `Real/BadScales.lean`; the cut threshold used is the sufficient `c(β) = β⁻¹`;
   - Prop. 5.1 and the iteration;
   - Prop. 2.5.
   Lemma 2.6 (Campanato ⇒ Hölder for cone balls) is proved in `Schauder/ConeCampanato.lean`.
@@ -1078,8 +1079,11 @@ Proposition 3.4 (Milestone 13), and decay at the vertex with Lemmas 4.2, 4.3, 2.
    `ρStar`; no uniformity as `ρStar → 1` is claimed. The pointwise whole-ball extension is in
    `Schauder/PointwiseSchauder.lean` (`pointwise_schauder_extension`), and the unrestricted
    `0 < ρ < 1` statement is refuted in `Schauder/RadiusCounterexample.lean`
-   (`not_unrestrictedSchauderEstimate_betaHalf`). Not used and not formalised in Milestone 15:
-   Proposition 2.5 for the intrinsic Hessian, Lemma 4.1, Prop. 5.1 and the iteration of §5
+   (`not_unrestrictedSchauderEstimate_betaHalf`). The geometric content of Lemma 4.1 and the
+   finitely-many-bad-scales statement are proved in `Real/Lemma41.lean` (`lemma_4_1`,
+   `product_ball_isometryEquiv`, `goodScale_closeToModelBall`, `singleCone_cut_threshold`).
+   Not used and not formalised in Milestone 15:
+   Proposition 2.5 for the intrinsic Hessian, Prop. 5.1 and the iteration of §5
    (Lemma 2.6 is proved in `Schauder/ConeCampanato.lean`, item 11).
    The eigenvalue sequence can be rearranged into an antitone sequence with finite upper
    level sets (`CoeffField.exists_sorted_dirichletG_eigenbasis`, `Sobolev/SortedSpectralSequence.lean`).
