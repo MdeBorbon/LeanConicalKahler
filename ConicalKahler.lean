@@ -142,3 +142,4 @@ public import ConicalKahler.Schauder.SmallRadiiAssembly
 public import ConicalKahler.Schauder.Statement
 public import ConicalKahler.Schauder.Telescope
 public import ConicalKahler.Schauder.VertexAt
+public import ConicalKahler.Schauder.Prop51

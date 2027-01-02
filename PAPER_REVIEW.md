@@ -498,7 +498,10 @@ package (weak frame derivatives from a `W^{1,2}` pair, uniqueness, locality, sym
 identity and local/classical `orthHess` identification) is in
 `ConicalKahler/Laplacian/IntrinsicWeakHessian.lean`. The smooth approximation data and
 weak `D2Op` representatives are formalised in `ConicalKahler/Schauder/Approximation.lean`
-(`m4_exists_approx_data`, `m4_exists_weak_D2Op`). The intrinsic-frame Cauchy-limit argument,
+(`m4_exists_approx_data`, `m4_exists_weak_D2Op`). The key step Proposition 5.1 for a fixed
+model cone is formalised in `ConicalKahler/Schauder/Prop51.lean` (`Prop51KeyStep`,
+`proposition_5_1_key_step`), including unique continuation on balls and the finite-dimensional
+`explicitH2` integral comparison. The intrinsic-frame Cauchy-limit argument,
 unscaled/scaled estimate and ratio-two cone-ball upgrade remain open here as of this checkpoint.
 
 ---

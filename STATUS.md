@@ -775,6 +775,7 @@ intrinsic-Hessian statement of Prop. 2.5 is not claimed).
 | `Laplacian/WeakCovariantHessian` | `WeakFrameGradient`, `WeakCovariantHessian`, `eq_ae_all`, `symm_ae_all`, `trace_pairing`, `classicalHess_eq_modelOrthHess` |
 | `Approximation` | `m4_exists_approx_data`, `m4_integral_D2Op_eval_mul_eq_ball`, `m4_exists_weak_D2Op` |
 | `Laplacian/IntrinsicWeakHessian` | `IsWeakFrameGradOn`, `IsWeakHessianOn`, `isWeakHessianOn_of_mem_W12`, `IsWeakHessianOn.trace_eq_of_weakSolution`, `IsWeakHessianOn.ae_eq_orthHess_of_local_classical` |
+| `Prop51` | `Prop51KeyStep`, `proposition_5_1_key_step`, `prop51_ae_eq_zero_of_ae_eq_zero_ball`, `prop51_exists_h2ToLpBall_integral_comparison` |
 
 Additional facts recorded in Milestone 15:
 - `ConicalKahlerTest/Schauder.lean` instantiates `theorem_1_1` on `C(S¹_{4π/3}) × ℝ` with
@@ -834,6 +835,12 @@ Additional facts recorded in Milestone 15:
   `orthHess` for classical representatives (`classicalHess_eq_modelOrthHess`), and the trace
   pairing (`trace_pairing`). The remaining existence/estimate for an arbitrary `L2Pair` weak
   solution and the bridge from `IsWeakSolution` to `WeakFrameGradient` are not yet proved there.
+- Proposition 5.1's key step for a fixed model cone is proved in
+  `ConicalKahler/Schauder/Prop51.lean`: `Prop51KeyStep` and `proposition_5_1_key_step` give the
+  `λ, δ, η₀, C` harmonic-polynomial approximation on near-vertex unit cone balls from the
+  explicitH2 projection, near-vertex decay, unique continuation by ray coefficients/Parseval and
+  finite-dimensional integral comparison. The finite-model-family and §5 iteration are not
+  asserted there.
 - Still not done: the full intrinsic-Hessian statement of Proposition 2.5 (existence of the weak
   covariant Hessian for every weak solution with `L²` right-hand side, its `L²` estimate and the
   scaled/ratio-two corollary); follow-up (c) the remaining obligations listed below.

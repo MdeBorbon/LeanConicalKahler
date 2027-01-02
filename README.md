@@ -343,6 +343,11 @@ The proof is in `ConicalKahler/Schauder/` and uses none of the literature regula
   subtract the degree-`≤2` vertex expansion and use `explicitH2_bounds`.
 - **Bochner on products of cones**: `product_bochner` (`ProductBochner.lean`), a boundary-free
   Bochner inequality on the regular set (`integral_divergence_eq_zero`, `circle_inequality`).
+- **Proposition 5.1 key step**: `Prop51.lean` proves `proposition_5_1_key_step` for a fixed
+  product cone: for every `0 < α < μ` there are `λ ∈ (0,1)`, `δ, η₀ > 0` and `C ≥ 0` such that
+  any weak solution on `B(x,1)` with `x` within `η₀` of the vertex, forcing scaled norm `< δ` and
+  solution scaled norm `≤ 1`, is approximated on `B(x,λ)` to order `λ^(2+α)` by some
+  `P ∈ explicitH2` with uniformly bounded scaled norm on `B(x,1)`.
 - **Factorwise Bochner cutoff**: `DivergenceFactor.lean` proves for each cone factor the flux
   identity `div W = (Δ_a v)² − |H_a|²`, the pointwise bound `|W|_g ≤ |H_a| |∇_a v|`, and the
   integrated cutoff inequality
@@ -554,6 +559,7 @@ We use the upstream conventions without change.
 | `ConicalKahler/Schauder/PointwiseSchauder.lean` | `euclideanAvg_tendsto_of_coneDecay`, `campanatoConstant_unique`, `pointwise_schauder_extension` |
 | `ConicalKahler/Schauder/RadiusCounterexample.lean` | `UnrestrictedSchauderEstimate`, `not_unrestrictedSchauderEstimate_betaHalf` and the explicit `C_{1/2} × ℝ²` harmonic family |
 | `ConicalKahler/Schauder/DivergenceFactor.lean` | factorwise flux `factorW`, `divergence_factorW_eq`, `factorW_g_norm_le`, `integrated_cutoff_inequality` |
+| `ConicalKahler/Schauder/Prop51.lean` | `Prop51KeyStep`, `proposition_5_1_key_step`, unique continuation and finite-dimensional integral comparison for `explicitH2` |
 | `ConicalKahler/Laplacian/WeakCovariantHessian.lean` | `WeakFrameGradient`, `WeakCovariantHessian`, uniqueness, locality, symmetry, trace pairing, classical `orthHess` identification |
 | `ConicalKahler/Schauder/Approximation.lean` | `m4_exists_approx_data`, `m4_integral_D2Op_eval_mul_eq_ball`, `m4_exists_weak_D2Op` |
 | `ConicalKahler/Laplacian/IntrinsicWeakHessian.lean` | `IsWeakFrameGradOn`, `IsWeakHessianOn`, `isWeakHessianOn_of_mem_W12`, uniqueness/locality/symmetry/trace, classical `orthHess` identity |
