@@ -22,3 +22,5 @@ public import ConicalKahlerTest.RadiusCounterexampleTests
 public import ConicalKahlerTest.DivergenceApproximationTests
 public import ConicalKahlerTest.PointwiseTests
 public import ConicalKahlerTest.WeakHessianTests
+public import ConicalKahlerTest.Prop25Tests
+public import ConicalKahlerTest.MixedStratumTests

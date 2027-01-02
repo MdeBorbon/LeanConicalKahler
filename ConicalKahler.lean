@@ -143,3 +143,5 @@ public import ConicalKahler.Schauder.Statement
 public import ConicalKahler.Schauder.Telescope
 public import ConicalKahler.Schauder.VertexAt
 public import ConicalKahler.Schauder.Prop51
+public import ConicalKahler.Schauder.Prop25
+public import ConicalKahler.Schauder.MixedStratumVanishing
