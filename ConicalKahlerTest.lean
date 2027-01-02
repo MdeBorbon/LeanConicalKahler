@@ -18,3 +18,7 @@ public import ConicalKahlerTest.VertexDecay
 public import ConicalKahlerTest.Schauder
 public import ConicalKahlerTest.SchauderSpecialisations
 public import ConicalKahlerTest.IntrinsicHessianSpecialisations
+public import ConicalKahlerTest.RadiusCounterexampleTests
+public import ConicalKahlerTest.DivergenceApproximationTests
+public import ConicalKahlerTest.PointwiseTests
+public import ConicalKahlerTest.WeakHessianTests

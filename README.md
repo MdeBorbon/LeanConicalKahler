@@ -558,6 +558,7 @@ We use the upstream conventions without change.
 | `ConicalKahler/Laplacian/IntrinsicWeakHessian.lean` | `IsWeakFrameGradOn`, `IsWeakHessianOn`, `isWeakHessianOn_of_mem_W12`, uniqueness/locality/symmetry/trace, classical `orthHess` identity |
 | `ConicalKahlerTest/SchauderSpecialisations.lean` | `β = 2/3`, `1/2`, `1/3`, mixed product, Euclidean and nonvertex/intersection specialisations |
 | `ConicalKahlerTest/IntrinsicHessianSpecialisations.lean` | intrinsic-frame Hessian and `𝒟₂` dictionary tests at `β = 2/3, 1/2, 1/3, 1` and divergent linear-coordinate integrals |
+| `ConicalKahlerTest/{RadiusCounterexampleTests,DivergenceApproximationTests,PointwiseTests,WeakHessianTests}.lean` | concrete tests for `theorem_1_1_upTo`, the radius counterexample, divergence/cutoff and weak `D2Op` results, whole-ball pointwise extension/Campanato constant uniqueness, and weak covariant Hessian uniqueness/symmetry |
 | `scripts/AxiomAudit.lean` | fails unless every declaration uses only the standard axioms |
 
 ## Building

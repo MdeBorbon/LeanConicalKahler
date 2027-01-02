@@ -780,8 +780,14 @@ Additional facts recorded in Milestone 15:
   `μ = 1/2` and `α = 1/4`. `ConicalKahlerTest/SchauderSpecialisations.lean` adds instances for
   `β = 2/3`, the borderline `β = 1/2`, `β = 1/3 < 1/2`, the mixed product `β = (1/2, 1/3)`,
   the purely Euclidean case, and nonvertex/intersection `HessianBoundAt` centres;
-  `ConicalKahlerTest/IntrinsicHessianSpecialisations.lean` checks intrinsic-frame values and
+  `ConicalKahlerTest/IntrinsicHessianSpecialisations.lean`
+  checks intrinsic-frame values and
   the `𝒟₂` dictionary at `β = 2/3, 1/2, 1/3, 1` and the divergent linear-coordinate integrals.
+- `ConicalKahlerTest/RadiusCounterexampleTests.lean`,
+  `DivergenceApproximationTests.lean`, `PointwiseTests.lean`, and `WeakHessianTests.lean` add
+  concrete tests for the fixed-radius theorem, counterexample, factorwise cutoff inequality,
+  weak `D2Op` existence, pointwise extension/Campanato uniqueness, and weak Hessian
+  uniqueness/symmetry.
 - The estimate is stated for `0 < ρ ≤ 1/2` (`SchauderEstimate`). Estimate (1.2) cannot hold for all
   `0 < ρ < 1` with a uniform constant; this is now formally proved as
   `ConicalKahler.Sobolev.M9Radius.not_unrestrictedSchauderEstimate_betaHalf` in
