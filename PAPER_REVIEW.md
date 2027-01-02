@@ -493,7 +493,10 @@ cutoff inequality of §C are formalised on arbitrary products in
 `factorW_g_norm_le`, `integrated_cutoff_inequality`, `integrated_cutoff_inequality_lap`). The
 intrinsic weak covariant Hessian object (definition, uniqueness, locality, symmetry, classical
 `orthHess` identification, trace identity) is formalised in
-`ConicalKahler/Laplacian/WeakCovariantHessian.lean`. The smooth approximation data and
+`ConicalKahler/Laplacian/WeakCovariantHessian.lean`. The complementary `W^{1,2}` weak-Hessian
+package (weak frame derivatives from a `W^{1,2}` pair, uniqueness, locality, symmetry, trace
+identity and local/classical `orthHess` identification) is in
+`ConicalKahler/Laplacian/IntrinsicWeakHessian.lean`. The smooth approximation data and
 weak `D2Op` representatives are formalised in `ConicalKahler/Schauder/Approximation.lean`
 (`m4_exists_approx_data`, `m4_exists_weak_D2Op`). The intrinsic-frame Cauchy-limit argument,
 unscaled/scaled estimate and ratio-two cone-ball upgrade remain open here as of this checkpoint.

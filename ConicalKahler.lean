@@ -38,6 +38,7 @@ public import ConicalKahler.Laplacian.IntrinsicHessian
 public import ConicalKahler.Laplacian.IntrinsicHessianOps
 public import ConicalKahler.Laplacian.LocalisedBochner
 public import ConicalKahler.Laplacian.WeakCovariantHessian
+public import ConicalKahler.Laplacian.IntrinsicWeakHessian
 public import ConicalKahler.Real.ConeFactor
 public import ConicalKahler.Real.ConeDistance
 public import ConicalKahler.Real.Product

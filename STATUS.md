@@ -773,6 +773,7 @@ intrinsic-Hessian statement of Prop. 2.5 is not claimed).
 | `DivergenceFactor` | `factorW_eq_Hfield`, `divergence_factorW_eq`, `factorW_g_norm_le`, `integrated_cutoff_inequality`, `integrated_cutoff_inequality_lap` |
 | `Laplacian/WeakCovariantHessian` | `WeakFrameGradient`, `WeakCovariantHessian`, `eq_ae_all`, `symm_ae_all`, `trace_pairing`, `classicalHess_eq_modelOrthHess` |
 | `Approximation` | `m4_exists_approx_data`, `m4_integral_D2Op_eval_mul_eq_ball`, `m4_exists_weak_D2Op` |
+| `Laplacian/IntrinsicWeakHessian` | `IsWeakFrameGradOn`, `IsWeakHessianOn`, `isWeakHessianOn_of_mem_W12`, `IsWeakHessianOn.trace_eq_of_weakSolution`, `IsWeakHessianOn.ae_eq_orthHess_of_local_classical` |
 
 Additional facts recorded in Milestone 15:
 - `ConicalKahlerTest/Schauder.lean` instantiates `theorem_1_1` on `C(S¹_{4π/3}) × ℝ` with

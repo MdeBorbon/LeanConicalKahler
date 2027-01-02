@@ -353,6 +353,11 @@ The proof is in `ConicalKahler/Schauder/` and uses none of the literature regula
   uniqueness, locality, symmetry, agreement with `orthHess` for classical representatives, and
   the trace identity. This is the weak object; existence and the `L²` estimate for arbitrary weak
   solutions are separate obligations.
+- **W^{1,2} intrinsic weak Hessian**: `IntrinsicWeakHessian.lean` defines `IsWeakHessianOn`
+  (with `IsWeakFrameGradOn` and `IsWeakHessianOn`), proves that `W^{1,2}` data induce weak frame
+  derivatives, uniqueness and locality on open sets, symmetry, the trace identity with the
+  weak-solution sign convention, agreement with `orthHess` for classical representatives, and
+  local exactness on open regular subsets.
 - **Approximation and weak `𝒟₂` derivatives**: `Approximation.lean` constructs smooth
   right-hand-side approximations `F_j → F` vanishing near the singular strata, the residual
   corrections `v_j = v − G(F − F_j) → v` in `W^{1,2}` with `C^∞` representatives off the
@@ -550,6 +555,7 @@ We use the upstream conventions without change.
 | `ConicalKahler/Schauder/DivergenceFactor.lean` | factorwise flux `factorW`, `divergence_factorW_eq`, `factorW_g_norm_le`, `integrated_cutoff_inequality` |
 | `ConicalKahler/Laplacian/WeakCovariantHessian.lean` | `WeakFrameGradient`, `WeakCovariantHessian`, uniqueness, locality, symmetry, trace pairing, classical `orthHess` identification |
 | `ConicalKahler/Schauder/Approximation.lean` | `m4_exists_approx_data`, `m4_integral_D2Op_eval_mul_eq_ball`, `m4_exists_weak_D2Op` |
+| `ConicalKahler/Laplacian/IntrinsicWeakHessian.lean` | `IsWeakFrameGradOn`, `IsWeakHessianOn`, `isWeakHessianOn_of_mem_W12`, uniqueness/locality/symmetry/trace, classical `orthHess` identity |
 | `ConicalKahlerTest/SchauderSpecialisations.lean` | `β = 2/3`, `1/2`, `1/3`, mixed product, Euclidean and nonvertex/intersection specialisations |
 | `ConicalKahlerTest/IntrinsicHessianSpecialisations.lean` | intrinsic-frame Hessian and `𝒟₂` dictionary tests at `β = 2/3, 1/2, 1/3, 1` and divergent linear-coordinate integrals |
 | `scripts/AxiomAudit.lean` | fails unless every declaration uses only the standard axioms |
