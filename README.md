@@ -353,6 +353,12 @@ The proof is in `ConicalKahler/Schauder/` and uses none of the literature regula
   uniqueness, locality, symmetry, agreement with `orthHess` for classical representatives, and
   the trace identity. This is the weak object; existence and the `L²` estimate for arbitrary weak
   solutions are separate obligations.
+- **Approximation and weak `𝒟₂` derivatives**: `Approximation.lean` constructs smooth
+  right-hand-side approximations `F_j → F` vanishing near the singular strata, the residual
+  corrections `v_j = v − G(F − F_j) → v` in `W^{1,2}` with `C^∞` representatives off the
+  singular set (`m4_exists_approx_data`), and proves that every `D ∈ 𝒟₂` has an `L²`
+  representative satisfying the distributional pairing identity and the `hessian_bound` estimate
+  without assuming an `IsRep` witness (`m4_exists_weak_D2Op`).
 - **Uniform `L²` Hessian bound**: `hessian_bound` (`HessianBound.lean`), for every `D ∈ 𝒟₂` and
   centre `p`, `∫_{B(p,cR)} |D U|² ≤ C(‖F‖² + R⁻⁴‖v‖²)`. At a vertex it applies
   `product_bochner` to a radial cut-off of `U`; the general `L²` right-hand side passes by smooth
@@ -543,6 +549,7 @@ We use the upstream conventions without change.
 | `ConicalKahler/Schauder/RadiusCounterexample.lean` | `UnrestrictedSchauderEstimate`, `not_unrestrictedSchauderEstimate_betaHalf` and the explicit `C_{1/2} × ℝ²` harmonic family |
 | `ConicalKahler/Schauder/DivergenceFactor.lean` | factorwise flux `factorW`, `divergence_factorW_eq`, `factorW_g_norm_le`, `integrated_cutoff_inequality` |
 | `ConicalKahler/Laplacian/WeakCovariantHessian.lean` | `WeakFrameGradient`, `WeakCovariantHessian`, uniqueness, locality, symmetry, trace pairing, classical `orthHess` identification |
+| `ConicalKahler/Schauder/Approximation.lean` | `m4_exists_approx_data`, `m4_integral_D2Op_eval_mul_eq_ball`, `m4_exists_weak_D2Op` |
 | `ConicalKahlerTest/SchauderSpecialisations.lean` | `β = 2/3`, `1/2`, `1/3`, mixed product, Euclidean and nonvertex/intersection specialisations |
 | `ConicalKahlerTest/IntrinsicHessianSpecialisations.lean` | intrinsic-frame Hessian and `𝒟₂` dictionary tests at `β = 2/3, 1/2, 1/3, 1` and divergent linear-coordinate integrals |
 | `scripts/AxiomAudit.lean` | fails unless every declaration uses only the standard axioms |

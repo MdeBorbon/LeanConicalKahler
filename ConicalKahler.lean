@@ -123,6 +123,7 @@ public import ConicalKahler.Schauder.RadiusUpgrade
 public import ConicalKahler.Schauder.RadiusCounterexample
 public import ConicalKahler.Schauder.PointwiseSchauder
 public import ConicalKahler.Schauder.DivergenceFactor
+public import ConicalKahler.Schauder.Approximation
 public import ConicalKahler.Schauder.HolderEstimate
 public import ConicalKahler.Schauder.ConeCampanato
 public import ConicalKahler.Schauder.ConeCampanatoAE
