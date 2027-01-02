@@ -322,8 +322,12 @@ The confirmed errors are V9 and V10. The following are gaps, not errors.
 
 **Resolved for Theorem 1.1 (Milestone 15, kernel-checked).** The formalisation proves Theorem 1.1
 without Proposition 2.5, by replacing it with the uniform `L²` Hessian estimate `hessian_bound`
-for the coordinate operators `D2Op`; see section C′. The intrinsic-Hessian statement of
-Proposition 2.5 itself is not claimed.
+for the coordinate operators `D2Op`; see section C′. Subsequently the intrinsic
+weak-covariant-Hessian form of Proposition 2.5 was proved on Euclidean balls and ratio-two cone
+balls in `ConicalKahler/Schauder/Prop25.lean` and `ConicalKahler/Schauder/Prop25ConeBall.lean`
+(section C); the arXiv proof's false equalities V9 and the `W^{2,2}` equivalence
+V10 are not used, and the equivalence of intrinsic and Euclidean second derivatives is not
+claimed.
 
 ### S2. Lemma 3.3 (expansion of harmonic functions) (resolved in Lean, Milestone 12)
 
@@ -502,7 +506,16 @@ weak `D2Op` representatives are formalised in `ConicalKahler/Schauder/Approximat
 model cone is formalised in `ConicalKahler/Schauder/Prop51.lean` (`Prop51KeyStep`,
 `proposition_5_1_key_step`), including unique continuation on balls and the finite-dimensional
 `explicitH2` integral comparison. The intrinsic-frame Cauchy-limit argument,
-unscaled/scaled estimate and ratio-two cone-ball upgrade remain open here as of this checkpoint.
+the local Euclidean-ball estimate and the ratio-two cone-ball upgrade (with unscaled and
+scaled corollaries) are now formalised in `ConicalKahler/Schauder/Prop25.lean` and
+`ConicalKahler/Schauder/Prop25ConeBall.lean`: `m4_exists_weak_covariant_hessian_structure`
+gives a genuine `WeakCovariantHessian` on `ball p (c*R)` (`0 < c ≤ 1/4`) with componentwise
+`L²` bound and adjoint pairing, and `m4_exists_weak_covariant_hessian_coneBall_ratio_two`,
+`m4_prop_2_5_coneBall_scaled`, `m4_prop_2_5_coneBall_unscaled`,
+`m4_exists_weak_covariant_hessian_coneBall_adjoint` give the ratio-two cone-ball form on
+`B(p, R)` from data on `B(p, 2R)`. The false equalities V9 and the intrinsic/Euclidean
+`W^{2,2}` equivalence V10 are not used; this proves Proposition 2.5 in the intrinsic
+weak-Hessian sense, not the paper's displayed derivation.
 
 ---
 
@@ -558,8 +571,12 @@ Proposition 2.5 altogether. Its ingredients, all in `ConicalKahler/Schauder/`, a
    `C(S¹_{4π/3}) × ℝ` with `μ = 1/2` and `α = 1/4`.
 
 Thus S1 is resolved in the sense needed for Theorem 1.1: the gap concerns Proposition 2.5,
-which the formal proof bypasses. The intrinsic-Hessian statement of Proposition 2.5 is not
-proved here.
+which the formal proof bypasses. Later in the same branch the intrinsic weak-covariant-Hessian
+form of Proposition 2.5 is proved on Euclidean balls (`Schauder/Prop25.lean`) and on ratio-two
+cone balls (`Schauder/Prop25ConeBall.lean`, including the scaled and unscaled corollaries), and
+Remark 5.2 on partial strata together with a partial Remark 5.3 package is proved in
+`Schauder/MixedStratumVanishing.lean`; the full weak-solution first-order Remark 5.3 estimate for
+non-harmonic data and the uniform finite-family Prop. 5.1/§5 iteration remain open.
 
 **The restriction `0 < ρ ≤ 1/2`.** Estimate (1.2) cannot hold for all `0 < ρ < 1` with a
 uniform constant: on `C(S¹_{2πβ}) × ℝ` take `u = R^N P_N(s/R)`, `D = ∂_s²`, `x → (0,1)`,

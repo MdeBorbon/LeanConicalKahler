@@ -369,6 +369,38 @@ The proof is in `ConicalKahler/Schauder/` and uses none of the literature regula
   singular set (`m4_exists_approx_data`), and proves that every `D ∈ 𝒟₂` has an `L²`
   representative satisfying the distributional pairing identity and the `hessian_bound` estimate
   without assuming an `IsRep` witness (`m4_exists_weak_D2Op`).
+- **Local intrinsic Hessian estimate (Proposition 2.5, Euclidean-ball form)**: `Prop25.lean`
+  proves `m4_exists_weak_covariant_hessian_structure`: for `2 ≤ d`, cone angles `β_a < 1` and
+  every weak solution on `ball (coordIso e p) R` with `L²` right-hand side, there are
+  `0 < c ≤ 1/4`, an `L²` weak frame gradient `G` and a genuine
+  `WeakCovariantHessian β (ball p (c*R)) (fun y => v.fst (coordIso e y)) G`, with
+  componentwise bound `∫_{ball p (c*R)} |H_ij|² ≤ C(‖F‖² + R⁻⁴‖v.fst‖²)` and the
+  distributional adjoint pairing `∫ H_ij φ = ∫ u adjHess_ij φ` against every `RegularTest`.
+  Supporting results are `m4_smooth_pair_hessian_bound`, `m4_integrated_cutoff_local`,
+  `m4_factor_hessian_bound`, `m4_exists_weak_covariant_hessian`,
+  `m4_exists_weak_frame_gradient_quarter` and `weakCovariantHessian_of_adjoint`.
+- **Ratio-two cone-ball intrinsic Hessian estimate**: `Prop25ConeBall.lean` upgrades the local
+  estimate to cone balls `B(p, R) ⊂ B(p, 2R)` for the same hypotheses.
+  `m4_exists_weak_covariant_hessian_coneBall_ratio_two` gives a `WeakCovariantHessian` on
+  `(coordIso e) ⁻¹' B(p, R)` from weak-solution data on `B(p, 2R)`, with componentwise and
+  full-frame-norm `L²` bounds `C(∫_{B(p,2R)} F² + R⁻⁴∫_{B(p,2R)} v²)`, uniformly in the centre
+  and radius. `m4_prop_2_5_coneBall_scaled` and `m4_prop_2_5_coneBall_unscaled` are the scaled
+  and unscaled Proposition 2.5 corollaries, and
+  `m4_exists_weak_covariant_hessian_coneBall_adjoint` the adjoint pairing on cone balls. The
+  proof uses a uniform finite Euclidean grid cover, a smooth partition of unity, restriction of
+  the local estimate and a.e. alignment of the patched weak Hessian.
+- **Mixed-stratum vanishing (Remarks 5.2 and 5.3)**: `MixedStratumVanishing.lean` proves the
+  mixed-derivative vanishing of Remark 5.2 on every partial stratum (`IsMixedD2`, `MixedAtCone`,
+  `eval_flatten_mixed_noFirst`, `harmonic_partial_mixed_zeroBound`,
+  `weak_partialStrata_campanatoConstant_eq_zero`, `weak_partialStrata_continuousRep_eq_zero`,
+  and the cone-ball interface `schauder_partialStrata_mixed_campanatoConstant_eq_zero`). It also
+  proves the Remark 5.3 partial first-order package: `D1Op`, `D1Op.IsNormalAt`,
+  `NiceNormalFirstOrder`, `explicitH2_normalFirstOrder_bound_unit`,
+  `explicitH2_normalFirstOrder_bound`, `explicitH2_normalFirstOrder_bound_center`,
+  `explicitH2_normalFirstOrder_tendsto_zero_at_stratum` and
+  `harmonic_commonVertex_firstOrder_zeroBound`. The full weak-solution first-order Schauder
+  estimate for non-harmonic data with Hölder `f`, and normal first-derivative vanishing on
+  partial strata for general weak solutions, are not formalised there.
 - **Uniform `L²` Hessian bound**: `hessian_bound` (`HessianBound.lean`), for every `D ∈ 𝒟₂` and
   centre `p`, `∫_{B(p,cR)} |D U|² ≤ C(‖F‖² + R⁻⁴‖v‖²)`. At a vertex it applies
   `product_bochner` to a radial cut-off of `U`; the general `L²` right-hand side passes by smooth
@@ -399,7 +431,7 @@ instances for `β = 2/3`, the borderline `β = 1/2`, `β = 1/3 < 1/2`, a two-con
 `β = (1/2, 1/3)` and intersecting strata, the purely Euclidean case, and explicit nonvertex and
 intersection `HessianBoundAt` centres; `ConicalKahlerTest/IntrinsicHessianSpecialisations.lean`
 checks the intrinsic-frame Hessian and `𝒟₂` dictionary values at `β = 2/3, 1/2, 1/3, 1` and the
-divergent linear-coordinate Hessian integrals. `scripts/AxiomAudit.lean` verifies that all 4443
+divergent linear-coordinate Hessian integrals. `scripts/AxiomAudit.lean` verifies that all 6661
 `ConicalKahler.*` declarations depend only on `propext`, `Classical.choice` and `Quot.sound`.
 Issues of the paper and the new proof are described in `PAPER_REVIEW.md` (§C′).
 
@@ -562,10 +594,15 @@ We use the upstream conventions without change.
 | `ConicalKahler/Schauder/Prop51.lean` | `Prop51KeyStep`, `proposition_5_1_key_step`, unique continuation and finite-dimensional integral comparison for `explicitH2` |
 | `ConicalKahler/Laplacian/WeakCovariantHessian.lean` | `WeakFrameGradient`, `WeakCovariantHessian`, uniqueness, locality, symmetry, trace pairing, classical `orthHess` identification |
 | `ConicalKahler/Schauder/Approximation.lean` | `m4_exists_approx_data`, `m4_integral_D2Op_eval_mul_eq_ball`, `m4_exists_weak_D2Op` |
+| `ConicalKahler/Schauder/Prop25.lean` | local Euclidean-ball weak covariant Hessian existence and `L²` bound: `m4_smooth_pair_hessian_bound`, `m4_integrated_cutoff_local`, `m4_factor_hessian_bound`, `m4_exists_weak_covariant_hessian`, `m4_exists_weak_frame_gradient_quarter`, `m4_exists_weak_covariant_hessian_structure` |
+| `ConicalKahler/Schauder/Prop25ConeBall.lean` | ratio-two cone-ball upgrade: `m4_exists_weak_covariant_hessian_coneBall_ratio_two`, `m4_prop_2_5_coneBall_scaled`, `m4_prop_2_5_coneBall_unscaled`, `m4_exists_weak_covariant_hessian_coneBall_adjoint` |
+| `ConicalKahler/Schauder/MixedStratumVanishing.lean` | Remark 5.2 mixed-derivative vanishing on partial strata and cone-ball interface; Remark 5.3 partial first-order bounds (`explicitH2_normalFirstOrder_*`, `harmonic_commonVertex_firstOrder_zeroBound`) |
 | `ConicalKahler/Laplacian/IntrinsicWeakHessian.lean` | `IsWeakFrameGradOn`, `IsWeakHessianOn`, `isWeakHessianOn_of_mem_W12`, uniqueness/locality/symmetry/trace, classical `orthHess` identity |
 | `ConicalKahlerTest/SchauderSpecialisations.lean` | `β = 2/3`, `1/2`, `1/3`, mixed product, Euclidean and nonvertex/intersection specialisations |
 | `ConicalKahlerTest/IntrinsicHessianSpecialisations.lean` | intrinsic-frame Hessian and `𝒟₂` dictionary tests at `β = 2/3, 1/2, 1/3, 1` and divergent linear-coordinate integrals |
 | `ConicalKahlerTest/{RadiusCounterexampleTests,DivergenceApproximationTests,PointwiseTests,WeakHessianTests}.lean` | concrete tests for `theorem_1_1_upTo`, the radius counterexample, divergence/cutoff and weak `D2Op` results, whole-ball pointwise extension/Campanato constant uniqueness, and weak covariant Hessian uniqueness/symmetry |
+| `ConicalKahlerTest/{Prop25Tests,MixedStratumTests}.lean` | concrete tests for the local intrinsic weak Hessian estimate and Remark 5.2/5.3 mixed-stratum package |
+| `ConicalKahlerTest/Prop25ConeBallTests.lean` | concrete specialisations of the ratio-two cone-ball estimate and scaled Proposition 2.5 corollary |
 | `scripts/AxiomAudit.lean` | fails unless every declaration uses only the standard axioms |
 
 ## Building

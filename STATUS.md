@@ -1,15 +1,15 @@
 # STATUS
 
-Last updated: 2026-12-31.
+Last updated: 2027-01-02.
 
 Pins: Lean `v4.34.1`, Mathlib `v4.34.1` (`d13f23b7`), `calabiyau` at
 `91b1ddf000c7028bc42ae6102eba0e2042eb37ff`. Upstream is used unmodified.
 
-Every completed result below is kernel-checked. `scripts/AxiomAudit.lean` confirms that all 4443
+Every completed result below is kernel-checked. `scripts/AxiomAudit.lean` confirms that all 6661
 `ConicalKahler.*` declarations (library and tests) depend only on `propext`, `Classical.choice` and
 `Quot.sound`.
-The sources contain no `sorry`, `admit`, `axiom` or `opaque`, and `lake build` succeeds (some
-linter warnings remain in the Schauder files).
+The sources contain no `sorry`, `admit`, `axiom` or `opaque`, and `lake build` succeeds (9202
+jobs; some linter warnings remain in the Schauder files).
 
 ## Milestone 1: local model (spec items 2–4): COMPLETE
 
@@ -841,9 +841,35 @@ Additional facts recorded in Milestone 15:
   explicitH2 projection, near-vertex decay, unique continuation by ray coefficients/Parseval and
   finite-dimensional integral comparison. The finite-model-family and §5 iteration are not
   asserted there.
-- Still not done: the full intrinsic-Hessian statement of Proposition 2.5 (existence of the weak
-  covariant Hessian for every weak solution with `L²` right-hand side, its `L²` estimate and the
-  scaled/ratio-two corollary); follow-up (c) the remaining obligations listed below.
+- The local intrinsic weak covariant Hessian and its `L²` estimate are now proved for every weak
+  solution with `L²` right-hand side in `ConicalKahler/Schauder/Prop25.lean`
+  (`m4_integrated_cutoff_local`, `m4_factor_hessian_bound`, `m4_smooth_pair_hessian_bound`,
+  `m4_exists_weak_covariant_hessian`, `m4_exists_weak_frame_gradient_quarter`,
+  `weakCovariantHessian_of_adjoint`, `m4_exists_weak_covariant_hessian_structure`): on
+  `ball p (c*R)` with `0 < c ≤ 1/4`, a genuine `WeakCovariantHessian` with componentwise `L²`
+  bound `C(‖F‖² + R⁻⁴‖v.fst‖²)` and the distributional adjoint pairing against `RegularTest`.
+- The ratio-two cone-ball upgrade is proved in `ConicalKahler/Schauder/Prop25ConeBall.lean`:
+  `m4_exists_weak_covariant_hessian_coneBall_ratio_two` gives the weak covariant Hessian on
+  `(coordIso e) ⁻¹' coneBall β e p R` from weak-solution data on `coneBall β e p (2*R)`, with
+  componentwise and full-frame-norm (`m4_hessNormSq`) `L²` bounds;
+  `m4_prop_2_5_coneBall_scaled` and `m4_prop_2_5_coneBall_unscaled` are the scaled and unscaled
+  Proposition 2.5 corollaries, and `m4_exists_weak_covariant_hessian_coneBall_adjoint` the
+  adjoint pairing. The proof uses a uniform Euclidean grid cover, a smooth partition of unity
+  and a.e. alignment of the patched weak Hessian. This is the intrinsic weak-Hessian form of
+  Proposition 2.5; the false equalities V9 and the intrinsic/Euclidean `W^{2,2}` equivalence V10
+  are neither used nor claimed.
+- Remark 5.2 and the partial Remark 5.3 package are proved in
+  `ConicalKahler/Schauder/MixedStratumVanishing.lean`: `IsMixedD2`, `MixedAtCone`,
+  `eval_flatten_mixed_noFirst`, `harmonic_partial_mixed_zeroBound`,
+  `weak_partialStrata_campanatoConstant_eq_zero`, `weak_partialStrata_continuousRep_eq_zero` on
+  all partial strata, plus the cone-ball interface
+  `schauder_partialStrata_mixed_campanatoConstant_eq_zero`; and `D1Op`, `D1Op.IsNormalAt`,
+  `NiceNormalFirstOrder`, the `explicitH2_normalFirstOrder_*` bounds and
+  `harmonic_commonVertex_firstOrder_zeroBound` for Remark 5.3.
+- Still not done: the full weak-solution first-order Schauder estimate of Remark 5.3 for
+  non-harmonic data with Hölder `f`, and normal first-derivative vanishing on partial strata
+  for general weak solutions; uniform choices over a finite family of model cones and the §5
+  iteration; follow-up (c) the remaining obligations listed below.
 
 ## Decisions affecting definitions
 
@@ -1089,9 +1115,13 @@ Proposition 3.4 (Milestone 13), and decay at the vertex with Lemmas 4.2, 4.3, 2.
    (`not_unrestrictedSchauderEstimate_betaHalf`). The geometric content of Lemma 4.1 and the
    finitely-many-bad-scales statement are proved in `Real/Lemma41.lean` (`lemma_4_1`,
    `product_ball_isometryEquiv`, `goodScale_closeToModelBall`, `singleCone_cut_threshold`).
-   Not used and not formalised in Milestone 15:
-   Proposition 2.5 for the intrinsic Hessian, Prop. 5.1 and the iteration of §5
-   (Lemma 2.6 is proved in `Schauder/ConeCampanato.lean`, item 11).
+   The Milestone 15 proof of Theorem 1.1 does not use Proposition 2.5 or Prop. 5.1. Later work
+   proves the intrinsic weak-Hessian form of Proposition 2.5 on Euclidean balls
+   (`Schauder/Prop25.lean`) and on ratio-two cone balls (`Schauder/Prop25ConeBall.lean`), the
+   key step of Prop. 5.1 for a fixed model cone (`Schauder/Prop51.lean`), Remark 5.2 on all
+   partial strata and the partial Remark 5.3 package (`Schauder/MixedStratumVanishing.lean`),
+   and Lemma 2.6 in `Schauder/ConeCampanato.lean` (item 11). Uniform choices over a finite
+   family of model cones and the §5 iteration are not formalised.
    The eigenvalue sequence can be rearranged into an antitone sequence with finite upper
    level sets (`CoeffField.exists_sorted_dirichletG_eigenbasis`, `Sobolev/SortedSpectralSequence.lean`).
 7. **Smaller items from Milestone 8.** Full `γ`-Hölder continuity of `r^γ cos θ` for the cone
