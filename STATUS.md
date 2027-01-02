@@ -767,13 +767,22 @@ intrinsic-Hessian statement of Prop. 2.5 is not claimed).
 | `ProductBochnerBase/Aux/Frame/Cross/FirstOrder`, `ProductBochner` | `product_bochner` and the Bochner identities on products of cones |
 | `HessianBound`, `HessianVertexBase/Cutoff/Bochner/Smooth`, `HessianVertexGeneralAux` | `hessianBound_vertex_smooth`, `hessianBound_vertex`, `hessianBound_far`, `hessian_bound` |
 | `SmallRadiiAssembly`, `Main` | `schauder_small_radii`, `theorem_1_1` |
+| `RadiusUpgrade` | `m7_integral_eval_sq_ball`, `SchauderEstimateUpTo`, `theorem_1_1_upTo`, `schauderEstimateUpTo_half_iff` |
 
 Additional facts recorded in Milestone 15:
 - `ConicalKahlerTest/Schauder.lean` instantiates `theorem_1_1` on `C(S¹_{4π/3}) × ℝ` with
-  `μ = 1/2` and `α = 1/4`.
+  `μ = 1/2` and `α = 1/4`. `ConicalKahlerTest/SchauderSpecialisations.lean` adds instances for
+  `β = 2/3`, the borderline `β = 1/2`, `β = 1/3 < 1/2`, the mixed product `β = (1/2, 1/3)`,
+  the purely Euclidean case, and nonvertex/intersection `HessianBoundAt` centres;
+  `ConicalKahlerTest/IntrinsicHessianSpecialisations.lean` checks intrinsic-frame values and
+  the `𝒟₂` dictionary at `β = 2/3, 1/2, 1/3, 1` and the divergent linear-coordinate integrals.
 - The estimate is stated for `0 < ρ ≤ 1/2` (`SchauderEstimate`). Estimate (1.2) cannot hold for all
   `0 < ρ < 1` with a uniform constant: on `C(S¹_{2πβ}) × ℝ` take `u = R^N P_N(s/R)`,
-  `D = ∂_s²`, `x → (0,1)`, `ρ → 1` and `N → ∞` (`PAPER_REVIEW.md` §C′).
+  `D = ∂_s²`, `x → (0,1)`, `ρ → 1` and `N → ∞` (`PAPER_REVIEW.md` §C′). The corrected fixed-radius
+  statement is proved in `ConicalKahler/Schauder/RadiusUpgrade.lean`: for every fixed
+  `0 < ρStar < 1`, `theorem_1_1_upTo` gives `SchauderEstimateUpTo β e α ρStar` (constant depending
+  on `ρStar`); `m7_integral_eval_sq_ball` is the generalised covering bound and
+  `schauderEstimateUpTo_half_iff` identifies `ρStar = 1/2` with `SchauderEstimate`.
 - Follow-up (a) is now proved in `ConicalKahler/Schauder/HolderEstimate.lean`
   (`M7Schauder.m7_holder_second_derivatives`): for the `IsRep` representative `U` returned by
   `theorem_1_1`, every `D : D2Op β ι` is `α`-Hölder on `ball 0 1 ∩ regularModel` for the
@@ -1029,7 +1038,10 @@ Proposition 3.4 (Milestone 13), and decay at the vertex with Lemmas 4.2, 4.3, 2.
    4.3 and 2.7 (Milestone 14); **Theorem 1.1** (`theorem_1_1`) via the alternative proof
    (`PAPER_REVIEW.md` §C′): vertex expansion, regularity, flattening, `harmonic_bound`,
    `harmonic_holder`, `product_bochner`, `hessian_bound`, `schauder_small_radii` and
-   `integral_eval_sq_half_ball` (Milestone 15). Not used and not formalised in Milestone 15:
+   `integral_eval_sq_half_ball` (Milestone 15). The fixed-radius corrected estimate for any fixed
+   `0 < ρStar < 1` is proved in `Schauder/RadiusUpgrade.lean` (`theorem_1_1_upTo`,
+   `SchauderEstimateUpTo`, `schauderEstimateUpTo_half_iff`), with constants depending on
+   `ρStar`; no uniformity as `ρStar → 1` is claimed. Not used and not formalised in Milestone 15:
    Proposition 2.5 for the intrinsic Hessian, Lemma 4.1, Prop. 5.1 and the iteration of §5
    (Lemma 2.6 is proved in `Schauder/ConeCampanato.lean`, item 11).
    The eigenvalue sequence can be rearranged into an antitone sequence with finite upper

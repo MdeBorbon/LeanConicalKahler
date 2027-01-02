@@ -550,7 +550,12 @@ proved here.
 **The restriction `0 < ρ ≤ 1/2`.** Estimate (1.2) cannot hold for all `0 < ρ < 1` with a
 uniform constant: on `C(S¹_{2πβ}) × ℝ` take `u = R^N P_N(s/R)`, `D = ∂_s²`, `x → (0,1)`,
 `ρ → 1` and `N → ∞`. The formalisation therefore states the estimate for `0 < ρ ≤ 1/2`
-(`SchauderEstimate`), which is all the local conclusion needs.
+(`SchauderEstimate`), which is all the local conclusion needs. The corrected statement for every
+fixed `0 < ρStar < 1`, with constant depending on `ρStar`, is proved in
+`ConicalKahler/Schauder/RadiusUpgrade.lean`: `m7_integral_eval_sq_ball` is the generalised
+covering estimate, `SchauderEstimateUpTo` and `theorem_1_1_upTo` give the fixed-`ρStar` theorem,
+and `schauderEstimateUpTo_half_iff` shows exact agreement with the frozen `SchauderEstimate` at
+`ρStar = 1/2`.
 
 ## D. Remarks (imprecisions that do not affect correctness)
 

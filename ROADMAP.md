@@ -105,7 +105,11 @@ against `dV_g = (∏ β_a) · Lebesgue` in the paper's coordinates. The pointwis
 (statement `SchauderEstimate` in `ConicalKahler/Schauder/Statement.lean`), by a proof that does
 not use Proposition 2.5 or the §5 iteration; see `PAPER_REVIEW.md` §C′. The estimate is stated for
 `0 < ρ ≤ 1/2`: (1.2) cannot hold uniformly for all `0 < ρ < 1` (counterexample recorded in
-`PAPER_REVIEW.md` §C′).
+`PAPER_REVIEW.md` §C′). For every fixed `0 < ρStar < 1`, `theorem_1_1_upTo` in
+`ConicalKahler/Schauder/RadiusUpgrade.lean` proves the corrected statement
+`SchauderEstimateUpTo β e α ρStar` with constant depending on `ρStar`;
+`schauderEstimateUpTo_half_iff` identifies the case `ρStar = 1/2` with the frozen
+`SchauderEstimate`.
 
 ---
 

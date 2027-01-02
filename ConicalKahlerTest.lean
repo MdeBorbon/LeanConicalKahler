@@ -16,3 +16,5 @@ public import ConicalKahlerTest.LinkExpansion
 public import ConicalKahlerTest.Completeness
 public import ConicalKahlerTest.VertexDecay
 public import ConicalKahlerTest.Schauder
+public import ConicalKahlerTest.SchauderSpecialisations
+public import ConicalKahlerTest.IntrinsicHessianSpecialisations

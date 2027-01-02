@@ -316,7 +316,11 @@ ConicalKahler.Sobolev.theorem_1_1 :
 The estimate holds on every cone ball `B(x,ρ)` with `0 < ρ ≤ 1/2` for every
 `D ∈ 𝒟₂`, in the Campanato form with the cone distance; the constants depend only on `β`, `d`,
 `μ`, `α`. (Estimate (1.2) of the paper cannot hold uniformly for all `0 < ρ < 1`; the
-counterexample is recorded in `PAPER_REVIEW.md` §C′.)
+counterexample is recorded in `PAPER_REVIEW.md` §C′. The corrected estimate for any fixed
+`0 < ρStar < 1`, with constant depending on `ρStar`, is proved in
+`ConicalKahler/Schauder/RadiusUpgrade.lean` as `theorem_1_1_upTo` with statement
+`SchauderEstimateUpTo`; `schauderEstimateUpTo_half_iff` proves that at `ρStar = 1/2` it is
+exactly the frozen `SchauderEstimate`.)
 
 The proof is in `ConicalKahler/Schauder/` and uses none of the literature regularity inputs of
 §5 of the paper. Its main steps are:
@@ -339,11 +343,21 @@ The proof is in `ConicalKahler/Schauder/` and uses none of the literature regula
   (`Main.lean`, `SmallRadiiAssembly.lean`) use `telescope` after subtracting a quadratic
   correction, `hessian_bound` for the `H¹₀` pieces, `harmonic_holder` for the harmonic pieces, and
   a fixed finite net for the remaining radii up to `1/2`.
+- **Fixed-radius correction**: `m7_integral_eval_sq_ball` (`RadiusUpgrade.lean`) generalises the
+  finite-net `L²` bound to every fixed cone-ball radius `r < 1`; `theorem_1_1_upTo` proves
+  `SchauderEstimateUpTo β e α ρStar` for every fixed `0 < ρStar < 1` (constant depending on
+  `ρStar`), and `schauderEstimateUpTo_half_iff` identifies the case `ρStar = 1/2` with the frozen
+  `SchauderEstimate`.
 
 `ConicalKahlerTest/Schauder.lean` instantiates `theorem_1_1` on `C(S¹_{4π/3}) × ℝ` with
-`μ = 1/2` and `α = 1/4`. `scripts/AxiomAudit.lean` verifies that all 4443 `ConicalKahler.*`
-declarations depend only on `propext`, `Classical.choice` and `Quot.sound`. Issues of the paper
-and the new proof are described in `PAPER_REVIEW.md` (§C′).
+`μ = 1/2` and `α = 1/4`. `ConicalKahlerTest/SchauderSpecialisations.lean` adds concrete
+instances for `β = 2/3`, the borderline `β = 1/2`, `β = 1/3 < 1/2`, a two-cone product with
+`β = (1/2, 1/3)` and intersecting strata, the purely Euclidean case, and explicit nonvertex and
+intersection `HessianBoundAt` centres; `ConicalKahlerTest/IntrinsicHessianSpecialisations.lean`
+checks the intrinsic-frame Hessian and `𝒟₂` dictionary values at `β = 2/3, 1/2, 1/3, 1` and the
+divergent linear-coordinate Hessian integrals. `scripts/AxiomAudit.lean` verifies that all 4443
+`ConicalKahler.*` declarations depend only on `propext`, `Classical.choice` and `Quot.sound`.
+Issues of the paper and the new proof are described in `PAPER_REVIEW.md` (§C′).
 
 ## Normalisation conventions
 
@@ -496,6 +510,9 @@ We use the upstream conventions without change.
 | `ConicalKahler/Schauder/ProductBochner*.lean` | Bochner identities on products of cones |
 | `ConicalKahler/Schauder/{HessianBound,HessianVertex*,SmallRadiiAssembly}.lean` | vertex/far/near `hessian_bound`, small-radii assembly |
 | `ConicalKahler/Schauder/HolderEstimate.lean` | post-Theorem-1.1: pointwise `α`-Hölder continuity of `D.eval U` on `ball 0 1 ∩ reg` |
+| `ConicalKahler/Schauder/RadiusUpgrade.lean` | `m7_integral_eval_sq_ball`, `SchauderEstimateUpTo`, `theorem_1_1_upTo`, `schauderEstimateUpTo_half_iff` |
+| `ConicalKahlerTest/SchauderSpecialisations.lean` | `β = 2/3`, `1/2`, `1/3`, mixed product, Euclidean and nonvertex/intersection specialisations |
+| `ConicalKahlerTest/IntrinsicHessianSpecialisations.lean` | intrinsic-frame Hessian and `𝒟₂` dictionary tests at `β = 2/3, 1/2, 1/3, 1` and divergent linear-coordinate integrals |
 | `scripts/AxiomAudit.lean` | fails unless every declaration uses only the standard axioms |
 
 ## Building
