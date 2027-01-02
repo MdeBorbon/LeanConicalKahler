@@ -5673,6 +5673,32 @@ lemma D1Op_apply_translate_add {β : κ → ConeAngle} (D : D1Op β ι) (c : ι 
     simpa [Function.comp_def] using h
   rw [hfd.fderiv]
 
+lemma m9_pureEucl_neg (c : ι → ℝ) :
+    m9_pureEucl (κ := κ) (ι := ι) (-c) = -m9_pureEucl (κ := κ) (ι := ι) c := by
+  apply RealConeModel.ext_cone_eucl
+  · intro a
+    simp only [m9_pureEucl_cone]
+    rw [show -m9_pureEucl (κ := κ) (ι := ι) c =
+      (-1 : ℝ) • m9_pureEucl (κ := κ) (ι := ι) c by simp, cone_smul]
+    simp [m9_pureEucl]
+  · intro i
+    simp only [m9_pureEucl_eucl]
+    rw [show -m9_pureEucl (κ := κ) (ι := ι) c =
+      (-1 : ℝ) • m9_pureEucl (κ := κ) (ι := ι) c by simp, eucl_smul]
+    simp [m9_pureEucl]
+
+lemma D1Op_apply_translate_sub {β : κ → ConeAngle} (D : D1Op β ι) (c : ι → ℝ)
+    {P : RealConeModel κ ι → ℝ} {y : RealConeModel κ ι}
+    (hP : DifferentiableAt ℝ P (y - m9_pureEucl (κ := κ) (ι := ι) c))
+    (hyreg : y ∈ regularModel κ ι)
+    (hyureg : (y - m9_pureEucl (κ := κ) (ι := ι) c) ∈ regularModel κ ι) :
+    D.apply (fun z => P (z - m9_pureEucl (κ := κ) (ι := ι) c)) y =
+      D.apply P (y - m9_pureEucl (κ := κ) (ι := ι) c) := by
+  have h := D1Op_apply_translate_add (β := β) D (-c) (P := P) (y := y)
+    (by simpa [m9_pureEucl_neg, sub_eq_add_neg] using hP) hyreg
+    (by simpa [m9_pureEucl_neg, sub_eq_add_neg] using hyureg)
+  simpa [m9_pureEucl_neg, sub_eq_add_neg] using h
+
 /-- Translation of `scaledNormSq` on a ball centred at a common vertex. -/
 lemma scaledNormSq_translate_pureEucl [NeZero d] (e : RealConeIndex κ ι ≃ Fin d)
     (p : RealConeModel κ ι) (R : ℝ) (P : RealConeModel κ ι → ℝ) :
@@ -5709,9 +5735,9 @@ set_option maxHeartbeats 4000000 in
 theorem explicitH2_normalFirstOrder_bound_center [NeZero d] {β : κ → ConeAngle}
     (hβ : ∀ a, (β a).beta < 1) {μ : ℝ} (hμ1 : μ ≤ 1)
     (hμ : ∀ a, μ ≤ holderExponentBound (β a).beta) (a0 : κ)
-    (e : RealConeIndex κ ι ≃ Fin d) (p : RealConeModel κ ι)
-    (hp : ∀ a, p.cone a = 0) :
+    (e : RealConeIndex κ ι ≃ Fin d) :
     ∃ C : ℝ, 0 ≤ C ∧
+      ∀ (p : RealConeModel κ ι), (∀ a, p.cone a = 0) →
       ∀ (R : ℝ), 0 < R → ∀ P ∈ explicitH2 (ι := ι) β,
         ∀ D : D1Op β ι, D.IsNormalAt a0 →
         ∀ z ∈ regularModel κ ι, dist z p < R →
@@ -5722,7 +5748,7 @@ theorem explicitH2_normalFirstOrder_bound_center [NeZero d] {β : κ → ConeAng
   obtain ⟨C0, hC0, hbound0⟩ :=
     explicitH2_normalFirstOrder_bound (κ := κ) (ι := ι) (β := β) hβ hμ1 hμ a0 e
   refine ⟨C0, hC0, ?_⟩
-  intro R hR P hPmem D hD z hz hzRp
+  intro p hp R hR P hPmem D hD z hz hzRp
   have hp_eq : p = m9_pureEucl (κ := κ) (ι := ι) p.eucl :=
     eq_pureEucl_of_forall_cone_eq_zero hp
   let pe : RealConeModel κ ι := m9_pureEucl (κ := κ) (ι := ι) p.eucl
@@ -5795,6 +5821,426 @@ theorem explicitH2_normalFirstOrder_bound_center [NeZero d] {β : κ → ConeAng
   exact hbound'
 
 end FirstOrderTranslation
+
+
+section FirstOrderHarmonicCommon
+open ConicalKahler.Sobolev.SwarmM2
+
+set_option maxHeartbeats 4000000 in
+/-- **First-order normal vanishing at a common vertex (Remark 5.3).**
+For a weakly harmonic function near a common vertex, the normal first-order frame
+derivatives `∂_{r_a}`, `(β_a r_a)⁻¹∂_{θ_a}` satisfy the zero-constant Hölder bound. -/
+theorem harmonic_commonVertex_firstOrder_zeroBound [NeZero d] (hd : 2 ≤ d)
+    (β : κ → ConeAngle) (hβ : ∀ a, (β a).beta < 1)
+    (e : RealConeIndex κ ι ≃ Fin d) {μ : ℝ} (hμ0 : 0 < μ) (hμ1 : μ ≤ 1)
+    (hμ : ∀ a, μ ≤ holderExponentBound (β a).beta) (a0 : κ) :
+    ∃ C : ℝ, 0 ≤ C ∧
+      ∀ (p : RealConeModel κ ι), (∀ a, p.cone a = 0) →
+      ∀ (R : ℝ) (hR : 0 < R)
+        (h : L2Pair volume (Metric.ball (coordIso e p) R))
+        (U : RealConeModel κ ι → ℝ),
+        (coneCoeff β e).IsWeakSolution 0 h → IsRep e h U →
+        ∀ (D : D1Op β ι), D.IsNormalAt a0 →
+        ∀ y ∈ regularModel κ ι, 0 < ‖y - p‖ → ‖y - p‖ < R / 4 →
+          |D.apply U y| ≤
+            C * (‖y - p‖ / R) ^ μ * R⁻¹ *
+              √(scaledNormSq h.fst (Metric.ball (coordIso e p) R) R) := by
+  classical
+  obtain ⟨Chb, hChb⟩ := harmonic_bound hd β hβ e
+  obtain ⟨Cexp, hCexp0, hExp⟩ :=
+    explicitH2_normalFirstOrder_bound (κ := κ) (ι := ι) (β := β) hβ hμ1 hμ a0 e
+  let CH : ℝ := |Chb|
+  have hCH0 : 0 ≤ CH := abs_nonneg _
+  let Cnorm : ℝ := max 1 ((β a0).beta)⁻¹
+  have hCnorm0 : 0 ≤ Cnorm := le_trans zero_le_one (le_max_left _ _)
+  let CW : ℝ := CH * Cnorm * (4 * Real.sqrt ((8 : ℝ) ^ d) * (2 : ℝ) ^ (2 + μ))
+  have hCW0 : 0 ≤ CW := by
+    dsimp [CW]
+    positivity
+  refine ⟨Cexp + CW, add_nonneg hCexp0 hCW0, ?_⟩
+  intro p hp R hR h U hh hrep D hD y hyreg hypos hyR
+  have hβle : ∀ a, (β a).beta ≤ 1 := fun a => (hβ a).le
+  have hpure := eq_pureEucl_of_forall_cone_eq_zero (κ := κ) (ι := ι) hp
+  -- vertex expansion near p
+  obtain ⟨P, hP, hPbound, hdecay⟩ :=
+    vertex_expansion hd β hβ e hμ1 hμ hp hR hh
+  let pe : RealConeModel κ ι := m9_pureEucl (κ := κ) (ι := ι) p.eucl
+  let Psh : RealConeModel κ ι → ℝ := fun y => P (y - p)
+  have hPsh_eq : Psh = fun y => P (y - pe) := by
+    funext y
+    dsimp [Psh, pe]
+    exact congrArg (fun z => P (y - z)) hpure
+  have hPsh_mem : Psh ∈ explicitH2 (ι := ι) β := by
+    rw [hPsh_eq]
+    exact m9_contDiffOn_sub_pureEucl_mem_explicitH2 hβle hP p.eucl
+  have hPsh_cd : ContDiffOn ℝ 2 Psh (regularModel κ ι) := by
+    rw [hPsh_eq]
+    exact m9_contDiffOn_sub_pureEucl_of_explicitH2 hβle hP p.eucl
+  obtain ⟨Ppair, hPweak, hPrep⟩ :=
+    m9_exists_isRep_explicitH2 hβle hPsh_mem e (Ω := Metric.ball (coordIso e p) R)
+      Metric.isOpen_ball Metric.isBounded_ball
+  let Wpair : L2Pair volume (Metric.ball (coordIso e p) R) := h - Ppair
+  let UW : RealConeModel κ ι → ℝ := fun y => U y - Psh y
+  have hWweak : (coneCoeff β e).IsWeakSolution 0 Wpair :=
+    m9_isWeakSolution_zero_sub hh hPweak
+  have hWrep : IsRep e Wpair UW := m9_isRep_sub hrep hPrep
+  let Wt : 𝔼 → ℝ := fun x => (h.fst : 𝔼 → ℝ) x - P ((coordIso e).symm x - p)
+  have hW_ae : (Wpair.fst : 𝔼 → ℝ) =ᵐ[volume.restrict (Metric.ball (coordIso e p) R)] Wt := by
+    filter_upwards [hrep.ae_eq, hPrep.ae_eq, Lp.coeFn_sub h.fst Ppair.fst] with x hx1 hx2 hx3
+    dsimp only [Wpair, Wt]
+    rw [WithLp.sub_fst, hx3, Pi.sub_apply, hx1, hx2]
+  have hWdecay : ∀ r : ℝ, 0 < r → r ≤ R →
+      scaledNormSq (Wpair.fst : 𝔼 → ℝ) (Metric.ball (coordIso e p) r) r ≤
+        (r / R) ^ (2 * (2 + μ)) *
+          scaledNormSq h.fst (Metric.ball (coordIso e p) R) R := by
+    intro r hr hrR
+    have hsub : Metric.ball (coordIso e p) r ⊆ Metric.ball (coordIso e p) R :=
+      Metric.ball_subset_ball hrR
+    have haer : (Wpair.fst : 𝔼 → ℝ) =ᵐ[volume.restrict (Metric.ball (coordIso e p) r)] Wt :=
+      ae_restrict_of_ae_restrict_of_subset hsub hW_ae
+    rw [m9_scaledNormSq_congr_ae haer]
+    exact hdecay r hr hrR
+  set δ : ℝ := ‖y - p‖ with hδdef
+  set r₀ : ℝ := δ / 4 with hr₀def
+  have hδpos : 0 < δ := hypos
+  have hr₀pos : 0 < r₀ := by rw [hr₀def]; positivity
+  have hdistyp : dist y p = δ := by rw [hδdef, dist_eq_norm]
+  have hsub_yp : Metric.ball (coordIso e y) r₀ ⊆ Metric.ball (coordIso e p) R := by
+    refine m8v_ball_subset_coord (e := e) (x := y) (y := p) (r := r₀) (R := R) ?_
+    rw [hdistyp]
+    have : δ + r₀ = 5 * δ / 4 := by rw [hr₀def]; ring
+    rw [this]
+    nlinarith
+  have hy_mem_ball : y ∈ Metric.ball p R := by
+    rw [Metric.mem_ball, hdistyp]
+    nlinarith
+  have hy_in : y ∈ coordIso e ⁻¹' Metric.ball (coordIso e p) R ∩ regularModel κ ι := by
+    refine ⟨?_, hyreg⟩
+    rw [swarm_preimage_ball_coordIso]
+    exact hy_mem_ball
+  have hWres : (coneCoeff β e).IsWeakSolution 0 (L2Pair.restrict hsub_yp Wpair) := by
+    simpa using hWweak.restrict hsub_yp
+  have hWresrep : IsRep e (L2Pair.restrict hsub_yp Wpair) UW :=
+    swarm_IsRep_restrict hsub_yp hWrep
+  obtain ⟨-, hder_y, -⟩ :=
+    hChb y r₀ (L2Pair.restrict hsub_yp Wpair) UW hyreg hr₀pos hWres hWresrep
+  -- compare the scaled norms
+  have h2δpos : 0 < 2 * δ := by positivity
+  have h2δR : 2 * δ ≤ R := by nlinarith
+  have hsub_small : Metric.ball (coordIso e y) r₀ ⊆
+      Metric.ball (coordIso e p) (2 * δ) := by
+    refine m8v_ball_subset_coord (e := e) (x := y) (y := p) (r := r₀) (R := 2 * δ) ?_
+    rw [hdistyp, hr₀def]
+    nlinarith
+  have hintW2δ : IntegrableOn (fun z => (Wpair.fst : 𝔼 → ℝ) z ^ 2)
+      (Metric.ball (coordIso e p) (2 * δ)) volume := by
+    have hmem : MemLp (Wpair.fst : 𝔼 → ℝ) 2
+        (volume.restrict (Metric.ball (coordIso e p) R)) := Lp.memLp Wpair.fst
+    have hsqR : IntegrableOn (fun z => (Wpair.fst : 𝔼 → ℝ) z ^ 2)
+        (Metric.ball (coordIso e p) R) volume :=
+      (memLp_two_iff_integrable_sq hmem.aestronglyMeasurable).mp hmem
+    exact hsqR.mono_set (Metric.ball_subset_ball h2δR)
+  have hnorm_restrict :
+      scaledNormSq (L2Pair.restrict hsub_yp Wpair).fst (Metric.ball (coordIso e y) r₀) r₀ =
+        scaledNormSq (Wpair.fst : 𝔼 → ℝ) (Metric.ball (coordIso e y) r₀) r₀ := by
+    simpa only [L2Pair.restrict_fst] using
+      m5_scaledNormSq_restrict_fst hsub_yp Wpair r₀
+  have hscale_compare :
+      scaledNormSq (L2Pair.restrict hsub_yp Wpair).fst (Metric.ball (coordIso e y) r₀) r₀ ≤
+        (2 * δ / r₀) ^ d *
+          scaledNormSq (Wpair.fst : 𝔼 → ℝ) (Metric.ball (coordIso e p) (2 * δ)) (2 * δ) := by
+    rw [hnorm_restrict]
+    exact scaledNormSq_ball_le_of_subset (f := (Wpair.fst : 𝔼 → ℝ)) hr₀pos h2δpos hsub_small
+      hintW2δ
+  have hratio_eq : (2 * δ) / r₀ = 8 := by rw [hr₀def]; field_simp; ring
+  have hsqrt_le :
+      √(scaledNormSq (L2Pair.restrict hsub_yp Wpair).fst (Metric.ball (coordIso e y) r₀) r₀) ≤
+        Real.sqrt ((8 : ℝ) ^ d) * (2 * δ / R) ^ (2 + μ) *
+          √(scaledNormSq h.fst (Metric.ball (coordIso e p) R) R) := by
+    have hsqrtmono := Real.sqrt_le_sqrt hscale_compare
+    have hdec2 := hWdecay (2 * δ) h2δpos h2δR
+    have hsqrtdec : √(scaledNormSq (Wpair.fst : 𝔼 → ℝ)
+          (Metric.ball (coordIso e p) (2 * δ)) (2 * δ)) ≤
+        √((2 * δ / R) ^ (2 * (2 + μ))) *
+          √(scaledNormSq h.fst (Metric.ball (coordIso e p) R) R) := by
+      calc
+        √(scaledNormSq (Wpair.fst : 𝔼 → ℝ)
+            (Metric.ball (coordIso e p) (2 * δ)) (2 * δ))
+            ≤ √((2 * δ / R) ^ (2 * (2 + μ)) *
+                scaledNormSq h.fst (Metric.ball (coordIso e p) R) R) :=
+              Real.sqrt_le_sqrt hdec2
+        _ = √((2 * δ / R) ^ (2 * (2 + μ))) *
+              √(scaledNormSq h.fst (Metric.ball (coordIso e p) R) R) := by
+              rw [Real.sqrt_mul (Real.rpow_nonneg (div_nonneg h2δpos.le hR.le) _)]
+    calc
+      √(scaledNormSq (L2Pair.restrict hsub_yp Wpair).fst
+          (Metric.ball (coordIso e y) r₀) r₀)
+          ≤ √((2 * δ / r₀) ^ d *
+              scaledNormSq (Wpair.fst : 𝔼 → ℝ)
+                (Metric.ball (coordIso e p) (2 * δ)) (2 * δ)) := hsqrtmono
+      _ = Real.sqrt ((8 : ℝ) ^ d) *
+              √(scaledNormSq (Wpair.fst : 𝔼 → ℝ)
+                (Metric.ball (coordIso e p) (2 * δ)) (2 * δ)) := by
+              rw [hratio_eq, Real.sqrt_mul (by positivity)]
+      _ ≤ Real.sqrt ((8 : ℝ) ^ d) *
+              (√((2 * δ / R) ^ (2 * (2 + μ))) *
+                √(scaledNormSq h.fst (Metric.ball (coordIso e p) R) R)) := by
+              exact mul_le_mul_of_nonneg_left hsqrtdec (Real.sqrt_nonneg _)
+      _ = Real.sqrt ((8 : ℝ) ^ d) * (2 * δ / R) ^ (2 + μ) *
+              √(scaledNormSq h.fst (Metric.ball (coordIso e p) R) R) := by
+              have hsqrtpow : √((2 * δ / R) ^ (2 * (2 + μ))) =
+                  (2 * δ / R) ^ (2 + μ) := by
+                rw [Real.sqrt_eq_rpow, ← Real.rpow_mul (div_nonneg h2δpos.le hR.le)]
+                congr 1
+                ring
+              rw [hsqrtpow]
+              ring
+  -- bound the remainder term through the gradient bound
+  have hUWcd : ContDiffAt ℝ 2 UW y := m9_isRep_contDiffAt Metric.isOpen_ball hWrep hy_in
+  have hUWdiff : DifferentiableAt ℝ UW y := hUWcd.differentiableAt (by norm_num)
+  have hframe_norm : ‖ConicalKahler.Sobolev.M8.frameField_m8 β D.toVar y‖ ≤ Cnorm := by
+    cases D with
+    | r a1 =>
+        have h1 : a1 = a0 := hD
+        subst a1
+        dsimp [D1Op.toVar, ConicalKahler.Sobolev.M8.frameField_m8, Cnorm]
+        exact (norm_vfX (hyreg a0)).le.trans (le_max_left _ _)
+    | θ a1 =>
+        have h1 : a1 = a0 := hD
+        subst a1
+        dsimp [D1Op.toVar, ConicalKahler.Sobolev.M8.frameField_m8, Cnorm]
+        exact (norm_vfY β (hyreg a0)).le.trans (le_max_right _ _)
+    | s i => exact absurd hD id
+  have hDW_eq : D.apply UW y =
+      fderiv ℝ UW y (ConicalKahler.Sobolev.M8.frameField_m8 β D.toVar y) := by
+    rw [D.apply_eq_dir hUWdiff hyreg]
+    rfl
+  have hder_abs : ‖fderiv ℝ UW y‖ ≤ CH * r₀⁻¹ *
+      √(scaledNormSq (L2Pair.restrict hsub_yp Wpair).fst (Metric.ball (coordIso e y) r₀) r₀) := by
+    have h1 : Chb * r₀⁻¹ ≤ CH * r₀⁻¹ :=
+      mul_le_mul_of_nonneg_right (le_abs_self Chb) (inv_nonneg.mpr hr₀pos.le)
+    exact hder_y.trans (mul_le_mul_of_nonneg_right h1 (Real.sqrt_nonneg _))
+  have hDW_bound : |D.apply UW y| ≤
+      CH * Cnorm * r₀⁻¹ *
+        (Real.sqrt ((8 : ℝ) ^ d) * (2 * δ / R) ^ (2 + μ) *
+          √(scaledNormSq h.fst (Metric.ball (coordIso e p) R) R)) := by
+    rw [hDW_eq]
+    have hle := (ContinuousLinearMap.le_opNorm (fderiv ℝ UW y)
+      (ConicalKahler.Sobolev.M8.frameField_m8 β D.toVar y))
+    have hnormeq : |fderiv ℝ UW y (ConicalKahler.Sobolev.M8.frameField_m8 β D.toVar y)| =
+        ‖fderiv ℝ UW y (ConicalKahler.Sobolev.M8.frameField_m8 β D.toVar y)‖ :=
+      (Real.norm_eq_abs _).symm
+    rw [hnormeq]
+    calc ‖fderiv ℝ UW y (ConicalKahler.Sobolev.M8.frameField_m8 β D.toVar y)‖
+        ≤ ‖fderiv ℝ UW y‖ * ‖ConicalKahler.Sobolev.M8.frameField_m8 β D.toVar y‖ := hle
+      _ ≤ (CH * r₀⁻¹ *
+              √(scaledNormSq (L2Pair.restrict hsub_yp Wpair).fst
+                (Metric.ball (coordIso e y) r₀) r₀)) * Cnorm :=
+            mul_le_mul hder_abs hframe_norm (norm_nonneg _)
+              (by positivity : 0 ≤ CH * r₀⁻¹ * √(scaledNormSq
+                (L2Pair.restrict hsub_yp Wpair).fst (Metric.ball (coordIso e y) r₀) r₀))
+      _ ≤ (CH * r₀⁻¹ *
+              (Real.sqrt ((8 : ℝ) ^ d) * (2 * δ / R) ^ (2 + μ) *
+                √(scaledNormSq h.fst (Metric.ball (coordIso e p) R) R))) * Cnorm := by
+            gcongr
+      _ = CH * Cnorm * r₀⁻¹ *
+            (Real.sqrt ((8 : ℝ) ^ d) * (2 * δ / R) ^ (2 + μ) *
+              √(scaledNormSq h.fst (Metric.ball (coordIso e p) R) R)) := by ring
+  -- bound the explicit harmonic part
+  have hz : y - pe ∈ regularModel κ ι := by
+    rw [show y - pe = y - m9_pureEucl (κ := κ) (ι := ι) p.eucl from rfl,
+      m9_mem_regularModel_sub_pureEucl_iff]
+    exact hyreg
+  have hPdiff_z : DifferentiableAt ℝ P (y - pe) :=
+    (explicitH2_le_classicalHarmonic hβle hP).differentiableAt hz
+  have hDPsh_eq : D.apply Psh y = D.apply P (y - pe) := by
+    rw [hPsh_eq]
+    exact D1Op_apply_translate_sub (β := β) D p.eucl
+      (P := P) (y := y) hPdiff_z hyreg (by
+        rw [show y - m9_pureEucl (κ := κ) (ι := ι) p.eucl = y - pe from rfl]
+        exact hz)
+  have hznorm : ‖y - pe‖ < R := by
+    have heq : ‖y - pe‖ = δ := by
+      have hpe : pe = p := hpure.symm
+      rw [hpe, hδdef]
+    rw [heq]
+    nlinarith
+  have hExp_bound := hExp R hR P hP D hD (y - pe) hz hznorm
+  have hconele : ‖(y - pe).cone a0‖ ≤ δ := by
+    have h1 := norm_cone_le (y - pe) a0
+    have h2 : ‖y - pe‖ = δ := by
+      have hpe : pe = p := hpure.symm
+      rw [hpe, hδdef]
+    linarith
+  have hpowle : (‖(y - pe).cone a0‖ / R) ^ μ ≤ (δ / R) ^ μ := by
+    apply Real.rpow_le_rpow (div_nonneg (norm_nonneg _) hR.le)
+    exact div_le_div_of_nonneg_right hconele hR.le
+    exact hμ0.le
+  have hsqrtP : Real.sqrt (scaledNormSq (fun x : 𝔼 => P ((coordIso e).symm x))
+        (Metric.ball (0 : 𝔼) R) R) ≤
+      Real.sqrt (scaledNormSq h.fst (Metric.ball (coordIso e p) R) R) :=
+    Real.sqrt_le_sqrt hPbound
+  have hDPsh_bound : |D.apply Psh y| ≤
+      Cexp * (δ / R) ^ μ * R⁻¹ *
+        √(scaledNormSq h.fst (Metric.ball (coordIso e p) R) R) := by
+    rw [hDPsh_eq]
+    calc |D.apply P (y - pe)|
+        ≤ Cexp * (‖(y - pe).cone a0‖ / R) ^ μ * R⁻¹ *
+            √(scaledNormSq (fun x : 𝔼 => P ((coordIso e).symm x))
+              (Metric.ball (0 : 𝔼) R) R) := hExp_bound
+      _ ≤ Cexp * (δ / R) ^ μ * R⁻¹ *
+            √(scaledNormSq h.fst (Metric.ball (coordIso e p) R) R) := by
+          have hnonneg : 0 ≤ Cexp * (δ / R) ^ μ * R⁻¹ := by
+            have hq := Real.rpow_nonneg (div_nonneg hδpos.le hR.le) μ
+            positivity
+          have hleft : Cexp * (‖(y - pe).cone a0‖ / R) ^ μ * R⁻¹ ≤
+              Cexp * (δ / R) ^ μ * R⁻¹ := by
+            have h1 : Cexp * (‖(y - pe).cone a0‖ / R) ^ μ ≤
+                Cexp * (δ / R) ^ μ :=
+              mul_le_mul_of_nonneg_left hpowle hCexp0
+            exact mul_le_mul_of_nonneg_right h1 (inv_nonneg.mpr hR.le)
+          exact mul_le_mul hleft hsqrtP (Real.sqrt_nonneg _) hnonneg
+  -- decompose U into the explicit harmonic part and the remainder
+  have hU_eq : U = fun z => Psh z + UW z := by
+    funext z
+    dsimp [UW]
+    ring
+  have hPsh_diff_y : DifferentiableAt ℝ Psh y :=
+    (hPsh_cd.contDiffAt (isOpen_regularModel.mem_nhds hyreg)).differentiableAt (by norm_num)
+  have hDU_sum : D.apply U y = D.apply Psh y + D.apply UW y := by
+    rw [hU_eq]
+    exact D.apply_add (U := Psh) (V := UW) hPsh_diff_y hUWdiff hyreg
+  -- convert the remainder bound to the desired form
+  have hδR_le : δ / R ≤ 1 := by
+    rw [div_le_one hR]
+    nlinarith
+  have hqpos : 0 < δ / R := div_pos hδpos hR
+  have h2δpow : (2 * δ / R) ^ (2 + μ) =
+      (2 : ℝ) ^ (2 + μ) * (δ / R) ^ (2 + μ) := by
+    rw [show 2 * δ / R = (2 : ℝ) * (δ / R) by ring]
+    exact Real.mul_rpow (by norm_num) (div_nonneg hδpos.le hR.le)
+  have hpowδ : (δ / R) ^ (2 + μ) = (δ / R) ^ μ * (δ / R) ^ 2 := by
+    rw [show (δ / R) ^ (2 + μ) = (δ / R) ^ (μ + 2) by congr 1; ring]
+    rw [Real.rpow_add hqpos]
+    norm_num [Real.rpow_two]
+  have hδR2 : (δ / R) ^ 2 = δ ^ 2 * R⁻¹ ^ 2 := by
+    rw [div_pow, inv_pow, div_eq_mul_inv]
+  have hfac_eq : r₀⁻¹ * (2 * δ / R) ^ (2 + μ) =
+      4 * (2 : ℝ) ^ (2 + μ) * (δ / R) ^ μ * (δ / R) * R⁻¹ := by
+    rw [hr₀def, h2δpow, hpowδ, hδR2]
+    field_simp [hδpos.ne', hR.ne']
+  have hfac_le : r₀⁻¹ * (2 * δ / R) ^ (2 + μ) ≤
+      4 * (2 : ℝ) ^ (2 + μ) * (δ / R) ^ μ * R⁻¹ := by
+    rw [hfac_eq]
+    have hqμ0 : 0 ≤ (δ / R) ^ μ := Real.rpow_nonneg hqpos.le μ
+    have hconst0 : 0 ≤ 4 * (2 : ℝ) ^ (2 + μ) * (δ / R) ^ μ := by positivity
+    have hstep : (δ / R) * R⁻¹ ≤ 1 * R⁻¹ :=
+      mul_le_mul_of_nonneg_right hδR_le (inv_nonneg.mpr hR.le)
+    calc 4 * (2 : ℝ) ^ (2 + μ) * (δ / R) ^ μ * (δ / R) * R⁻¹
+        = (4 * (2 : ℝ) ^ (2 + μ) * (δ / R) ^ μ) * ((δ / R) * R⁻¹) := by ring
+      _ ≤ (4 * (2 : ℝ) ^ (2 + μ) * (δ / R) ^ μ) * (1 * R⁻¹) :=
+          mul_le_mul_of_nonneg_left hstep hconst0
+      _ = 4 * (2 : ℝ) ^ (2 + μ) * (δ / R) ^ μ * R⁻¹ := by ring
+  have hDW_bound' : |D.apply UW y| ≤
+      CW * (δ / R) ^ μ * R⁻¹ *
+        √(scaledNormSq h.fst (Metric.ball (coordIso e p) R) R) := by
+    refine hDW_bound.trans ?_
+    have hN0 : 0 ≤ √(scaledNormSq h.fst (Metric.ball (coordIso e p) R) R) :=
+      Real.sqrt_nonneg _
+    have hA0 : 0 ≤ CH * Cnorm * Real.sqrt ((8 : ℝ) ^ d) := by positivity
+    calc CH * Cnorm * r₀⁻¹ *
+          (Real.sqrt ((8 : ℝ) ^ d) * (2 * δ / R) ^ (2 + μ) *
+            √(scaledNormSq h.fst (Metric.ball (coordIso e p) R) R))
+        = CH * Cnorm * Real.sqrt ((8 : ℝ) ^ d) *
+            (r₀⁻¹ * (2 * δ / R) ^ (2 + μ)) *
+            √(scaledNormSq h.fst (Metric.ball (coordIso e p) R) R) := by ring
+      _ ≤ CH * Cnorm * Real.sqrt ((8 : ℝ) ^ d) *
+            (4 * (2 : ℝ) ^ (2 + μ) * (δ / R) ^ μ * R⁻¹) *
+            √(scaledNormSq h.fst (Metric.ball (coordIso e p) R) R) := by
+          gcongr
+      _ = CW * (δ / R) ^ μ * R⁻¹ *
+            √(scaledNormSq h.fst (Metric.ball (coordIso e p) R) R) := by
+          dsimp [CW]
+          ring
+  rw [hDU_sum]
+  calc |D.apply Psh y + D.apply UW y|
+      ≤ |D.apply Psh y| + |D.apply UW y| := abs_add_le _ _
+    _ ≤ (Cexp + CW) * (δ / R) ^ μ * R⁻¹ *
+          √(scaledNormSq h.fst (Metric.ball (coordIso e p) R) R) := by
+        have := add_le_add hDPsh_bound hDW_bound'
+        calc |D.apply Psh y| + |D.apply UW y|
+            ≤ Cexp * (δ / R) ^ μ * R⁻¹ *
+                √(scaledNormSq h.fst (Metric.ball (coordIso e p) R) R) +
+              CW * (δ / R) ^ μ * R⁻¹ *
+                √(scaledNormSq h.fst (Metric.ball (coordIso e p) R) R) := this
+          _ = (Cexp + CW) * (δ / R) ^ μ * R⁻¹ *
+                √(scaledNormSq h.fst (Metric.ball (coordIso e p) R) R) := by ring
+
+end FirstOrderHarmonicCommon
+
+
+section FirstOrderExplicitH2Tendsto
+open ConicalKahler.Sobolev.SwarmM2
+
+/-- **Normal first derivatives of explicit harmonic polynomials vanish on every stratum.**
+For any point `x` with `x.cone a0 = 0` (other cone radii may be non-zero), every normal
+first-order frame derivative of every `P ∈ explicitH2` tends to `0` as `y → x` through
+regular points. -/
+theorem explicitH2_normalFirstOrder_tendsto_zero_at_stratum [NeZero d]
+    {β : κ → ConeAngle} (hβ : ∀ a, (β a).beta < 1) {μ : ℝ} (hμ0 : 0 < μ)
+    (hμ1 : μ ≤ 1) (hμ : ∀ a, μ ≤ holderExponentBound (β a).beta)
+    (a0 : κ) (e : RealConeIndex κ ι ≃ Fin d)
+    {x : RealConeModel κ ι} (hxcone : x.cone a0 = 0) (hxball : ‖x‖ < 1) :
+    ∀ P ∈ explicitH2 (ι := ι) β, ∀ D : D1Op β ι, D.IsNormalAt a0 →
+      Tendsto (fun y : RealConeModel κ ι => D.apply P y)
+        (𝓝[regularModel κ ι] x) (𝓝 0) := by
+  classical
+  obtain ⟨C0, hC0, hbound⟩ :=
+    explicitH2_normalFirstOrder_bound (κ := κ) (ι := ι) (β := β) hβ hμ1 hμ a0 e
+  intro P hPmem D hD
+  let S : ℝ := Real.sqrt (scaledNormSq (fun x : 𝔼 => P ((coordIso e).symm x))
+    (Metric.ball (0 : 𝔼) 2) 2)
+  have hS0 : 0 ≤ S := Real.sqrt_nonneg _
+  let g : RealConeModel κ ι → ℝ := fun y =>
+    C0 * (‖y.cone a0‖ / 2) ^ μ * (2 : ℝ)⁻¹ * S
+  have hcont_cone : Tendsto (fun y : RealConeModel κ ι => ‖y.cone a0‖)
+      (𝓝[regularModel κ ι] x) (𝓝 0) := by
+    have h0 := (((RealConeModel.continuous_cone a0).norm.continuousAt (x := x)).tendsto).mono_left
+      (nhdsWithin_le_nhds (s := regularModel κ ι))
+    simpa [hxcone] using h0
+  have hcont_rpow : Tendsto (fun y : RealConeModel κ ι => (‖y.cone a0‖ / 2) ^ μ)
+      (𝓝[regularModel κ ι] x) (𝓝 0) := by
+    have hdiv : Tendsto (fun y : RealConeModel κ ι => ‖y.cone a0‖ / 2)
+        (𝓝[regularModel κ ι] x) (𝓝 0) := by
+      simpa using hcont_cone.div_const 2
+    have hrpow0 := ((Real.continuous_rpow_const hμ0.le).continuousAt (x := (0 : ℝ))).tendsto
+    have hcomp := hrpow0.comp hdiv
+    simpa [Function.comp_def, Real.zero_rpow hμ0.ne'] using hcomp
+  have hg_tendsto : Tendsto g (𝓝[regularModel κ ι] x) (𝓝 0) := by
+    have h := (hcont_rpow.const_mul C0).mul_const ((2 : ℝ)⁻¹ * S)
+    simpa [g, mul_assoc] using h
+  have hle_ev : ∀ᶠ y in 𝓝[regularModel κ ι] x, |D.apply P y| ≤ g y := by
+    have hball : ∀ᶠ y in 𝓝 (x : RealConeModel κ ι), ‖y - x‖ < 1 :=
+      Metric.ball_mem_nhds x zero_lt_one
+    filter_upwards [hball.filter_mono nhdsWithin_le_nhds, self_mem_nhdsWithin] with y hyball hyreg
+    have hy2 : ‖y‖ < 2 := by
+      have htri := norm_add_le (y - x) x
+      rw [sub_add_cancel] at htri
+      linarith
+    have h := hbound 2 (by norm_num) P hPmem D hD y hyreg hy2
+    simpa [g, S] using h
+  have hzero : Tendsto (fun _ : RealConeModel κ ι => (0 : ℝ))
+      (𝓝[regularModel κ ι] x) (𝓝 0) := tendsto_const_nhds
+  have habs_tendsto : Tendsto (fun y : RealConeModel κ ι => |D.apply P y|)
+      (𝓝[regularModel κ ι] x) (𝓝 0) :=
+    tendsto_of_tendsto_of_tendsto_of_le_of_le' hzero hg_tendsto
+      (Eventually.of_forall fun y => abs_nonneg _) hle_ev
+  have hnorm : Tendsto (fun y : RealConeModel κ ι => ‖D.apply P y‖)
+      (𝓝[regularModel κ ι] x) (𝓝 0) := by
+    simpa [Real.norm_eq_abs] using habs_tendsto
+  exact tendsto_zero_iff_norm_tendsto_zero.mpr hnorm
+
+end FirstOrderExplicitH2Tendsto
 
 
 /-- **Remark 5.2 on a partial stratum, cone-ball form.**  If `x.cone a0 = 0` and
