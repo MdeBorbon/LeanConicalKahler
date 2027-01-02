@@ -109,7 +109,10 @@ not use Proposition 2.5 or the §5 iteration; see `PAPER_REVIEW.md` §C′. The 
 `ConicalKahler/Schauder/RadiusUpgrade.lean` proves the corrected statement
 `SchauderEstimateUpTo β e α ρStar` with constant depending on `ρStar`;
 `schauderEstimateUpTo_half_iff` identifies the case `ρStar = 1/2` with the frozen
-`SchauderEstimate`.
+`SchauderEstimate`. The unrestricted statement with `0 < ρ < 1` is refuted in
+`ConicalKahler/Schauder/RadiusCounterexample.lean` (`not_unrestrictedSchauderEstimate_betaHalf`),
+and the pointwise whole-ball extension is `pointwise_schauder_extension` in
+`ConicalKahler/Schauder/PointwiseSchauder.lean`.
 
 ---
 
@@ -288,7 +291,12 @@ No incompatible dependency has been added.
    (`coneDist_eq_sInf_curveLength`, `coneProduct_dist_eq_sInf_prodLength`, over `C¹` resp.
    piecewise-`C¹` curves); (c) the remaining obligations in
    `STATUS.md` (the remaining items under “Decisions affecting definitions”). Also completed:
-   Fourier-mode Parseval and `L²` convergence in `θ_a` (`Sobolev/FourierParseval.lean`),
+   the fixed-radius correction (`Schauder/RadiusUpgrade.lean`: `theorem_1_1_upTo`), the formal
+   negation of the unrestricted `0 < ρ < 1` estimate
+   (`Schauder/RadiusCounterexample.lean`: `not_unrestrictedSchauderEstimate_betaHalf`), the
+   whole-ball pointwise Hölder extension (`Schauder/PointwiseSchauder.lean`:
+   `pointwise_schauder_extension`), Fourier-mode Parseval and `L²` convergence in `θ_a`
+   (`Sobolev/FourierParseval.lean`),
    multiplicity one of the link eigenvalue `0`
    (`Sobolev/LinkEigenZero.lean`), the ratio-2 geodesic-ball Caccioppoli inequality
    (`Sobolev/ConeBallCaccioppoli.lean`), the metric completion of the formal cone models

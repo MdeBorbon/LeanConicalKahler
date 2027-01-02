@@ -555,7 +555,15 @@ fixed `0 < ρStar < 1`, with constant depending on `ρStar`, is proved in
 `ConicalKahler/Schauder/RadiusUpgrade.lean`: `m7_integral_eval_sq_ball` is the generalised
 covering estimate, `SchauderEstimateUpTo` and `theorem_1_1_upTo` give the fixed-`ρStar` theorem,
 and `schauderEstimateUpTo_half_iff` shows exact agreement with the frozen `SchauderEstimate` at
-`ρStar = 1/2`.
+`ρStar = 1/2`. The unrestricted statement is formally negated in
+`ConicalKahler/Schauder/RadiusCounterexample.lean`:
+`ConicalKahler.Sobolev.M9Radius.not_unrestrictedSchauderEstimate_betaHalf` proves that
+`UnrestrictedSchauderEstimate` (which copies `SchauderEstimate` with `0 < ρ < 1`) is false for
+every `α > 0` on `C_{1/2} × ℝ²`, using the explicit harmonic functions
+`u_N = exp(N(s-2)) cos(Nt)`, `D = ∂_s²`, centres `x_N = (0,1-1/N,0)` and radii `ρ_N = 1-1/N`,
+with the arbitrary regular representative handled on the regular locus by `IsRep` equality.
+The pointwise whole-ball extension is `pointwise_schauder_extension` in
+`ConicalKahler/Schauder/PointwiseSchauder.lean`.
 
 ## D. Remarks (imprecisions that do not affect correctness)
 

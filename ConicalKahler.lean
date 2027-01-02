@@ -119,6 +119,8 @@ public import ConicalKahler.Schauder.HessianVertexGeneralAux
 public import ConicalKahler.Schauder.HessianVertexSmooth
 public import ConicalKahler.Schauder.Main
 public import ConicalKahler.Schauder.RadiusUpgrade
+public import ConicalKahler.Schauder.RadiusCounterexample
+public import ConicalKahler.Schauder.PointwiseSchauder
 public import ConicalKahler.Schauder.HolderEstimate
 public import ConicalKahler.Schauder.ConeCampanato
 public import ConicalKahler.Schauder.ConeCampanatoAE

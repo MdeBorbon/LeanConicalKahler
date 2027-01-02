@@ -768,6 +768,8 @@ intrinsic-Hessian statement of Prop. 2.5 is not claimed).
 | `HessianBound`, `HessianVertexBase/Cutoff/Bochner/Smooth`, `HessianVertexGeneralAux` | `hessianBound_vertex_smooth`, `hessianBound_vertex`, `hessianBound_far`, `hessian_bound` |
 | `SmallRadiiAssembly`, `Main` | `schauder_small_radii`, `theorem_1_1` |
 | `RadiusUpgrade` | `m7_integral_eval_sq_ball`, `SchauderEstimateUpTo`, `theorem_1_1_upTo`, `schauderEstimateUpTo_half_iff` |
+| `PointwiseSchauder` | `euclideanAvg_tendsto_of_coneDecay`, `campanatoConstant_unique`, `pointwise_schauder_extension` |
+| `RadiusCounterexample` | `UnrestrictedSchauderEstimate`, `not_unrestrictedSchauderEstimate_betaHalf` |
 
 Additional facts recorded in Milestone 15:
 - `ConicalKahlerTest/Schauder.lean` instantiates `theorem_1_1` on `C(S¹_{4π/3}) × ℝ` with
@@ -777,12 +779,23 @@ Additional facts recorded in Milestone 15:
   `ConicalKahlerTest/IntrinsicHessianSpecialisations.lean` checks intrinsic-frame values and
   the `𝒟₂` dictionary at `β = 2/3, 1/2, 1/3, 1` and the divergent linear-coordinate integrals.
 - The estimate is stated for `0 < ρ ≤ 1/2` (`SchauderEstimate`). Estimate (1.2) cannot hold for all
-  `0 < ρ < 1` with a uniform constant: on `C(S¹_{2πβ}) × ℝ` take `u = R^N P_N(s/R)`,
-  `D = ∂_s²`, `x → (0,1)`, `ρ → 1` and `N → ∞` (`PAPER_REVIEW.md` §C′). The corrected fixed-radius
-  statement is proved in `ConicalKahler/Schauder/RadiusUpgrade.lean`: for every fixed
+  `0 < ρ < 1` with a uniform constant; this is now formally proved as
+  `ConicalKahler.Sobolev.M9Radius.not_unrestrictedSchauderEstimate_betaHalf` in
+  `ConicalKahler/Schauder/RadiusCounterexample.lean`, using the explicit harmonic family
+  `u_N = exp(N(s-2)) cos(Nt)` on `C_{1/2} × ℝ²`, `D = ∂_s²`, `x_N = (0,1-1/N,0)`,
+  `ρ_N = 1-1/N` and handling arbitrary regular representatives on the regular locus. The corrected
+  fixed-radius statement is proved in `ConicalKahler/Schauder/RadiusUpgrade.lean`: for every fixed
   `0 < ρStar < 1`, `theorem_1_1_upTo` gives `SchauderEstimateUpTo β e α ρStar` (constant depending
   on `ρStar`); `m7_integral_eval_sq_ball` is the generalised covering bound and
   `schauderEstimateUpTo_half_iff` identifies `ρStar = 1/2` with `SchauderEstimate`.
+- The pointwise Schauder theorem on the whole unit ball is proved in
+  `ConicalKahler/Schauder/PointwiseSchauder.lean`:
+  `ConicalKahler.Sobolev.M5Pointwise.pointwise_schauder_extension` gives for every `D ∈ 𝒟₂` an
+  `α`-Hölder function on `B₁` equal to `D.eval U` on `B₁ ∩ regularModel` and a.e., with uniform
+  sup/Hölder bounds in `(|f 0|, H₀, ‖u.fst‖)`, equal to the unique Campanato constant at every
+  centre (identified as the limit of shrinking Euclidean-ball averages; `campanatoConstant_unique`),
+  and satisfying the local Campanato estimate with the pointwise Hölder coefficient of `f`. No
+  arbitrary polar derivative is assigned at a vertex.
 - Follow-up (a) is now proved in `ConicalKahler/Schauder/HolderEstimate.lean`
   (`M7Schauder.m7_holder_second_derivatives`): for the `IsRep` representative `U` returned by
   `theorem_1_1`, every `D : D2Op β ι` is `α`-Hölder on `ball 0 1 ∩ regularModel` for the
@@ -1041,7 +1054,10 @@ Proposition 3.4 (Milestone 13), and decay at the vertex with Lemmas 4.2, 4.3, 2.
    `integral_eval_sq_half_ball` (Milestone 15). The fixed-radius corrected estimate for any fixed
    `0 < ρStar < 1` is proved in `Schauder/RadiusUpgrade.lean` (`theorem_1_1_upTo`,
    `SchauderEstimateUpTo`, `schauderEstimateUpTo_half_iff`), with constants depending on
-   `ρStar`; no uniformity as `ρStar → 1` is claimed. Not used and not formalised in Milestone 15:
+   `ρStar`; no uniformity as `ρStar → 1` is claimed. The pointwise whole-ball extension is in
+   `Schauder/PointwiseSchauder.lean` (`pointwise_schauder_extension`), and the unrestricted
+   `0 < ρ < 1` statement is refuted in `Schauder/RadiusCounterexample.lean`
+   (`not_unrestrictedSchauderEstimate_betaHalf`). Not used and not formalised in Milestone 15:
    Proposition 2.5 for the intrinsic Hessian, Lemma 4.1, Prop. 5.1 and the iteration of §5
    (Lemma 2.6 is proved in `Schauder/ConeCampanato.lean`, item 11).
    The eigenvalue sequence can be rearranged into an antitone sequence with finite upper

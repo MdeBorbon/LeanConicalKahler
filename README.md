@@ -320,7 +320,16 @@ counterexample is recorded in `PAPER_REVIEW.md` §C′. The corrected estimate f
 `0 < ρStar < 1`, with constant depending on `ρStar`, is proved in
 `ConicalKahler/Schauder/RadiusUpgrade.lean` as `theorem_1_1_upTo` with statement
 `SchauderEstimateUpTo`; `schauderEstimateUpTo_half_iff` proves that at `ρStar = 1/2` it is
-exactly the frozen `SchauderEstimate`.)
+exactly the frozen `SchauderEstimate`.) The unrestricted statement with `0 < ρ < 1` is formally
+refuted by `ConicalKahler.Sobolev.M9Radius.not_unrestrictedSchauderEstimate_betaHalf` in
+`ConicalKahler/Schauder/RadiusCounterexample.lean` (on `C_{1/2} × ℝ²` with
+`u_N = exp(N(s-2)) cos(Nt)` and `D = ∂_s²`). The pointwise version for the whole unit ball is
+`ConicalKahler.Sobolev.M5Pointwise.pointwise_schauder_extension` in
+`ConicalKahler/Schauder/PointwiseSchauder.lean`: for every `D ∈ 𝒟₂` it produces an
+`α`-Hölder function on all of `B₁` that agrees with `D.eval U` on regular points and a.e.,
+equals the unique Campanato constant at every centre (identified by shrinking Euclidean-ball
+averages), and satisfies the local Campanato estimate with the pointwise Hölder coefficient of
+`f`.
 
 The proof is in `ConicalKahler/Schauder/` and uses none of the literature regularity inputs of
 §5 of the paper. Its main steps are:
@@ -348,6 +357,15 @@ The proof is in `ConicalKahler/Schauder/` and uses none of the literature regula
   `SchauderEstimateUpTo β e α ρStar` for every fixed `0 < ρStar < 1` (constant depending on
   `ρStar`), and `schauderEstimateUpTo_half_iff` identifies the case `ρStar = 1/2` with the frozen
   `SchauderEstimate`.
+- **Pointwise whole-ball extension**: `pointwise_schauder_extension` (`PointwiseSchauder.lean`)
+  gives, for every `D ∈ 𝒟₂`, an `α`-Hölder extension `g_D` on `B₁` agreeing with `D.eval U` on
+  regular points and a.e., with uniform sup/Hölder bounds, unique Campanato constant at every
+  centre via Euclidean-ball averages, and the local Campanato estimate with the pointwise Hölder
+  coefficient of `f`.
+- **Radius counterexample**: `not_unrestrictedSchauderEstimate_betaHalf` (`RadiusCounterexample.lean`)
+  proves that the estimate cannot hold uniformly for all `0 < ρ < 1` on `C_{1/2} × ℝ²`, by the
+  explicit harmonic family `u_N = exp(N(s-2)) cos(Nt)` with `D = ∂_s²` and
+  `x_N = (0, 1-1/N, 0)`, `ρ_N = 1-1/N`.
 
 `ConicalKahlerTest/Schauder.lean` instantiates `theorem_1_1` on `C(S¹_{4π/3}) × ℝ` with
 `μ = 1/2` and `α = 1/4`. `ConicalKahlerTest/SchauderSpecialisations.lean` adds concrete
@@ -511,6 +529,8 @@ We use the upstream conventions without change.
 | `ConicalKahler/Schauder/{HessianBound,HessianVertex*,SmallRadiiAssembly}.lean` | vertex/far/near `hessian_bound`, small-radii assembly |
 | `ConicalKahler/Schauder/HolderEstimate.lean` | post-Theorem-1.1: pointwise `α`-Hölder continuity of `D.eval U` on `ball 0 1 ∩ reg` |
 | `ConicalKahler/Schauder/RadiusUpgrade.lean` | `m7_integral_eval_sq_ball`, `SchauderEstimateUpTo`, `theorem_1_1_upTo`, `schauderEstimateUpTo_half_iff` |
+| `ConicalKahler/Schauder/PointwiseSchauder.lean` | `euclideanAvg_tendsto_of_coneDecay`, `campanatoConstant_unique`, `pointwise_schauder_extension` |
+| `ConicalKahler/Schauder/RadiusCounterexample.lean` | `UnrestrictedSchauderEstimate`, `not_unrestrictedSchauderEstimate_betaHalf` and the explicit `C_{1/2} × ℝ²` harmonic family |
 | `ConicalKahlerTest/SchauderSpecialisations.lean` | `β = 2/3`, `1/2`, `1/3`, mixed product, Euclidean and nonvertex/intersection specialisations |
 | `ConicalKahlerTest/IntrinsicHessianSpecialisations.lean` | intrinsic-frame Hessian and `𝒟₂` dictionary tests at `β = 2/3, 1/2, 1/3, 1` and divergent linear-coordinate integrals |
 | `scripts/AxiomAudit.lean` | fails unless every declaration uses only the standard axioms |
